@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, Preventive Maintenance Report, serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, PM Report Tools (laporan preventive maintenance), serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -310,7 +310,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <a href="#pm" data-v="pm"><i class="ri-tools-line"></i>PM Regular<span class="ct" id="ctPm"></span></a>
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
     <a href="#kalender" data-v="kalender"><i class="ri-calendar-2-line"></i>Kalender</a>
-    <a href="#laporan-pm" data-v="laporan-pm"><i class="ri-file-chart-line"></i>Preventive Maintenance Report</a>
+    <a href="#laporan-pm" data-v="laporan-pm"><i class="ri-file-chart-line"></i>PM Report Tools</a>
     <a href="#note" data-v="note"><i class="ri-sticky-note-line"></i>Note<span class="ct" id="ctNote"></span></a>
   </nav>
   <h3>Category</h3>
@@ -394,7 +394,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 
   <!-- PM REPORT -->
   <section id="v-laporan-pm" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Preventive Maintenance Report</h1><p id="rpSub"></p></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>PM Report Tools</h1><p id="rpSub"></p></div>
       <div class="rp-tools"><select id="rpPer" aria-label="Periode laporan"><option value="m0">Bulan ini</option><option value="m1">Bulan lalu</option><option value="q">3 bulan terakhir</option><option value="y">Tahun ini</option></select><button class="btn gh" id="rpCopy"><i class="ri-file-copy-line"></i>Salin tabel</button></div></div>
     <div class="kpis" id="rpKpi"></div>
     <div class="rp-grid">
