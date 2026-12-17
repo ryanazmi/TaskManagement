@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -146,6 +146,12 @@ dialog h2{grid-column:1/-1;font-size:20px}
 dialog label{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mut)}
 dialog label.w{grid-column:1/-1}
 dialog input,dialog select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--bg);color:var(--ink)}
+dialog .fld{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mut)}
+dialog .sel{display:flex;gap:8px}dialog .sel select{flex:1}
+dialog .sel .ib{border:1px solid var(--line);background:var(--soft);width:44px;height:44px;font-size:24px;font-weight:500;line-height:1}
+dialog .addrow{grid-column:1/-1;display:flex;gap:8px;align-items:center;background:var(--soft);padding:10px;border-radius:12px}
+dialog .addrow input{flex:1;background:#fff}
+dialog .addrow .btn{height:44px;padding:0 14px}
 dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:#1d1b29;color:#fff;border-radius:12px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px;z-index:90;transition:transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:calc(100vw - 24px);visibility:hidden}
@@ -213,7 +219,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <a href="#tugas" data-v="tugas"><i class="ri-list-check-3"></i>Daftar tugas<span class="ct" id="ctAll"></span></a>
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
   </nav>
-  <h3>Proyek</h3>
+  <h3>Category</h3>
   <nav class="nav" id="projNav"></nav>
   <div class="promo">
     <div class="note">Progres keseluruhan</div>
@@ -276,7 +282,9 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <dialog id="dlg"><form id="frm" method="dialog">
   <h2 id="dlgT">Tugas baru</h2>
   <label class="w">Judul tugas<input id="fTitle" required maxlength="120" placeholder="Mis. Siapkan laporan mingguan"></label>
-  <label>Proyek<select id="fProj"></select></label>
+  <div class="fld"><label for="fProj">Category</label><div class="sel"><select id="fProj"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button></div></div>
+  <div class="fld"><label for="fArea">Area</label><div class="sel"><select id="fArea"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
+  <div class="addrow" id="addRow" hidden><input id="addIn" maxlength="40" aria-label="Nama baru"><button type="button" class="btn" id="addOk">Tambah</button><button type="button" class="btn gh" id="addNo">Batal</button></div>
   <label>Penanggung jawab<select id="fWho"></select></label>
   <label>Prioritas<select id="fPri"></select></label>
   <label>Status<select id="fSt"></select></label>
@@ -293,7 +301,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ST={todo:['Belum mulai','var(--gry)','#8e8aa6'],progress:['Dikerjakan','var(--blu)','#3b8cf5'],review:['Ditinjau','var(--amb)','#f0a020'],done:['Selesai','var(--grn)','#12a06e']};
 const SK=Object.keys(ST);
 const PR={high:['Tinggi','#e5484d'],medium:['Sedang','#f0a020'],low:['Rendah','#3b8cf5']};
-const PROJ={web:['Redesain website','#6d3fe8'],app:['Aplikasi mobile','#12a06e'],mkt:['Kampanye Q1','#f0a020'],ops:['Operasional','#e5484d']};
+const CKEY='taskly.categories.v1',AKEY='taskly.areas.v1';
+const CCOL=['#6d3fe8','#12a06e','#f0a020','#e5484d','#3b8cf5','#e5486f','#0e9aa7','#8a5a2b','#5b6bd6','#c2410c'];
+let PROJ,AREAS;
+try{PROJ=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
+if(!PROJ||typeof PROJ!=='object'||Array.isArray(PROJ))PROJ={web:['Redesain website','#6d3fe8'],app:['Aplikasi mobile','#12a06e'],mkt:['Kampanye Q1','#f0a020'],ops:['Operasional','#e5484d']};
+try{AREAS=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
+if(!Array.isArray(AREAS))AREAS=['Kantor pusat','Cabang Bandung','Lapangan','Remote'];
+const saveMeta=()=>{try{localStorage.setItem(CKEY,JSON.stringify(PROJ));localStorage.setItem(AKEY,JSON.stringify(AREAS))}catch(e){}};
+const cn=k=>PROJ[k]?.[0]||'',cc=k=>PROJ[k]?.[1]||'#999';
 const PEOPLE=['Nil Yeager','Dina Pratama','Raka Saputra','Sari Wulandari','Bima Nugroho'];
 const AVC=['#6d3fe8','#e5486f','#12a06e','#f0a020','#3b8cf5'];
 const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
@@ -330,11 +346,11 @@ const SEED=[
 const KEY='taskly.tasks.v1';
 let tasks;
 try{tasks=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!Array.isArray(tasks))tasks=SEED.map((s,i)=>({id:'t'+(i+1),title:s[0],proj:s[1],who:s[2],pri:s[3],st:s[4],due:day(s[5]),created:day(s[6]),doneAt:s[4]==='done'?day(s[7]??0):null}));
+if(!Array.isArray(tasks))tasks=SEED.map((s,i)=>({id:'t'+(i+1),title:s[0],proj:s[1],area:AREAS[i%AREAS.length],who:s[2],pri:s[3],st:s[4],due:day(s[5]),created:day(s[6]),doneAt:s[4]==='done'?day(s[7]??0):null}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}};
 const isLate=t=>t.st!=='done'&&t.due<TD;
 
-let F={st:'all',pri:'all',proj:'all',q:''};
+let F={st:'all',pri:'all',proj:'all',area:'all',q:''};
 let view='dashboard';
 
 /* ---------- charts ---------- */
@@ -387,9 +403,10 @@ function renderDash(){
   $('#pList').innerHTML=Object.keys(PR).map(p=>{const c=act.filter(t=>t.pri===p).length;return `<li><span class="dot" style="background:${PR[p][1]}"></span><span>${PR[p][0]} <span class="note">· ${c} tugas</span></span><span class="pill" style="background:${PR[p][1]}22;color:${PR[p][1]}">${Math.round(c/pn*100)}%</span></li>`}).join('')+`<li><span class="dot" style="background:var(--gry)"></span><span>Total aktif</span><span class="pill" style="background:var(--line)">${act.length}</span></li>`;
   // deadlines
   const up=act.slice().sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);
-  $('#dl').innerHTML=up.map(t=>`<tr><td class="tt"><span>${esc(t.title)}</span><small><span class="dot" style="background:${PROJ[t.proj]?.[1]||'#999'}"></span>${esc(PROJ[t.proj]?.[0]||'')}</small></td><td><div class="who">${av(t.who)}${esc(t.who)}</div></td><td>${due(t)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Semua tugas sudah selesai.</td></tr>';
+  $('#dl').innerHTML=up.map(t=>`<tr><td class="tt"><span>${esc(t.title)}</span><small>${meta(t)}</small></td><td><div class="who">${av(t.who)}${esc(t.who)}</div></td><td>${due(t)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Semua tugas sudah selesai.</td></tr>';
   drawCharts();
 }
+const meta=t=>`<span class="dot" style="background:${cc(t.proj)}"></span>${esc(cn(t.proj))}${t.area?` · <i class="ri-map-pin-line"></i>${esc(t.area)}`:''}`;
 function due(t){const d=diff(t.due);
   if(t.st==='done')return `<span class="note">${fmt(t.due)}</span>`;
   if(d<0)return `<span class="late"><i class="ri-error-warning-line"></i> ${fmt(t.due)} · telat ${-d} hr</span>`;
@@ -398,13 +415,14 @@ function due(t){const d=diff(t.due);
   return `${fmt(t.due)} <span class="note">· ${d} hr lagi</span>`}
 
 function filtered(){const q=F.q.trim().toLowerCase();
-  return tasks.filter(t=>(F.st==='all'||t.st===F.st)&&(F.pri==='all'||t.pri===F.pri)&&(F.proj==='all'||t.proj===F.proj)&&(!q||(t.title+' '+t.who+' '+(PROJ[t.proj]?.[0]||'')).toLowerCase().includes(q)))}
+  return tasks.filter(t=>(F.st==='all'||t.st===F.st)&&(F.pri==='all'||t.pri===F.pri)&&(F.proj==='all'||t.proj===F.proj)&&(F.area==='all'||t.area===F.area)&&(!q||(t.title+' '+t.who+' '+cn(t.proj)+' '+(t.area||'')).toLowerCase().includes(q)))}
 
 function renderFilters(){
   const base=tasks.filter(t=>F.proj==='all'||t.proj===F.proj);
   $('#filters').innerHTML=[['all','Semua',base.length],...SK.map(k=>[k,ST[k][0],base.filter(t=>t.st===k).length])].map(([k,l,c])=>`<button class="chip${F.st===k?' on':''}" data-st="${k}">${l}<span>${c}</span></button>`).join('')+
   `<select id="fp" aria-label="Filter prioritas"><option value="all">Semua prioritas</option>${Object.keys(PR).map(p=>`<option value="${p}"${F.pri===p?' selected':''}>Prioritas ${PR[p][0].toLowerCase()}</option>`).join('')}</select>`+
-  `<select id="fj" aria-label="Filter proyek"><option value="all">Semua proyek</option>${Object.keys(PROJ).map(p=>`<option value="${p}"${F.proj===p?' selected':''}>${PROJ[p][0]}</option>`).join('')}</select>`;
+  `<select id="fj" aria-label="Filter category"><option value="all">Semua category</option>${Object.keys(PROJ).map(p=>`<option value="${esc(p)}"${F.proj===p?' selected':''}>${esc(cn(p))}</option>`).join('')}</select>`+
+  `<select id="fa" aria-label="Filter area"><option value="all">Semua area</option>${AREAS.map(a=>`<option value="${esc(a)}"${F.area===a?' selected':''}>${esc(a)}</option>`).join('')}</select>`;
 }
 function renderList(){
   renderFilters();
@@ -413,7 +431,7 @@ function renderList(){
   $('#empty').hidden=!!L.length;
   $('#rows').innerHTML=L.map(t=>`<tr class="${t.st==='done'?'done':''}" data-id="${esc(t.id)}">
    <td class="nol" style="width:52px"><button class="cbx" data-a="tog" aria-label="Tandai selesai"><span class="chk${t.st==='done'?' on':''}">${t.st==='done'?'<i class="ri-check-line"></i>':''}</span></button></td>
-   <td class="tt nol"><span>${esc(t.title)}</span><small><span class="dot" style="background:${PROJ[t.proj]?.[1]||'#999'}"></span>${esc(PROJ[t.proj]?.[0]||'')}</small></td>
+   <td class="tt nol"><span>${esc(t.title)}</span><small>${meta(t)}</small></td>
    <td><div class="who">${av(t.who)}${esc(t.who)}</div></td>
    <td><span class="pill" style="margin:0;background:${PR[t.pri][1]}22;color:${PR[t.pri][1]}">${PR[t.pri][0]}</span></td>
    <td>${due(t)}</td>
@@ -424,7 +442,7 @@ function renderBoard(){
   const L=filtered();
   $('#board').innerHTML=SK.map((k,ci)=>{const c=L.filter(t=>t.st===k).sort((a,b)=>a.due.localeCompare(b.due));
    return `<div class="col" data-col="${k}"><h3><span class="dot" style="background:${ST[k][2]}"></span>${ST[k][0]}<span>${c.length}</span></h3>${c.map(t=>`<div class="tk" draggable="true" data-id="${esc(t.id)}">
-    <div class="tg"><span class="pill" style="background:${PROJ[t.proj]?.[1]}1f;color:${PROJ[t.proj]?.[1]}">${esc(PROJ[t.proj]?.[0]||'')}</span><span class="pill" style="background:${PR[t.pri][1]}22;color:${PR[t.pri][1]}">${PR[t.pri][0]}</span></div>
+    <div class="tg"><span class="pill" style="background:${cc(t.proj)}1f;color:${cc(t.proj)}">${esc(cn(t.proj))}</span>${t.area?`<span class="pill" style="background:var(--line);color:var(--mut)"><i class="ri-map-pin-line"></i> ${esc(t.area)}</span>`:''}<span class="pill" style="background:${PR[t.pri][1]}22;color:${PR[t.pri][1]}">${PR[t.pri][0]}</span></div>
     <h4>${esc(t.title)}</h4>
     <div class="ft">${av(t.who)}<span>${due(t)}</span><div class="acts">${ci>0?`<button class="ib" data-a="l" aria-label="Pindah ke kiri"><i class="ri-arrow-left-s-line"></i></button>`:''}${ci<3?`<button class="ib" data-a="r" aria-label="Pindah ke kanan"><i class="ri-arrow-right-s-line"></i></button>`:''}<button class="ib" data-a="ed" aria-label="Edit"><i class="ri-edit-line"></i></button></div></div></div>`).join('')}</div>`}).join('');
 }
@@ -432,7 +450,7 @@ function renderSide(){
   const tot=tasks.length,dn=tasks.filter(t=>t.st==='done').length,p=tot?Math.round(dn/tot*100):0;
   $('#pct').textContent=p+'%';$('#pctBar').style.width=p+'%';
   $('#ctAll').textContent=tot;
-  $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<a href="#tugas" data-proj="${k}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${PROJ[k][1]}"></span>${PROJ[k][0]}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a>`).join('');
+  $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a>`).join('');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='tugas'&&F.proj!=='all')));
   const late=tasks.filter(isLate).length,b=$('#lateBadge');b.hidden=!late;b.textContent=late;
 }
@@ -472,11 +490,11 @@ $('#board').addEventListener('click',act);
 $('#rows').addEventListener('change',e=>{if(e.target.dataset.a!=='st')return;const t=find(e.target.closest('tr').dataset.id);setSt(t,e.target.value);commit()});
 
 $('#filters').addEventListener('click',e=>{const c=e.target.closest('[data-st]');if(c){F.st=c.dataset.st;renderList()}});
-$('#filters').addEventListener('change',e=>{if(e.target.id==='fp')F.pri=e.target.value;if(e.target.id==='fj')F.proj=e.target.value;renderSide();renderList()});
+$('#filters').addEventListener('change',e=>{if(e.target.id==='fp')F.pri=e.target.value;if(e.target.id==='fj')F.proj=e.target.value;if(e.target.id==='fa')F.area=e.target.value;renderSide();renderList()});
 $('#projNav').addEventListener('click',e=>{const a=e.target.closest('[data-proj]');if(!a)return;F.proj=a.dataset.proj;F.st='all';if(view==='tugas'){e.preventDefault();document.body.classList.remove('nav');render()}});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.v==='tugas')F.proj='all';if(a&&a.dataset.v===view){document.body.classList.remove('nav');render()}});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;if(view==='dashboard'&&F.q)location.hash='tugas';else render()});
-$('#bell').onclick=()=>{F={st:'all',pri:'all',proj:'all',q:''};$('#q').value='';location.hash='tugas';setTimeout(()=>{const L=tasks.filter(isLate);toast(L.length?`${L.length} tugas melewati tenggat`:'Tidak ada tugas terlambat')},50)};
+$('#bell').onclick=()=>{F={st:'all',pri:'all',proj:'all',area:'all',q:''};$('#q').value='';location.hash='tugas';setTimeout(()=>{const L=tasks.filter(isLate);toast(L.length?`${L.length} tugas melewati tenggat`:'Tidak ada tugas terlambat')},50)};
 $('#menuBtn').onclick=()=>document.body.classList.add('nav');
 $('#scrim').onclick=()=>document.body.classList.remove('nav');
 
@@ -489,7 +507,28 @@ $('#board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||
 
 /* dialog */
 const dlg=$('#dlg');let editing=null;
-$('#fProj').innerHTML=Object.keys(PROJ).map(k=>`<option value="${k}">${PROJ[k][0]}</option>`).join('');
+const fillCats=()=>{$('#fProj').innerHTML=Object.keys(PROJ).map(k=>`<option value="${esc(k)}">${esc(cn(k))}</option>`).join('')};
+const fillAreas=()=>{$('#fArea').innerHTML=`<option value="">Tanpa area</option>`+AREAS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('')};
+fillCats();fillAreas();
+let addType=null;
+function showAdd(type){addType=type;$('#addRow').hidden=false;const i=$('#addIn');i.value='';i.placeholder=type==='cat'?'Nama category baru':'Nama area baru';i.focus()}
+function hideAdd(){addType=null;$('#addRow').hidden=true}
+function doAdd(){
+  const n=$('#addIn').value.trim().replace(/\s+/g,' ');if(!n){$('#addIn').focus();return}
+  if(addType==='cat'){
+    let k=Object.keys(PROJ).find(x=>cn(x).toLowerCase()===n.toLowerCase());
+    if(!k){k='c'+Date.now().toString(36);PROJ[k]=[n,CCOL[Object.keys(PROJ).length%CCOL.length]];saveMeta();fillCats();renderSide();toast(`Category “${n}” ditambahkan`)}
+    $('#fProj').value=k;
+  }else{
+    let a=AREAS.find(x=>x.toLowerCase()===n.toLowerCase());
+    if(!a){a=n;AREAS.push(a);saveMeta();fillAreas();toast(`Area “${n}” ditambahkan`)}
+    $('#fArea').value=a;
+  }
+  hideAdd();
+}
+$('#frm').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)showAdd(b.dataset.add)});
+$('#addOk').onclick=doAdd;$('#addNo').onclick=hideAdd;
+$('#addIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doAdd()}if(e.key==='Escape'){e.preventDefault();hideAdd()}});
 $('#fWho').innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join('');
 $('#fPri').innerHTML=Object.keys(PR).map(k=>`<option value="${k}">${PR[k][0]}</option>`).join('');
 $('#fSt').innerHTML=SK.map(k=>`<option value="${k}">${ST[k][0]}</option>`).join('');
@@ -497,7 +536,9 @@ function openDlg(t){
   editing=t||null;
   $('#dlgT').textContent=t?'Edit tugas':'Tugas baru';
   $('#fTitle').value=t?t.title:'';
-  $('#fProj').value=t?t.proj:(F.proj!=='all'?F.proj:'web');
+  hideAdd();
+  $('#fProj').value=t&&PROJ[t.proj]?t.proj:(F.proj!=='all'?F.proj:Object.keys(PROJ)[0]);
+  $('#fArea').value=t?(t.area||''):(F.area!=='all'?F.area:'');
   $('#fWho').value=t?t.who:PEOPLE[0];
   $('#fPri').value=t?t.pri:'medium';
   $('#fSt').value=t?t.st:'todo';
@@ -508,7 +549,7 @@ $('#addBtn').onclick=()=>openDlg();$('#fab').onclick=()=>openDlg();
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
-  const v={title:$('#fTitle').value.trim(),proj:$('#fProj').value,who:$('#fWho').value,pri:$('#fPri').value,due:$('#fDue').value};
+  const v={title:$('#fTitle').value.trim(),proj:$('#fProj').value,area:$('#fArea').value,who:$('#fWho').value,pri:$('#fPri').value,due:$('#fDue').value};
   if(!v.title||!v.due)return;
   if(editing){Object.assign(editing,v);setSt(editing,$('#fSt').value);toast('Perubahan disimpan')}
   else{const t={id:'t'+Date.now(),...v,st:'todo',created:TD,doneAt:null};setSt(t,$('#fSt').value);tasks.unshift(t);toast('Tugas ditambahkan',()=>{tasks.splice(tasks.indexOf(t),1);commit()})}
