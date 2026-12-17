@@ -323,7 +323,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <nav class="nav" id="nav">
     <a href="#dashboard" data-v="dashboard"><i class="ri-dashboard-fill"></i>Dashboard</a>
     <a href="#tugas" data-v="tugas"><i class="ri-list-check-3"></i>Tugas general<span class="ct" id="ctAll"></span></a>
-    <a href="#pm" data-v="pm"><i class="ri-tools-line"></i>PM Regular<span class="ct" id="ctPm"></span></a>
+    <a href="#pm" data-v="pm"><i class="ri-tools-line"></i>Tugas PM Regular<span class="ct" id="ctPm"></span></a>
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
     <a href="#kalender" data-v="kalender"><i class="ri-calendar-2-line"></i>Kalender</a>
     <a href="#laporan-pm" data-v="laporan-pm"><i class="ri-file-chart-line"></i>PM Report Tools</a>
@@ -387,7 +387,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 
   <!-- PM REGULAR -->
   <section id="v-pm" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>PM Regular</h1><p id="pmSub">Tugas pemeliharaan terjadwal dan berulang.</p></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Tugas PM Regular</h1><p id="pmSub">Tugas pemeliharaan terjadwal dan berulang.</p></div></div>
     <div class="filters" id="pmFilters" style="margin-bottom:16px"></div>
     <div class="card"><div class="bd scroll" style="padding:6px 16px">
       <table class="stack"><thead><tr><th></th><th>Tugas PM</th><th>Penanggung jawab</th><th>Jadwal berikutnya</th><th>Ulangi</th><th>Riwayat</th><th></th></tr></thead><tbody id="pmRows"></tbody></table>
@@ -397,12 +397,12 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 
   <!-- KALENDER -->
   <section id="v-kalender" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Kalender</h1><p>Rentang start–end dari Tugas general dan jadwal PM Regular.</p></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Kalender</h1><p>Rentang start–end dari Tugas general dan jadwal Tugas PM Regular.</p></div></div>
     <div class="calwrap">
       <div class="card">
         <div class="caltop"><h2 id="calT"></h2><button class="ib" id="calPrev" aria-label="Bulan sebelumnya"><i class="ri-arrow-left-s-line"></i></button><button class="btn gh" id="calToday">Hari ini</button><button class="ib" id="calNext" aria-label="Bulan berikutnya"><i class="ri-arrow-right-s-line"></i></button></div>
         <div class="cal" id="cal"></div>
-        <div class="leg2"><span><span class="dot" style="background:var(--pri)"></span>Tugas (warna category)</span><span><span class="dot" style="background:#0e9aa7"></span>PM Regular</span><span><span class="dot" style="background:var(--red)"></span>Garis merah = terlambat</span></div>
+        <div class="leg2"><span><span class="dot" style="background:var(--pri)"></span>Tugas (warna category)</span><span><span class="dot" style="background:#0e9aa7"></span>Tugas PM Regular</span><span><span class="dot" style="background:var(--red)"></span>Garis merah = terlambat</span></div>
       </div>
       <div class="card"><h2 id="dayT"></h2><div class="bd"><div class="dbtns"><button class="btn gh" id="dAddT"><i class="ri-add-line"></i>Tugas</button><button class="btn gh" id="dAddP"><i class="ri-add-line"></i>PM</button></div><div id="dayL"></div></div></div>
     </div>
