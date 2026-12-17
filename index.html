@@ -62,8 +62,10 @@ h1,h2,h3{margin:0;font-weight:500}
 .exp.on i{transform:rotate(90deg)}.exp i{transition:transform .15s}
 .subc{display:inline-block;font-size:11px;font-weight:600;background:var(--soft);color:var(--pri2);border-radius:10px;padding:0 7px;margin-left:6px;vertical-align:1px;cursor:pointer;border:0}
 tr.sub td{background:#fbfaff}
-tr.sub td.tt{padding-left:34px;position:relative}
-tr.sub td.tt::after{content:"";position:absolute;left:16px;top:0;bottom:50%;width:10px;border-left:2px solid #dcd3fb;border-bottom:2px solid #dcd3fb;border-bottom-left-radius:6px}
+tr.sub td:first-child{padding-left:36px;box-shadow:inset 4px 0 #c9bbf7}
+tr.sub td.tt{padding-left:66px;position:relative}
+tr.sub td.tt>.ttl span{font-size:14px}
+tr.sub td.tt::after{content:"";position:absolute;left:24px;width:28px!important;top:0;bottom:50%;width:10px;border-left:2px solid #dcd3fb;border-bottom:2px solid #dcd3fb;border-bottom-left-radius:6px}
 tr.addsub td{padding-top:6px;padding-bottom:10px}
 .btn.sm{height:36px;padding:0 12px;font-size:14px}
 .rmk{width:100%;min-width:200px;min-height:38px;max-height:220px;resize:vertical;border:1px solid transparent;border-radius:8px;padding:7px 9px;font:13px/1.5 Consolas,"SFMono-Regular",ui-monospace,Menlo,monospace;background:#faf9fc;color:var(--ink);overflow:auto}
@@ -347,7 +349,8 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  #rows td.rmc::before{float:none;display:block;width:auto;margin:0 0 4px}
  .tg .flt input,.tg .flt select{height:40px;font-size:16px}
  .rmk{min-width:0;font-size:14px}
- #rows tr.sub{margin-left:14px;border-left:3px solid #dcd3fb;padding-left:8px}
+ #rows tr.sub{margin-left:28px;border-left:3px solid #c9bbf7;padding-left:10px;background:#fbfaff}
+ tr.sub td:first-child{padding-left:0;box-shadow:none}
  #rows tr.sub td{background:none}
  tr.sub td.tt{padding-left:0}tr.sub td.tt::after{display:none}
  #rows tr,#pmRows tr{grid-template-columns:48px minmax(0,1fr);align-items:center}
