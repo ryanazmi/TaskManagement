@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Tugas punya start date dan end date. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah dan menghapus category dan menambah area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, PM Report Tools (laporan preventive maintenance), serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Tugas punya start date dan end date. Daftar Tugas general punya kolom start date dan end date terpisah yang bisa diurutkan, filter per kolom, sub tugas yang bisa dibuka per tugas, dan kolom remarks yang bisa diedit langsung. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah dan menghapus category dan menambah area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, PM Report Tools (laporan preventive maintenance), serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,6 +35,31 @@ h1,h2,h3{margin:0;font-weight:500}
 .nav a:hover{background:var(--soft);color:var(--ink)}
 .nav a.on{color:var(--pri2);background:var(--soft)}
 .nav a .ct{margin-left:auto;font-size:12px;background:var(--line);color:var(--mut);border-radius:20px;padding:1px 8px}
+.tg{min-width:1180px}
+.tg th{white-space:nowrap}
+.tg .flt th{padding:6px 6px 10px;font-weight:400;vertical-align:top}
+.tg .flt input,.tg .flt select{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:13px;background:#fff}
+.tg .flt .ml{display:none}
+.tg .m-only>*{display:none}
+.tg td.tt{min-width:230px}
+.tg .acts .ib{width:36px;height:36px}
+.tg td.rmc{min-width:230px}
+.srt{border:0;background:none;font:inherit;font-weight:600;padding:4px 6px;margin:-4px -6px;border-radius:6px;display:inline-flex;gap:4px;align-items:center}
+.srt:hover{background:var(--soft)}.srt b{color:var(--pri2);font-size:12px}.srt i{color:#c4c1d4;font-style:normal;font-size:12px}
+.fres{height:36px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 10px;font-size:13px;white-space:nowrap}
+.ttl{display:flex;align-items:flex-start;gap:4px}
+.exp{width:28px;height:28px;border:0;border-radius:6px;background:transparent;display:grid;place-items:center;flex:none;padding:0;color:var(--mut);font-size:18px;margin:-3px 0 0 -6px}
+.exp:hover{background:var(--soft);color:var(--pri2)}
+.exp.on i{transform:rotate(90deg)}.exp i{transition:transform .15s}
+.subc{display:inline-block;font-size:11px;font-weight:600;background:var(--soft);color:var(--pri2);border-radius:10px;padding:0 7px;margin-left:6px;vertical-align:1px;cursor:pointer;border:0}
+tr.sub td{background:#fbfaff}
+tr.sub td.tt{padding-left:34px;position:relative}
+tr.sub td.tt::after{content:"";position:absolute;left:16px;top:0;bottom:50%;width:10px;border-left:2px solid #dcd3fb;border-bottom:2px solid #dcd3fb;border-bottom-left-radius:6px}
+tr.addsub td{padding-top:6px;padding-bottom:10px}
+.btn.sm{height:36px;padding:0 12px;font-size:14px}
+.rmk{width:100%;min-width:200px;min-height:38px;max-height:220px;resize:vertical;border:1px solid transparent;border-radius:8px;padding:7px 9px;font:13px/1.5 Consolas,"SFMono-Regular",ui-monospace,Menlo,monospace;background:#faf9fc;color:var(--ink);overflow:auto}
+.rmk:hover{border-color:var(--line)}.rmk:focus{outline:0;border-color:var(--pri);background:#fff}
+dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.5 Consolas,ui-monospace,monospace;background:var(--bg);color:var(--ink);resize:vertical;min-height:80px}
 .pj{display:flex;align-items:center;gap:2px;position:relative}
 .pj a{flex:1}
 .pj .del{width:36px;height:36px;font-size:17px;color:var(--mut);opacity:0;position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--card)}
@@ -299,6 +324,23 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}
  .stack td:empty{display:none}
  .stack td.nol{padding-inline-start:0}.stack td.nol::before{display:none}
+ .tg{min-width:0}
+ .tg thead{display:block!important}
+ .tg thead tr:first-child{display:none}
+ .tg .flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+ .tg .flt th{padding:0;border:0;display:block}
+ .tg .flt th:empty{display:none}
+ .tg .flt .ml{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+ .tg .flt .wide,.tg .m-only{display:block;grid-column:1/-1}
+ .tg .m-only>*{display:block}
+ .tg td.tt,.tg td.rmc{min-width:0}
+ #rows td.rmc{padding-inline-start:0}
+ #rows td.rmc::before{float:none;display:block;width:auto;margin:0 0 4px}
+ .tg .flt input,.tg .flt select{height:40px;font-size:16px}
+ .rmk{min-width:0;font-size:14px}
+ #rows tr.sub{margin-left:14px;border-left:3px solid #dcd3fb;padding-left:8px}
+ #rows tr.sub td{background:none}
+ tr.sub td.tt{padding-left:0}tr.sub td.tt::after{display:none}
  #rows tr,#pmRows tr{grid-template-columns:48px minmax(0,1fr);align-items:center}
  #rows td,#pmRows td{grid-column:1/-1}#rows td:first-child,#pmRows td:first-child{grid-column:1}#rows td.tt,#pmRows td.tt{grid-column:2}
  #rows .acts,#pmRows .acts{justify-content:flex-end}
@@ -311,7 +353,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').rows[0].cells[i];c.dataset.l=h?.dataset.l||h?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="scrim" id="scrim"></div>
@@ -374,7 +416,8 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div class="hello" style="margin-bottom:16px"><div><h1>Tugas general</h1><p id="listSub"></p></div></div>
     <div class="filters" id="filters" style="margin-bottom:16px"></div>
     <div class="card"><div class="bd scroll" style="padding:6px 16px">
-      <table class="stack"><thead><tr><th></th><th>Tugas</th><th>Penanggung jawab</th><th>Prioritas</th><th>Start – End</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+      <table class="stack tg" id="tgTbl"><thead><tr><th></th><th>Tugas</th><th>Penanggung jawab</th><th>Prioritas</th><th data-l="Start date"><button class="srt" data-sort="start">Start date <span></span></button></th><th data-l="End date"><button class="srt" data-sort="due">End date <span></span></button></th><th>Status</th><th></th><th>Remarks</th></tr>
+        <tr class="flt" id="flt"></tr></thead><tbody id="rows"></tbody></table>
       <div class="empty" id="empty" hidden>Tidak ada tugas yang cocok dengan filter.</div>
     </div></div>
   </section>
@@ -454,6 +497,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <label>Status<select id="fSt"></select></label>
   <label>Start date<input id="fStart" type="date" required></label>
   <label>End date<input id="fDue" type="date" required></label>
+  <label class="w">Remarks<textarea id="fRem" rows="3" placeholder="Catatan tambahan…"></textarea></label>
   <div class="row"><button type="button" class="btn gh" id="cancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
 </form></dialog>
 
@@ -535,7 +579,13 @@ const KEY='taskly.tasks.v1';
 let tasks;
 try{tasks=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(tasks))tasks=SEED.map((s,i)=>({id:'t'+(i+1),start:day(s[5]-[2,0,3,1,0,4,1,0,2,3,0,1,2,0,3,1][i%16]),title:s[0],proj:s[1],area:AREAS[i%AREAS.length],who:s[2],pri:s[3],st:s[4],due:day(s[5]),created:day(s[6]),doneAt:s[4]==='done'?day(s[7]??0):null}));
-tasks.forEach(t=>{if(!t.start||t.start>t.due)t.start=t.due});
+const fixT=t=>{if(!t.start||t.start>t.due)t.start=t.due;if(!Array.isArray(t.subs))t.subs=[];if(t.rem==null)t.rem=''};
+tasks.forEach(t=>{fixT(t);t.subs.forEach(fixT)});
+let subSeed=null;try{subSeed=localStorage.getItem('taskly.subseed.v1')}catch(e){}
+if(!subSeed){try{localStorage.setItem('taskly.subseed.v1','1')}catch(e){}
+  const h=tasks.find(t=>t.id==='t3'&&!t.subs.length);
+  if(h){h.rem='Pakai komponen tabel dari design system.\nCek ulang copy dengan tim marketing.';
+    h.subs=[['Komponen tabel harga','done',-2,0,'Selesai, tinggal review.'],['Integrasi tombol bayar','progress',0,2,''],['Uji tampilan di HP','todo',1,2,'Android & iPhone']].map((x,i)=>({id:'t3s'+i,title:x[0],proj:h.proj,area:h.area,who:h.who,pri:h.pri,st:x[1],start:day(x[2]),due:day(x[3]),created:TD,doneAt:x[1]==='done'?day(-1):null,rem:x[4],subs:[]}))}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}};
 const isLate=t=>t.st!=='done'&&t.due<TD;
 
@@ -603,30 +653,55 @@ function due(t){const d=diff(t.due);
   if(d===1)return `<span style="color:var(--amb);font-weight:500">Besok</span>`;
   return `${fmt(t.due)} <span class="note">· ${d} hr lagi</span>`}
 
-function filtered(){const q=F.q.trim().toLowerCase();
-  return tasks.filter(t=>(F.st==='all'||t.st===F.st)&&(F.pri==='all'||t.pri===F.pri)&&(F.proj==='all'||t.proj===F.proj)&&(F.area==='all'||t.area===F.area)&&(!q||(t.title+' '+t.who+' '+cn(t.proj)+' '+(t.area||'')).toLowerCase().includes(q)))}
-
+let FC={title:'',who:'all',start:'',end:'',rem:''},SO={k:'',dir:1};const OPEN=new Set();
+const txtQ=t=>(t.title+' '+t.who+' '+cn(t.proj)+' '+(t.area||'')+' '+(t.rem||'')).toLowerCase();
+function filtered(){const q=F.q.trim().toLowerCase(),ft=FC.title.trim().toLowerCase(),fr=FC.rem.trim().toLowerCase();
+  const tq=t=>(!q||txtQ(t).includes(q))&&(!ft||t.title.toLowerCase().includes(ft))&&(!fr||(t.rem||'').toLowerCase().includes(fr));
+  return tasks.filter(t=>(F.st==='all'||t.st===F.st)&&(F.pri==='all'||t.pri===F.pri)&&(F.proj==='all'||t.proj===F.proj)&&(F.area==='all'||t.area===F.area)
+    &&(FC.who==='all'||t.who===FC.who)&&(!FC.start||(t.start||t.due)>=FC.start)&&(!FC.end||t.due<=FC.end)
+    &&(tq(t)||t.subs.some(tq)))}
+function sorter(a,b){if(!SO.k)return (a.st==='done')-(b.st==='done')||a.due.localeCompare(b.due);
+  const k=x=>SO.k==='start'?(x.start||x.due):x.due;return SO.dir*k(a).localeCompare(k(b))||a.title.localeCompare(b.title)}
 function renderFilters(){
   const base=tasks.filter(t=>F.proj==='all'||t.proj===F.proj);
   $('#filters').innerHTML=[['all','Semua',base.length],...SK.map(k=>[k,ST[k][0],base.filter(t=>t.st===k).length])].map(([k,l,c])=>`<button class="chip${F.st===k?' on':''}" data-st="${k}">${l}<span>${c}</span></button>`).join('')+
-  `<select id="fp" aria-label="Filter prioritas"><option value="all">Semua prioritas</option>${Object.keys(PR).map(p=>`<option value="${p}"${F.pri===p?' selected':''}>Prioritas ${PR[p][0].toLowerCase()}</option>`).join('')}</select>`+
   `<select id="fj" aria-label="Filter category"><option value="all">Semua category</option>${Object.keys(PROJ).map(p=>`<option value="${esc(p)}"${F.proj===p?' selected':''}>${esc(cn(p))}</option>`).join('')}</select>`+
   `<select id="fa" aria-label="Filter area"><option value="all">Semua area</option>${AREAS.map(a=>`<option value="${esc(a)}"${F.area===a?' selected':''}>${esc(a)}</option>`).join('')}</select>`;
+  const f=$('#flt');
+  if(!f.dataset.ready){f.dataset.ready=1;
+    f.innerHTML=`<th class="m-only"><span class="ml">Urutkan</span><select data-f="sort" aria-label="Urutkan"><option value="">Default (tenggat)</option><option value="start:1">Start date ↑ (lama → baru)</option><option value="start:-1">Start date ↓ (baru → lama)</option><option value="due:1">End date ↑ (lama → baru)</option><option value="due:-1">End date ↓ (baru → lama)</option></select></th>
+     <th class="wide"><span class="ml">Tugas</span><input type="search" data-f="title" placeholder="Filter tugas" aria-label="Filter kolom tugas"></th>
+     <th><span class="ml">Penanggung jawab</span><select data-f="who" aria-label="Filter penanggung jawab"><option value="all">Semua</option>${PEOPLE.map(x=>`<option>${x}</option>`).join('')}</select></th>
+     <th><span class="ml">Prioritas</span><select data-f="pri" aria-label="Filter prioritas"><option value="all">Semua</option>${Object.keys(PR).map(k=>`<option value="${k}">${PR[k][0]}</option>`).join('')}</select></th>
+     <th><span class="ml">Start dari</span><input type="date" data-f="start" aria-label="Start date dari" title="Start date mulai dari"></th>
+     <th><span class="ml">End sampai</span><input type="date" data-f="end" aria-label="End date sampai" title="End date sampai dengan"></th>
+     <th><span class="ml">Status</span><select data-f="st" aria-label="Filter status"><option value="all">Semua</option>${SK.map(k=>`<option value="${k}">${ST[k][0]}</option>`).join('')}</select></th>
+     <th><button class="fres" data-f="reset" type="button">Reset</button></th>
+     <th class="wide"><span class="ml">Remarks</span><input type="search" data-f="rem" placeholder="Filter remarks" aria-label="Filter remarks"></th>`}
+  f.querySelector('[data-f=st]').value=F.st;f.querySelector('[data-f=pri]').value=F.pri;f.querySelector('[data-f=sort]').value=SO.k?SO.k+':'+SO.dir:'';
+  document.querySelectorAll('.srt').forEach(b=>{b.querySelector('span').innerHTML=SO.k===b.dataset.sort?`<b>${SO.dir>0?'▲':'▼'}</b>`:'<i>▲▼</i>';b.title=SO.k===b.dataset.sort&&SO.dir>0?'Urutkan descending':'Urutkan ascending'});
 }
-function renderList(){
-  renderFilters();
-  const L=filtered().sort((a,b)=>(a.st==='done')-(b.st==='done')||a.due.localeCompare(b.due));
-  $('#listSub').textContent=`${L.length} dari ${tasks.length} tugas ditampilkan`;
-  $('#empty').hidden=!!L.length;
-  $('#rows').innerHTML=L.map(t=>`<tr class="${t.st==='done'?'done':''}" data-id="${esc(t.id)}">
+function rowHtml(t,par){
+  const sub=!!par,dn=t.subs?.filter(x=>x.st==='done').length||0,n=t.subs?.length||0,op=OPEN.has(t.id);
+  return `<tr class="${t.st==='done'?'done ':''}${sub?'sub':''}" data-id="${esc(sub?par.id:t.id)}"${sub?` data-sid="${esc(t.id)}"`:''}>
    <td class="nol" style="width:52px"><button class="cbx" data-a="tog" aria-label="Tandai selesai"><span class="chk${t.st==='done'?' on':''}">${t.st==='done'?'<i class="ri-check-line"></i>':''}</span></button></td>
-   <td class="tt nol"><span>${esc(t.title)}</span><small>${meta(t)}</small></td>
+   <td class="tt nol"><div class="ttl">${sub?'':`<button class="exp${op?' on':''}" data-a="exp" aria-expanded="${op}" aria-label="Tampilkan sub tugas"><i class="ri-arrow-right-s-line"></i></button>`}<div><span>${esc(t.title)}</span>${sub?'':`<button class="subc" data-a="exp">${n?`${dn}/${n} sub`:'+ sub'}</button>`}<small>${meta(t)}</small></div></div></td>
    <td><div class="who">${av(t.who)}${esc(t.who)}</div></td>
    <td><span class="pill" style="margin:0;background:${PR[t.pri][1]}22;color:${PR[t.pri][1]}">${PR[t.pri][0]}</span></td>
-   <td>${t.start&&t.start!==t.due?`<span class="note">${fmt(t.start)} →</span> `:''}${due(t)}</td>
+   <td>${fmt(t.start||t.due)} <span class="note">${(t.start||t.due).slice(0,4)}</span></td>
+   <td>${due(t)}</td>
    <td><select class="st" data-a="st" aria-label="Ubah status">${SK.map(k=>`<option value="${k}"${t.st===k?' selected':''}>${ST[k][0]}</option>`).join('')}</select></td>
-   <td class="nol"><div class="acts"><button class="ib" data-a="ed" aria-label="Edit"><i class="ri-edit-line"></i></button><button class="ib" data-a="del" aria-label="Hapus"><i class="ri-delete-bin-6-line"></i></button></div></td></tr>`).join('');
+   <td class="nol"><div class="acts">${sub?'':`<button class="ib" data-a="addsub" aria-label="Tambah sub tugas" title="Tambah sub tugas"><i class="ri-git-branch-line"></i></button>`}<button class="ib" data-a="ed" aria-label="Edit"><i class="ri-edit-line"></i></button><button class="ib" data-a="del" aria-label="Hapus"><i class="ri-delete-bin-6-line"></i></button></div></td>
+   <td class="rmc"><textarea class="rmk" data-a="rem" rows="1" spellcheck="false" placeholder="Tulis remarks…" aria-label="Remarks">${esc(t.rem||'')}</textarea></td></tr>`}
+function renderList(){
+  renderFilters();
+  const L=filtered().sort(sorter),ns=L.reduce((a,t)=>a+t.subs.length,0);
+  $('#listSub').textContent=`${L.length} dari ${tasks.length} tugas ditampilkan · ${ns} sub tugas`;
+  $('#empty').hidden=!!L.length;
+  $('#rows').innerHTML=L.map(t=>rowHtml(t)+(OPEN.has(t.id)?t.subs.slice().sort((a,b)=>(a.start||a.due).localeCompare(b.start||b.due)).map(x=>rowHtml(x,t)).join('')+`<tr class="sub addsub" data-id="${esc(t.id)}"><td></td><td class="nol" colspan="8"><button class="btn gh sm" data-a="addsub"><i class="ri-add-line"></i>Sub tugas untuk “${esc(t.title)}”</button></td></tr>`:'')).join('');
+  document.querySelectorAll('#rows .rmk').forEach(fitRmk);
 }
+function fitRmk(x){x.style.height='auto';x.style.height=Math.min(220,x.scrollHeight+2)+'px'}
 function renderBoard(){
   const L=filtered();
   $('#board').innerHTML=SK.map((k,ci)=>{const c=L.filter(t=>t.st===k).sort((a,b)=>a.due.localeCompare(b.due));
@@ -678,16 +753,35 @@ function act(e){
   else if(a==='ed')openDlg(t);
   else if(a==='l'||a==='r'){setSt(t,SK[SK.indexOf(t.st)+(a==='l'?-1:1)]);commit()}
 }
-$('#rows').addEventListener('click',act);
+function rowItem(el){const tr=el.closest('tr');if(!tr)return {};const par=find(tr.dataset.id);if(!par)return {};
+  return tr.dataset.sid?{t:par.subs.find(x=>x.id===tr.dataset.sid),par}:{t:par}}
+$('#rows').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.dataset.a==='st'||b.dataset.a==='rem')return;
+  const {t,par}=rowItem(b);if(!t)return;const a=b.dataset.a;
+  if(a==='exp'){OPEN.has(t.id)?OPEN.delete(t.id):OPEN.add(t.id);renderList()}
+  else if(a==='addsub'){OPEN.add(t.id);openDlg(null,null,t)}
+  else if(a==='ed')openDlg(t,null,par);
+  else if(a==='tog'){const prev=t.st;setSt(t,t.st==='done'?'todo':'done');commit();toast(t.st==='done'?(par?'Sub tugas selesai':'Tugas ditandai selesai'):'Dibuka kembali',()=>{setSt(t,prev);commit()})}
+  else if(a==='del'){const arr=par?par.subs:tasks,i=arr.indexOf(t);arr.splice(i,1);commit();toast(par?'Sub tugas dihapus':'Tugas dihapus',()=>{arr.splice(i,0,t);commit()})}
+});
+let rmT;
+$('#rows').addEventListener('input',e=>{if(!e.target.classList.contains('rmk'))return;const {t}=rowItem(e.target);if(!t)return;t.rem=e.target.value;fitRmk(e.target);clearTimeout(rmT);rmT=setTimeout(save,400)});
+$('#rows').addEventListener('keydown',e=>{if(e.key==='Tab'&&e.target.classList.contains('rmk')&&!e.shiftKey&&e.ctrlKey){e.preventDefault();e.target.setRangeText('\t',e.target.selectionStart,e.target.selectionEnd,'end');e.target.dispatchEvent(new Event('input',{bubbles:true}))}});
+$('#tgTbl thead').addEventListener('click',e=>{const b=e.target.closest('.srt');if(b){const k=b.dataset.sort;SO=SO.k===k?{k,dir:-SO.dir}:{k,dir:1};renderList();return}
+  if(e.target.closest('[data-f=reset]')){FC={title:'',who:'all',start:'',end:'',rem:''};F.st='all';F.pri='all';SO={k:'',dir:1};$('#flt').querySelectorAll('input').forEach(i=>i.value='');$('#flt [data-f=who]').value='all';renderList()}});
+let fcT;
+$('#flt').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f||f==='reset')return;const v=e.target.value;
+  if(f==='st')F.st=v;else if(f==='pri')F.pri=v;else if(f==='sort'){const [k,d]=v.split(':');SO=k?{k,dir:+d}:{k:'',dir:1}}else FC[f]=v;
+  clearTimeout(fcT);fcT=setTimeout(renderList,e.target.type==='search'?150:0)});
 $('#board').addEventListener('click',act);
-$('#rows').addEventListener('change',e=>{if(e.target.dataset.a!=='st')return;const t=find(e.target.closest('tr').dataset.id);setSt(t,e.target.value);commit()});
+$('#rows').addEventListener('change',e=>{if(e.target.dataset.a!=='st')return;const {t}=rowItem(e.target);if(!t)return;setSt(t,e.target.value);commit()});
 
 $('#filters').addEventListener('click',e=>{const c=e.target.closest('[data-st]');if(c){F.st=c.dataset.st;renderList()}});
 $('#filters').addEventListener('change',e=>{if(e.target.id==='fp')F.pri=e.target.value;if(e.target.id==='fj')F.proj=e.target.value;if(e.target.id==='fa')F.area=e.target.value;renderSide();renderList()});
 $('#projNav').addEventListener('click',e=>{const d=e.target.closest('[data-delcat]');if(d){e.preventDefault();return askDelCat(d.dataset.delcat)}const a=e.target.closest('[data-proj]');if(!a)return;F.proj=a.dataset.proj;F.st='all';if(view==='tugas'){e.preventDefault();document.body.classList.remove('nav');render()}});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.v==='tugas')F.proj='all';if(a&&a.dataset.v===view){document.body.classList.remove('nav');render()}});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;if((view==='dashboard'||view==='papan')&&F.q&&view==='dashboard')location.hash='tugas';else render()});
-$('#bell').onclick=()=>{F={st:'all',pri:'all',proj:'all',area:'all',q:''};$('#q').value='';location.hash='tugas';setTimeout(()=>{const L=tasks.filter(isLate);toast(L.length?`${L.length} tugas melewati tenggat`:'Tidak ada tugas terlambat')},50)};
+$('#bell').onclick=()=>{F={st:'all',pri:'all',proj:'all',area:'all',q:''};FC={title:'',who:'all',start:'',end:'',rem:''};SO={k:'',dir:1};$('#flt').querySelectorAll('input').forEach(i=>i.value='');$('#q').value='';location.hash='tugas';setTimeout(()=>{const L=tasks.filter(isLate);toast(L.length?`${L.length} tugas melewati tenggat`:'Tidak ada tugas terlambat')},50)};
 $('#menuBtn').onclick=()=>document.body.classList.add('nav');
 $('#scrim').onclick=()=>document.body.classList.remove('nav');
 
@@ -728,18 +822,20 @@ document.addEventListener('keydown',e=>{if(!e.target.closest?.('.addrow'))return
 $('#fWho').innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join('');
 $('#fPri').innerHTML=Object.keys(PR).map(k=>`<option value="${k}">${PR[k][0]}</option>`).join('');
 $('#fSt').innerHTML=SK.map(k=>`<option value="${k}">${ST[k][0]}</option>`).join('');
-function openDlg(t,date){
-  editing=t||null;
-  $('#dlgT').textContent=t?'Edit tugas':'Tugas baru';
+let dlgPar=null;
+function openDlg(t,date,par){
+  editing=t||null;dlgPar=par||null;const src=t||par;
+  $('#dlgT').textContent=par?(t?'Edit sub tugas':'Sub tugas baru')+' · '+par.title:(t?'Edit tugas':'Tugas baru');
   $('#fTitle').value=t?t.title:'';
   hideAdd($('#frm'));
-  $('#fProj').value=t&&PROJ[t.proj]?t.proj:(F.proj!=='all'?F.proj:Object.keys(PROJ)[0]);
-  $('#fArea').value=t?(t.area||''):(F.area!=='all'?F.area:'');
-  $('#fWho').value=t?t.who:PEOPLE[0];
-  $('#fPri').value=t?t.pri:'medium';
+  $('#fProj').value=src&&PROJ[src.proj]?src.proj:(F.proj!=='all'?F.proj:Object.keys(PROJ)[0]);
+  $('#fArea').value=src?(src.area||''):(F.area!=='all'?F.area:'');
+  $('#fWho').value=src?src.who:PEOPLE[0];
+  $('#fPri').value=src?src.pri:'medium';
   $('#fSt').value=t?t.st:'todo';
-  $('#fStart').value=t?(t.start||t.due):(date||TD);
-  $('#fDue').value=t?t.due:(date||day(7));$('#fDue').min=$('#fStart').value;
+  $('#fStart').value=src?(src.start||src.due):(date||TD);
+  $('#fDue').value=src?src.due:(date||day(7));
+  $('#fRem').value=t?(t.rem||''):'';$('#fDue').min=$('#fStart').value;
   dlg.showModal();$('#fTitle').focus();
 }
 $('#fStart').addEventListener('change',e=>{const v=e.target.value;$('#fDue').min=v;if($('#fDue').value<v)$('#fDue').value=v});
@@ -747,11 +843,11 @@ $('#addBtn').onclick=()=>view==='note'?newNote():view==='pm'?openPm():openDlg(nu
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
-  const v={title:$('#fTitle').value.trim(),proj:$('#fProj').value,area:$('#fArea').value,who:$('#fWho').value,pri:$('#fPri').value,start:$('#fStart').value,due:$('#fDue').value};
+  const v={title:$('#fTitle').value.trim(),proj:$('#fProj').value,area:$('#fArea').value,who:$('#fWho').value,pri:$('#fPri').value,start:$('#fStart').value,due:$('#fDue').value,rem:$('#fRem').value};
   if(!v.title||!v.due||!v.start)return;
   if(v.due<v.start){toast('End date tidak boleh sebelum start date');$('#fDue').focus();return}
   if(editing){Object.assign(editing,v);setSt(editing,$('#fSt').value);toast('Perubahan disimpan')}
-  else{const t={id:'t'+Date.now(),...v,st:'todo',created:TD,doneAt:null};setSt(t,$('#fSt').value);tasks.unshift(t);toast('Tugas ditambahkan',()=>{tasks.splice(tasks.indexOf(t),1);commit()})}
+  else{const t={id:'t'+Date.now(),...v,st:'todo',created:TD,doneAt:null,subs:[]};setSt(t,$('#fSt').value);const arr=dlgPar?dlgPar.subs:tasks;dlgPar?arr.push(t):arr.unshift(t);if(dlgPar)OPEN.add(dlgPar.id);toast(dlgPar?'Sub tugas ditambahkan':'Tugas ditambahkan',()=>{arr.splice(arr.indexOf(t),1);commit()})}
   dlg.close();commit();
 });
 
