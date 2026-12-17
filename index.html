@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang dan halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -161,7 +161,39 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 .scrim{display:none}
 [hidden]{display:none!important}
 
+.ev{display:block;font-size:12px;line-height:1.3;padding:3px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid;color:var(--ink);text-align:left}
+.ev.pm{background:#e3f5f6;border-color:#0e9aa7;color:#0b6f78}
+.ev.x{text-decoration:line-through;opacity:.55}
+.ev.late{border-color:var(--red)!important}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.caltop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.caltop h2{font-size:19px;font-weight:600;margin-right:auto}
+.caltop .ib{border:1px solid var(--line)}
+.leg2{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);padding:10px 16px;border-top:1px solid var(--line)}
+.leg2 span{display:inline-flex;align-items:center;gap:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal .dh{padding:10px 8px;font-size:13px;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);text-align:center}
+.cal .d{min-height:118px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;background:#fff;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;font:inherit;color:inherit}
+.cal .d:nth-child(7n){border-right:0}
+.cal .d:hover{background:#faf9ff}
+.cal .d .n{font-size:13px;font-weight:500;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex:none}
+.cal .d.out{background:#fafafc;color:#aaa8b8}
+.cal .d.td .n{background:var(--pri);color:#fff}
+.cal .d.sel{box-shadow:inset 0 0 0 2px var(--pri)}
+.cal .more{font-size:12px;color:var(--mut);padding-left:4px}
+.cal .dots{display:none}
+.dbtns{display:flex;gap:8px;margin-bottom:8px}
+.dbtns .btn{flex:1;justify-content:center}
+.di{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;font:inherit;color:inherit}
+.di:last-child{border-bottom:0}
+.di:hover{background:#faf9ff}
+.di .bar{width:4px;align-self:stretch;border-radius:4px;flex:none}
+.di .tx{flex:1;display:grid}
+.di b{font-weight:500}.di small{color:var(--mut);font-size:13px}
+.di.x b{text-decoration:line-through;color:var(--mut)}
+.tagpm{display:inline-block;font-size:11px;font-weight:600;color:#0b6f78;background:#e3f5f6;border-radius:5px;padding:0 6px;margin-right:4px}
 @media(max-width:1200px){
+ .calwrap{grid-template-columns:minmax(0,1fr)}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .r2 .wk{grid-column:1/-1;order:-1}
@@ -198,9 +230,14 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}
  .stack td:empty{display:none}
  .stack td.nol{padding-inline-start:0}.stack td.nol::before{display:none}
- #rows tr{grid-template-columns:48px minmax(0,1fr);align-items:center}
- #rows td{grid-column:1/-1}#rows td:first-child{grid-column:1}#rows td.tt{grid-column:2}
- #rows .acts{justify-content:flex-end}
+ #rows tr,#pmRows tr{grid-template-columns:48px minmax(0,1fr);align-items:center}
+ #rows td,#pmRows td{grid-column:1/-1}#rows td:first-child,#pmRows td:first-child{grid-column:1}#rows td.tt,#pmRows td.tt{grid-column:2}
+ #rows .acts,#pmRows .acts{justify-content:flex-end}
+ .cal .d{min-height:62px;padding:4px 2px;align-items:center}
+ .cal .ev,.cal .more{display:none}
+ .cal .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:30px}
+ .cal .dots i{width:6px;height:6px;border-radius:50%}
+ .caltop{padding:10px}.caltop h2{font-size:17px;width:100%}
  .top .sp{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -218,6 +255,8 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <a href="#dashboard" data-v="dashboard"><i class="ri-dashboard-fill"></i>Dashboard</a>
     <a href="#tugas" data-v="tugas"><i class="ri-list-check-3"></i>Daftar tugas<span class="ct" id="ctAll"></span></a>
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
+    <a href="#pm" data-v="pm"><i class="ri-tools-line"></i>PM Regular<span class="ct" id="ctPm"></span></a>
+    <a href="#kalender" data-v="kalender"><i class="ri-calendar-2-line"></i>Kalender</a>
   </nav>
   <h3>Category</h3>
   <nav class="nav" id="projNav"></nav>
@@ -274,6 +313,29 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div class="hello" style="margin-bottom:16px"><div><h1>Papan Kanban</h1><p>Seret kartu antar kolom, atau pakai tombol panah.</p></div></div>
     <div class="board" id="board"></div>
   </section>
+
+  <!-- PM REGULAR -->
+  <section id="v-pm" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1>PM Regular</h1><p id="pmSub">Tugas pemeliharaan terjadwal dan berulang.</p></div></div>
+    <div class="filters" id="pmFilters" style="margin-bottom:16px"></div>
+    <div class="card"><div class="bd scroll" style="padding:6px 16px">
+      <table class="stack"><thead><tr><th></th><th>Tugas PM</th><th>Penanggung jawab</th><th>Jadwal berikutnya</th><th>Ulangi</th><th>Riwayat</th><th></th></tr></thead><tbody id="pmRows"></tbody></table>
+      <div class="empty" id="pmEmpty" hidden>Belum ada jadwal PM yang cocok.</div>
+    </div></div>
+  </section>
+
+  <!-- KALENDER -->
+  <section id="v-kalender" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Kalender</h1><p>Tenggat dari Daftar tugas dan jadwal PM Regular.</p></div></div>
+    <div class="calwrap">
+      <div class="card">
+        <div class="caltop"><h2 id="calT"></h2><button class="ib" id="calPrev" aria-label="Bulan sebelumnya"><i class="ri-arrow-left-s-line"></i></button><button class="btn gh" id="calToday">Hari ini</button><button class="ib" id="calNext" aria-label="Bulan berikutnya"><i class="ri-arrow-right-s-line"></i></button></div>
+        <div class="cal" id="cal"></div>
+        <div class="leg2"><span><span class="dot" style="background:var(--pri)"></span>Tugas (warna category)</span><span><span class="dot" style="background:#0e9aa7"></span>PM Regular</span><span><span class="dot" style="background:var(--red)"></span>Garis merah = terlambat</span></div>
+      </div>
+      <div class="card"><h2 id="dayT"></h2><div class="bd"><div class="dbtns"><button class="btn gh" id="dAddT"><i class="ri-add-line"></i>Tugas</button><button class="btn gh" id="dAddP"><i class="ri-add-line"></i>PM</button></div><div id="dayL"></div></div></div>
+    </div>
+  </section>
 </main>
 </div>
 
@@ -282,14 +344,27 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <dialog id="dlg"><form id="frm" method="dialog">
   <h2 id="dlgT">Tugas baru</h2>
   <label class="w">Judul tugas<input id="fTitle" required maxlength="120" placeholder="Mis. Siapkan laporan mingguan"></label>
-  <div class="fld"><label for="fProj">Category</label><div class="sel"><select id="fProj"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button></div></div>
-  <div class="fld"><label for="fArea">Area</label><div class="sel"><select id="fArea"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
-  <div class="addrow" id="addRow" hidden><input id="addIn" maxlength="40" aria-label="Nama baru"><button type="button" class="btn" id="addOk">Tambah</button><button type="button" class="btn gh" id="addNo">Batal</button></div>
+  <div class="fld"><label for="fProj">Category</label><div class="sel"><select id="fProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button></div></div>
+  <div class="fld"><label for="fArea">Area</label><div class="sel"><select id="fArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
+  <div class="addrow" hidden><input maxlength="40" aria-label="Nama baru"><button type="button" class="btn" data-addok>Tambah</button><button type="button" class="btn gh" data-addno>Batal</button></div>
   <label>Penanggung jawab<select id="fWho"></select></label>
   <label>Prioritas<select id="fPri"></select></label>
   <label>Status<select id="fSt"></select></label>
   <label class="w">Tenggat<input id="fDue" type="date" required></label>
   <div class="row"><button type="button" class="btn gh" id="cancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
+</form></dialog>
+
+<dialog id="pdlg"><form id="pfrm" method="dialog">
+  <h2 id="pdlgT">Jadwal PM baru</h2>
+  <label class="w">Nama tugas PM<input id="pTitle" required maxlength="120" placeholder="Mis. Ganti oli genset"></label>
+  <div class="fld"><label for="pProj">Category</label><div class="sel"><select id="pProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button></div></div>
+  <div class="fld"><label for="pArea">Area</label><div class="sel"><select id="pArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
+  <div class="addrow" hidden><input maxlength="40" aria-label="Nama baru"><button type="button" class="btn" data-addok>Tambah</button><button type="button" class="btn gh" data-addno>Batal</button></div>
+  <label>Penanggung jawab<select id="pWho"></select></label>
+  <label>Ulangi<select id="pRep"></select></label>
+  <label>Tanggal jadwal<input id="pDate" type="date" required></label>
+  <label>Jam (opsional)<input id="pTime" type="time"></label>
+  <div class="row"><button type="button" class="btn gh" id="pCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
 </form></dialog>
 
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Urungkan</button></div>
@@ -406,7 +481,7 @@ function renderDash(){
   $('#dl').innerHTML=up.map(t=>`<tr><td class="tt"><span>${esc(t.title)}</span><small>${meta(t)}</small></td><td><div class="who">${av(t.who)}${esc(t.who)}</div></td><td>${due(t)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Semua tugas sudah selesai.</td></tr>';
   drawCharts();
 }
-const meta=t=>`<span class="dot" style="background:${cc(t.proj)}"></span>${esc(cn(t.proj))}${t.area?` · <i class="ri-map-pin-line"></i>${esc(t.area)}`:''}`;
+const meta=t=>`<span class="dot" style="background:${cc(t.proj)}"></span><span>${esc(cn(t.proj))}${t.area?` · ${esc(t.area)}`:''}</span>`;
 function due(t){const d=diff(t.due);
   if(t.st==='done')return `<span class="note">${fmt(t.due)}</span>`;
   if(d<0)return `<span class="late"><i class="ri-error-warning-line"></i> ${fmt(t.due)} · telat ${-d} hr</span>`;
@@ -450,18 +525,20 @@ function renderSide(){
   const tot=tasks.length,dn=tasks.filter(t=>t.st==='done').length,p=tot?Math.round(dn/tot*100):0;
   $('#pct').textContent=p+'%';$('#pctBar').style.width=p+'%';
   $('#ctAll').textContent=tot;
+  if(typeof pms!=='undefined')$('#ctPm').textContent=pms.length;
   $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a>`).join('');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='tugas'&&F.proj!=='all')));
   const late=tasks.filter(isLate).length,b=$('#lateBadge');b.hidden=!late;b.textContent=late;
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else renderBoard();
 }
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);view=['dashboard','tugas','papan'].includes(h)?h:'dashboard';
+  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender'].includes(h)?h:'dashboard';
+  $('#addBtn').innerHTML=view==='pm'?'<i class="ri-add-line"></i>Jadwal PM':'<i class="ri-add-line"></i>Tugas baru';
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
   document.body.classList.remove('nav');
   render();window.scrollTo(0,0);
@@ -493,7 +570,7 @@ $('#filters').addEventListener('click',e=>{const c=e.target.closest('[data-st]')
 $('#filters').addEventListener('change',e=>{if(e.target.id==='fp')F.pri=e.target.value;if(e.target.id==='fj')F.proj=e.target.value;if(e.target.id==='fa')F.area=e.target.value;renderSide();renderList()});
 $('#projNav').addEventListener('click',e=>{const a=e.target.closest('[data-proj]');if(!a)return;F.proj=a.dataset.proj;F.st='all';if(view==='tugas'){e.preventDefault();document.body.classList.remove('nav');render()}});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.v==='tugas')F.proj='all';if(a&&a.dataset.v===view){document.body.classList.remove('nav');render()}});
-$('#q').addEventListener('input',e=>{F.q=e.target.value;if(view==='dashboard'&&F.q)location.hash='tugas';else render()});
+$('#q').addEventListener('input',e=>{F.q=e.target.value;if((view==='dashboard'||view==='papan')&&F.q&&view==='dashboard')location.hash='tugas';else render()});
 $('#bell').onclick=()=>{F={st:'all',pri:'all',proj:'all',area:'all',q:''};$('#q').value='';location.hash='tugas';setTimeout(()=>{const L=tasks.filter(isLate);toast(L.length?`${L.length} tugas melewati tenggat`:'Tidak ada tugas terlambat')},50)};
 $('#menuBtn').onclick=()=>document.body.classList.add('nav');
 $('#scrim').onclick=()=>document.body.classList.remove('nav');
@@ -507,45 +584,48 @@ $('#board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||
 
 /* dialog */
 const dlg=$('#dlg');let editing=null;
-const fillCats=()=>{$('#fProj').innerHTML=Object.keys(PROJ).map(k=>`<option value="${esc(k)}">${esc(cn(k))}</option>`).join('')};
-const fillAreas=()=>{$('#fArea').innerHTML=`<option value="">Tanpa area</option>`+AREAS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('')};
+const fillCats=()=>document.querySelectorAll('select.cats').forEach(x=>{const v=x.value;x.innerHTML=Object.keys(PROJ).map(k=>`<option value="${esc(k)}">${esc(cn(k))}</option>`).join('');if(v&&PROJ[v])x.value=v});
+const fillAreas=()=>document.querySelectorAll('select.areas').forEach(x=>{const v=x.value;x.innerHTML=`<option value="">Tanpa area</option>`+AREAS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');x.value=v||''});
 fillCats();fillAreas();
-let addType=null;
-function showAdd(type){addType=type;$('#addRow').hidden=false;const i=$('#addIn');i.value='';i.placeholder=type==='cat'?'Nama category baru':'Nama area baru';i.focus()}
-function hideAdd(){addType=null;$('#addRow').hidden=true}
+let addCtx=null;
+function showAdd(form,type){addCtx={form,type};const r=form.querySelector('.addrow'),i=r.querySelector('input');r.hidden=false;i.value='';i.placeholder=type==='cat'?'Nama category baru':'Nama area baru';i.focus()}
+function hideAdd(form){const f=form||addCtx?.form;if(f)f.querySelector('.addrow').hidden=true;addCtx=null}
 function doAdd(){
-  const n=$('#addIn').value.trim().replace(/\s+/g,' ');if(!n){$('#addIn').focus();return}
-  if(addType==='cat'){
+  if(!addCtx)return;const f=addCtx.form,i=f.querySelector('.addrow input');
+  const n=i.value.trim().replace(/\s+/g,' ');if(!n){i.focus();return}
+  if(addCtx.type==='cat'){
     let k=Object.keys(PROJ).find(x=>cn(x).toLowerCase()===n.toLowerCase());
     if(!k){k='c'+Date.now().toString(36);PROJ[k]=[n,CCOL[Object.keys(PROJ).length%CCOL.length]];saveMeta();fillCats();renderSide();toast(`Category “${n}” ditambahkan`)}
-    $('#fProj').value=k;
+    f.querySelector('select.cats').value=k;
   }else{
     let a=AREAS.find(x=>x.toLowerCase()===n.toLowerCase());
     if(!a){a=n;AREAS.push(a);saveMeta();fillAreas();toast(`Area “${n}” ditambahkan`)}
-    $('#fArea').value=a;
+    f.querySelector('select.areas').value=a;
   }
-  hideAdd();
+  hideAdd(f);
 }
-$('#frm').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)showAdd(b.dataset.add)});
-$('#addOk').onclick=doAdd;$('#addNo').onclick=hideAdd;
-$('#addIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doAdd()}if(e.key==='Escape'){e.preventDefault();hideAdd()}});
+document.addEventListener('click',e=>{const f=e.target.closest('form');if(!f)return;
+  const b=e.target.closest('[data-add]');if(b)return showAdd(f,b.dataset.add);
+  if(e.target.closest('[data-addok]'))return doAdd();
+  if(e.target.closest('[data-addno]'))return hideAdd(f)});
+document.addEventListener('keydown',e=>{if(!e.target.closest?.('.addrow'))return;if(e.key==='Enter'){e.preventDefault();doAdd()}if(e.key==='Escape'){e.preventDefault();hideAdd()}});
 $('#fWho').innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join('');
 $('#fPri').innerHTML=Object.keys(PR).map(k=>`<option value="${k}">${PR[k][0]}</option>`).join('');
 $('#fSt').innerHTML=SK.map(k=>`<option value="${k}">${ST[k][0]}</option>`).join('');
-function openDlg(t){
+function openDlg(t,date){
   editing=t||null;
   $('#dlgT').textContent=t?'Edit tugas':'Tugas baru';
   $('#fTitle').value=t?t.title:'';
-  hideAdd();
+  hideAdd($('#frm'));
   $('#fProj').value=t&&PROJ[t.proj]?t.proj:(F.proj!=='all'?F.proj:Object.keys(PROJ)[0]);
   $('#fArea').value=t?(t.area||''):(F.area!=='all'?F.area:'');
   $('#fWho').value=t?t.who:PEOPLE[0];
   $('#fPri').value=t?t.pri:'medium';
   $('#fSt').value=t?t.st:'todo';
-  $('#fDue').value=t?t.due:day(7);
+  $('#fDue').value=t?t.due:(date||day(7));
   dlg.showModal();$('#fTitle').focus();
 }
-$('#addBtn').onclick=()=>openDlg();$('#fab').onclick=()=>openDlg();
+$('#addBtn').onclick=()=>view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
@@ -555,6 +635,128 @@ $('#frm').addEventListener('submit',e=>{e.preventDefault();
   else{const t={id:'t'+Date.now(),...v,st:'todo',created:TD,doneAt:null};setSt(t,$('#fSt').value);tasks.unshift(t);toast('Tugas ditambahkan',()=>{tasks.splice(tasks.indexOf(t),1);commit()})}
   dlg.close();commit();
 });
+
+/* ---------- PM Regular ---------- */
+const REP={none:'Sekali',day:'Harian',week:'Mingguan',month:'Bulanan',quarter:'3 bulanan',year:'Tahunan'};
+const PMC='#0e9aa7';
+const PKEY='taskly.pm.v1';
+function addRep(d0,rep,dom){const d=parse(d0);
+  if(rep==='day')d.setDate(d.getDate()+1);else if(rep==='week')d.setDate(d.getDate()+7);
+  else{const m={month:1,quarter:3,year:12}[rep]||0;const t=dom||d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(t,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}
+  return iso(d)}
+let pms;
+try{pms=JSON.parse(localStorage.getItem(PKEY))}catch(e){}
+if(!Array.isArray(pms))pms=[
+ ['Ganti oli genset','ops','Kantor pusat','Bima Nugroho','month',3,'08:00',[-28]],
+ ['Cek tekanan APAR','ops','Cabang Bandung','Sari Wulandari','month',-1,'09:00',[-32]],
+ ['Bersihkan filter AC','ops','Kantor pusat','Raka Saputra','quarter',8,'',[]],
+ ['Backup server mingguan','app','Remote','Raka Saputra','week',1,'22:00',[-6,-13]],
+ ['Inspeksi panel listrik','ops','Lapangan','Bima Nugroho','week',0,'10:00',[-7]],
+ ['Kalibrasi timbangan gudang','ops','Cabang Bandung','Dina Pratama','year',20,'',[]],
+ ['Uji coba alarm kebakaran','ops','Kantor pusat','Nil Yeager','none',12,'14:00',[]],
+].map((x,i)=>({id:'p'+(i+1),title:x[0],proj:x[1],area:x[2],who:x[3],rep:x[4],next:day(x[5]),dom:parse(day(x[5])).getDate(),time:x[6],done:x[7].map(day),created:TD}));
+const savePm=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pms))}catch(e){}};
+const pmLate=p=>p.next&&p.next<TD;
+let PF='all';
+function pmDue(p){
+  if(!p.next)return `<span class="up"><i class="ri-check-double-line"></i> Selesai</span>`;
+  const tm=p.time?` · ${esc(p.time)}`:'';
+  const d=diff(p.next);
+  if(d<0)return `<span class="late">${fmt(p.next)}${tm} · telat ${-d} hr</span>`;
+  if(d===0)return `<span style="color:var(--amb);font-weight:500">Hari ini${tm}</span>`;
+  if(d===1)return `<span style="color:var(--amb);font-weight:500">Besok${tm}</span>`;
+  return `${fmt(p.next)}${tm} <span class="note">· ${d} hr lagi</span>`}
+function pmMatch(p){const q=F.q.trim().toLowerCase();return !q||(p.title+' '+p.who+' '+cn(p.proj)+' '+(p.area||'')).toLowerCase().includes(q)}
+function renderPm(){
+  const base=pms.filter(pmMatch);
+  const fl={all:['Semua',()=>true],today:['Hari ini',p=>p.next===TD],week:['7 hari ke depan',p=>p.next&&p.next>=TD&&p.next<=day(6)],late:['Terlambat',pmLate],fin:['Selesai',p=>!p.next]};
+  $('#pmFilters').innerHTML=Object.keys(fl).map(k=>`<button class="chip${PF===k?' on':''}" data-pf="${k}">${fl[k][0]}<span>${base.filter(fl[k][1]).length}</span></button>`).join('');
+  const L=base.filter(fl[PF][1]).sort((a,b)=>(!a.next)-(!b.next)||(a.next||'').localeCompare(b.next||'')||(a.time||'').localeCompare(b.time||''));
+  $('#pmSub').textContent=`${pms.length} jadwal PM · ${pms.filter(pmLate).length} terlambat · ${pms.filter(p=>p.next===TD).length} hari ini`;
+  $('#pmEmpty').hidden=!!L.length;
+  $('#pmRows').innerHTML=L.map(p=>`<tr class="${p.next?'':'done'}" data-pid="${esc(p.id)}">
+   <td class="nol" style="width:52px"><button class="cbx" data-pa="done" aria-label="${p.next?'Tandai jadwal ini selesai':'Buka kembali'}" title="${p.next?'Tandai jadwal ini selesai':'Buka kembali'}"><span class="chk${p.next?'':' on'}">${p.next?'':'<i class="ri-check-line"></i>'}</span></button></td>
+   <td class="tt nol"><span>${esc(p.title)}</span><small>${meta(p)}</small></td>
+   <td><div class="who">${av(p.who)}${esc(p.who)}</div></td>
+   <td>${pmDue(p)}</td>
+   <td><span class="pill" style="margin:0;background:#e3f5f6;color:#0b6f78"><i class="ri-repeat-line"></i> ${REP[p.rep]||'Sekali'}</span></td>
+   <td><span class="note">${p.done.length?`${p.done.length}× selesai · terakhir ${fmt(p.done.slice().sort().at(-1))}`:'Belum pernah'}</span></td>
+   <td class="nol"><div class="acts"><button class="ib" data-pa="ed" aria-label="Edit"><i class="ri-edit-line"></i></button><button class="ib" data-pa="del" aria-label="Hapus"><i class="ri-delete-bin-6-line"></i></button></div></td></tr>`).join('');
+}
+const commitPm=()=>{savePm();render()};
+function pmAct(p,a){
+  if(a==='ed')return openPm(p);
+  if(a==='del'){const i=pms.indexOf(p);pms.splice(i,1);commitPm();return toast('Jadwal PM dihapus',()=>{pms.splice(i,0,p);commitPm()})}
+  if(a==='done'){const snap={next:p.next,done:p.done.slice()};
+    if(p.next){p.done.push(p.next);p.next=p.rep==='none'?null:addRep(p.next,p.rep,p.dom)}
+    else{p.next=p.done.pop()||TD}
+    commitPm();toast(snap.next?(p.next?`Selesai · jadwal berikutnya ${fmt(p.next)}`:'PM ditandai selesai'):'PM dibuka kembali',()=>{p.next=snap.next;p.done=snap.done;commitPm()})}
+}
+$('#pmRows').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const p=pms.find(x=>x.id===b.closest('[data-pid]').dataset.pid);if(p)pmAct(p,b.dataset.pa)});
+$('#pmFilters').addEventListener('click',e=>{const c=e.target.closest('[data-pf]');if(c){PF=c.dataset.pf;renderPm()}});
+const pdlg=$('#pdlg');let pEditing=null;
+$('#pWho').innerHTML=PEOPLE.map(x=>`<option>${x}</option>`).join('');
+$('#pRep').innerHTML=Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('');
+function openPm(p,date){
+  pEditing=p||null;hideAdd($('#pfrm'));
+  $('#pdlgT').textContent=p?'Edit jadwal PM':'Jadwal PM baru';
+  $('#pTitle').value=p?p.title:'';
+  $('#pProj').value=p&&PROJ[p.proj]?p.proj:(PROJ.ops?'ops':Object.keys(PROJ)[0]);
+  $('#pArea').value=p?(p.area||''):'';
+  $('#pWho').value=p?p.who:PEOPLE[0];
+  $('#pRep').value=p?p.rep:'month';
+  $('#pDate').value=p?(p.next||p.done.slice().sort().at(-1)||TD):(date||TD);
+  $('#pTime').value=p?(p.time||''):'';
+  pdlg.showModal();$('#pTitle').focus();
+}
+$('#pCancel').onclick=()=>pdlg.close();
+pdlg.addEventListener('click',e=>{if(e.target===pdlg)pdlg.close()});
+$('#pfrm').addEventListener('submit',e=>{e.preventDefault();
+  const date=$('#pDate').value,v={title:$('#pTitle').value.trim(),proj:$('#pProj').value,area:$('#pArea').value,who:$('#pWho').value,rep:$('#pRep').value,time:$('#pTime').value};
+  if(!v.title||!date)return;
+  if(pEditing){Object.assign(pEditing,v,{next:date,dom:parse(date).getDate()});toast('Jadwal PM disimpan')}
+  else{const p={id:'p'+Date.now(),...v,next:date,dom:parse(date).getDate(),done:[],created:TD};pms.push(p);toast(`PM dijadwalkan ${fmt(date)}`,()=>{pms.splice(pms.indexOf(p),1);commitPm()})}
+  pdlg.close();commitPm();
+});
+
+/* ---------- Kalender ---------- */
+const BLNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let calY=today.getFullYear(),calM=today.getMonth(),selDay=TD;
+function buildMap(a,b){const M={},put=(d,x)=>(M[d]||(M[d]=[])).push(x);
+  tasks.filter(t=>t.due>=a&&t.due<=b&&(!F.q||filteredQ(t))).forEach(t=>put(t.due,{k:'t',t,d:t.due}));
+  pms.filter(pmMatch).forEach(p=>{
+    p.done.forEach(d=>{if(d>=a&&d<=b)put(d,{k:'p',p,d,done:true})});
+    let d=p.next,n=0;
+    while(d&&d<=b&&n<800){if(d>=a)put(d,{k:'p',p,d,done:false});if(p.rep==='none')break;d=addRep(d,p.rep,p.dom);n++}
+  });
+  for(const k in M)M[k].sort((x,y)=>(x.k==='p'?(x.p.time||'99'):'zz').localeCompare(y.k==='p'?(y.p.time||'99'):'zz'));
+  return M}
+function filteredQ(t){const q=F.q.trim().toLowerCase();return (t.title+' '+t.who+' '+cn(t.proj)+' '+(t.area||'')).toLowerCase().includes(q)}
+const evCol=x=>x.k==='p'?PMC:cc(x.t.proj);
+function evHtml(x){
+  if(x.k==='t'){const t=x.t;return `<span class="ev${t.st==='done'?' x':''}${isLate(t)?' late':''}" style="background:${cc(t.proj)}1a;border-color:${cc(t.proj)}">${esc(t.title)}</span>`}
+  return `<span class="ev pm${x.done?' x':''}${!x.done&&x.d<TD?' late':''}">${x.p.time?esc(x.p.time)+' ':''}${esc(x.p.title)}</span>`}
+function renderCal(){
+  const off=(new Date(calY,calM,1).getDay()+6)%7,dim=new Date(calY,calM+1,0).getDate(),n=Math.ceil((off+dim)/7)*7;
+  const days=[...Array(n)].map((_,i)=>iso(new Date(calY,calM,1-off+i)));
+  const M=buildMap(days[0],days[n-1]);
+  $('#calT').textContent=`${BLNF[calM]} ${calY}`;
+  $('#cal').innerHTML=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(h=>`<div class="dh">${h}</div>`).join('')+days.map(d=>{const L=M[d]||[],dt=parse(d);
+    return `<button class="d${dt.getMonth()!==calM?' out':''}${d===TD?' td':''}${d===selDay?' sel':''}" data-day="${d}" aria-label="${dt.getDate()} ${BLNF[dt.getMonth()]}, ${L.length} item"><span class="n">${dt.getDate()}</span>${L.slice(0,3).map(evHtml).join('')}${L.length>3?`<span class="more">+${L.length-3} lainnya</span>`:''}<span class="dots">${L.slice(0,6).map(x=>`<i style="background:${x.k==='p'?PMC:cc(x.t.proj)}"></i>`).join('')}</span></button>`}).join('');
+  const L=buildMap(selDay,selDay)[selDay]||[],sd=parse(selDay);
+  $('#dayT').textContent=sd.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#dayL').innerHTML=L.length?L.map(x=>x.k==='t'
+    ?`<button class="di${x.t.st==='done'?' x':''}" data-k="t" data-id="${esc(x.t.id)}"><span class="bar" style="background:${cc(x.t.proj)}"></span><span class="tx"><b>${esc(x.t.title)}</b><small>Tugas · ${esc(cn(x.t.proj))}${x.t.area?' · '+esc(x.t.area):''} · ${ST[x.t.st][0]}${isLate(x.t)?' · <span class="late">terlambat</span>':''}</small></span>${av(x.t.who)}</button>`
+    :`<button class="di${x.done?' x':''}" data-k="p" data-id="${esc(x.p.id)}"><span class="bar" style="background:${PMC}"></span><span class="tx"><b><span class="tagpm">PM</span>${esc(x.p.title)}</b><small>${x.p.time?esc(x.p.time)+' · ':''}${REP[x.p.rep]}${x.p.area?' · '+esc(x.p.area):''} · ${x.done?'Selesai':x.d<TD?'<span class="late">terlambat</span>':x.d===x.p.next?'Jadwal berikutnya':'Terjadwal'}</small></span>${av(x.p.who)}</button>`).join('')
+    :'<div class="empty" style="padding:24px 0">Tidak ada tugas di tanggal ini.</div>';
+}
+$('#cal').addEventListener('click',e=>{const c=e.target.closest('[data-day]');if(!c)return;selDay=c.dataset.day;const d=parse(selDay);if(d.getMonth()!==calM){calY=d.getFullYear();calM=d.getMonth()}renderCal();if(innerWidth<1200)$('#dayT').scrollIntoView({behavior:'smooth',block:'start'})});
+const shiftM=n=>{const d=new Date(calY,calM+n,1);calY=d.getFullYear();calM=d.getMonth();renderCal()};
+$('#calPrev').onclick=()=>shiftM(-1);$('#calNext').onclick=()=>shiftM(1);
+$('#calToday').onclick=()=>{calY=today.getFullYear();calM=today.getMonth();selDay=TD;renderCal()};
+$('#dayL').addEventListener('click',e=>{const b=e.target.closest('.di');if(!b)return;if(b.dataset.k==='t'){const t=find(b.dataset.id);t&&openDlg(t)}else{const p=pms.find(x=>x.id===b.dataset.id);p&&openPm(p)}});
+$('#dAddT').onclick=()=>openDlg(null,selDay);
+$('#dAddP').onclick=()=>openPm(null,selDay);
 
 /* header text */
 const hr=new Date().getHours();
