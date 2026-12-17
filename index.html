@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, serta Preventive Maintenance Report berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, Preventive Maintenance Report, serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -203,6 +203,30 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 .stp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap}
 .rp-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .rp-tools select{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:15px}
+.notes{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;height:calc(100vh - 200px);min-height:480px}
+.notes .card{overflow:hidden}
+.nl .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.nl .hd b{font-weight:600}
+.nl .lst{overflow:auto;flex:1}
+.nf{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 16px;font:inherit;color:inherit;min-height:44px}
+.nf:hover{background:#faf9ff}.nf.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--pri)}
+.nf b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nf small{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ne .tb{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ne .tb .ib{color:var(--mut)}
+#ntTitle{flex:1;border:0;font-size:18px;font-weight:600;height:44px;padding:0 8px;border-radius:8px;outline:0;background:transparent}
+#ntTitle:focus{background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+#ntBody{flex:1;border:0;resize:none;padding:16px 20px;font:15px/1.7 Consolas,"SFMono-Regular",ui-monospace,Menlo,monospace;outline:0;color:var(--ink);background:#fff;tab-size:4}
+.ne .ft{padding:8px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ne .back{display:none}
+.nempty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mut);padding:30px}
+@media(max-width:700px){
+ .notes{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
+ .notes.open .nl,.notes:not(.open) .ne{display:none}
+ .nl{min-height:60vh}
+ #ntBody{min-height:62vh;font-size:16px;padding:14px}
+ .ne .back{display:grid}
+}
 @media(max-width:1200px){
  .rp-grid{grid-template-columns:minmax(0,1fr)}
  .calwrap{grid-template-columns:minmax(0,1fr)}
@@ -270,6 +294,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
     <a href="#kalender" data-v="kalender"><i class="ri-calendar-2-line"></i>Kalender</a>
     <a href="#laporan-pm" data-v="laporan-pm"><i class="ri-file-chart-line"></i>Preventive Maintenance Report</a>
+    <a href="#note" data-v="note"><i class="ri-sticky-note-line"></i>Note<span class="ct" id="ctNote"></span></a>
   </nav>
   <h3>Category</h3>
   <nav class="nav" id="projNav"></nav>
@@ -365,6 +390,19 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
         <table class="stack"><thead><tr><th>Tanggal</th><th>Tugas PM</th><th>Area</th><th>PIC</th><th>Status</th></tr></thead><tbody id="rpRows"></tbody></table>
         <div class="empty" id="rpEmpty" hidden>Tidak ada jadwal PM pada periode ini.</div></div></div>
       <div class="card"><h2>Kinerja per PIC</h2><div class="bd brk" id="rpWho"></div></div>
+    </div>
+  </section>
+
+  <!-- NOTE -->
+  <section id="v-note" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Note</h1><p id="ntSub"></p></div></div>
+    <div class="notes" id="notes">
+      <div class="card nl"><div class="hd"><b>File catatan</b><button class="btn" id="ntNew"><i class="ri-add-line"></i>File baru</button></div><div class="lst" id="ntList"></div></div>
+      <div class="card ne" id="ntEd">
+        <div class="tb"><button class="ib back" id="ntBack" aria-label="Kembali ke daftar"><i class="ri-arrow-left-line"></i></button><input id="ntTitle" maxlength="80" aria-label="Nama file" placeholder="Nama file"><button class="ib" id="ntCopy" aria-label="Salin isi" title="Salin isi"><i class="ri-file-copy-line"></i></button><button class="ib" id="ntDel" aria-label="Hapus file" title="Hapus file"><i class="ri-delete-bin-6-line"></i></button></div>
+        <textarea id="ntBody" spellcheck="false" placeholder="Mulai menulis…" aria-label="Isi catatan"></textarea>
+        <div class="ft"><span id="ntCount"></span><span id="ntSaved"></span></div>
+      </div>
     </div>
   </section>
 </main>
@@ -557,19 +595,20 @@ function renderSide(){
   $('#pct').textContent=p+'%';$('#pctBar').style.width=p+'%';
   $('#ctAll').textContent=tot;
   if(typeof pms!=='undefined')$('#ctPm').textContent=pms.length;
+  if(typeof notes!=='undefined')$('#ctNote').textContent=notes.length;
   $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a>`).join('');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='tugas'&&F.proj!=='all')));
   const late=tasks.filter(isLate).length,b=$('#lateBadge');b.hidden=!late;b.textContent=late;
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderRep();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderRep();else if(view==='note')renderNotes();else renderBoard();
 }
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender','laporan-pm'].includes(h)?h:'dashboard';
-  $('#addBtn').innerHTML=view==='pm'?'<i class="ri-add-line"></i>Jadwal PM':'<i class="ri-add-line"></i>Tugas baru';
+  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender','laporan-pm','note'].includes(h)?h:'dashboard';
+  $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
   document.body.classList.remove('nav');
   render();window.scrollTo(0,0);
@@ -656,7 +695,7 @@ function openDlg(t,date){
   $('#fDue').value=t?t.due:(date||day(7));
   dlg.showModal();$('#fTitle').focus();
 }
-$('#addBtn').onclick=()=>view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
+$('#addBtn').onclick=()=>view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
@@ -839,6 +878,57 @@ $('#rpCopy').onclick=async()=>{
   try{await navigator.clipboard.writeText(txt);toast('Tabel laporan disalin — bisa ditempel ke Excel')}catch(e){toast('Gagal menyalin di browser ini')}
 };
 const ro2=new ResizeObserver(()=>{if(view==='laporan-pm')renderRep()});ro2.observe($('#rpCh'));
+
+/* ---------- Note ---------- */
+const NKEY='taskly.notes.v1';
+let notes;
+try{notes=JSON.parse(localStorage.getItem(NKEY))}catch(e){}
+if(!Array.isArray(notes)){const t=Date.now();notes=[
+ {id:'n1',title:'Catatan rapat sprint',body:'Rapat sprint – '+fmt(TD)+'\n\n- Halaman harga target selesai minggu ini\n- Login Google masih ada bug di Android\n- Beta test mulai tanggal 23\n\nTindak lanjut:\n1. Raka cek ulang performa\n2. Sari siapkan daftar peserta beta',upd:t-36e5},
+ {id:'n2',title:'Daftar sparepart genset',body:'Oli mesin 15W-40 — 2 galon\nFilter oli — 1 pcs\nFilter solar — 1 pcs\nV-belt — cadangan 1 pcs',upd:t-2*864e5}]}
+let curNote=notes[0]?.id||null,noteOpen=false,ntT;
+const saveNotes=()=>{try{localStorage.setItem(NKEY,JSON.stringify(notes));$('#ntSaved').textContent='Tersimpan'}catch(e){$('#ntSaved').textContent='Gagal menyimpan di browser ini'}};
+const ntime=u=>{const d=new Date(u);return iso(d)===TD?d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):fmt(iso(d))};
+const nMatch=n=>{const q=F.q.trim().toLowerCase();return !q||(n.title+' '+n.body).toLowerCase().includes(q)};
+const curN=()=>notes.find(n=>n.id===curNote);
+function renderNoteList(){
+  const L=notes.filter(nMatch).sort((a,b)=>b.upd-a.upd);
+  $('#ntList').innerHTML=L.length?L.map(n=>`<button class="nf${n.id===curNote?' on':''}" data-nid="${esc(n.id)}"><b>${esc(n.title||'Tanpa judul')}</b><small>${ntime(n.upd)} · ${esc(n.body.replace(/\s+/g,' ').slice(0,60)||'Kosong')}</small></button>`).join('')
+    :`<div class="empty">${notes.length?'Tidak ada catatan yang cocok.':'Belum ada file. Klik “File baru”.'}</div>`;
+  $('#ntSub').textContent=`${notes.length} file · tersimpan otomatis di browser ini`;
+  $('#ctNote').textContent=notes.length;
+}
+function ntCount(){const b=$('#ntBody').value;$('#ntCount').textContent=`${(b.match(/\S+/g)||[]).length} kata · ${b.length} karakter · ${b?b.split('\n').length:0} baris`}
+function renderNotes(){
+  renderNoteList();
+  const n=curN(),ed=$('#ntEd');
+  $('#notes').classList.toggle('open',noteOpen&&!!n);
+  [...ed.children].forEach(c=>c.hidden=!n);
+  let em=ed.querySelector('.nempty');
+  if(!n){if(!em){em=document.createElement('div');em.className='nempty';ed.append(em)}em.textContent='Pilih file di kiri, atau buat file baru.';em.hidden=false;return}
+  if(em)em.hidden=true;
+  if(ed.dataset.id!==n.id){ed.dataset.id=n.id;$('#ntTitle').value=n.title;$('#ntBody').value=n.body;$('#ntSaved').textContent='Diubah '+ntime(n.upd)}
+  ntCount();
+}
+function newNote(){
+  if(view!=='note'){location.hash='note'}
+  const n={id:'n'+Date.now(),title:'Catatan baru '+(notes.length+1),body:'',upd:Date.now()};
+  notes.unshift(n);curNote=n.id;noteOpen=true;saveNotes();renderNotes();renderSide();
+  const t=$('#ntTitle');t.focus();t.select();
+}
+function edited(){const n=curN();if(!n)return;n.title=$('#ntTitle').value;n.body=$('#ntBody').value;n.upd=Date.now();
+  $('#ntSaved').textContent='Menyimpan…';ntCount();clearTimeout(ntT);ntT=setTimeout(()=>{saveNotes();renderNoteList()},400)}
+$('#ntTitle').addEventListener('input',edited);
+$('#ntBody').addEventListener('input',edited);
+$('#ntTitle').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#ntBody').focus()}});
+$('#ntBody').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();document.execCommand?.('insertText',false,'\t')||$('#ntBody').setRangeText('\t',$('#ntBody').selectionStart,$('#ntBody').selectionEnd,'end');edited()}});
+$('#ntList').addEventListener('click',e=>{const b=e.target.closest('[data-nid]');if(!b)return;curNote=b.dataset.nid;noteOpen=true;renderNotes()});
+$('#ntNew').onclick=newNote;
+$('#ntBack').onclick=()=>{noteOpen=false;renderNotes()};
+$('#ntDel').onclick=()=>{const n=curN();if(!n)return;const i=notes.indexOf(n);notes.splice(i,1);
+  curNote=notes.slice().sort((a,b)=>b.upd-a.upd)[0]?.id||null;noteOpen=false;$('#ntEd').dataset.id='';saveNotes();renderNotes();renderSide();
+  toast(`“${n.title||'Tanpa judul'}” dihapus`,()=>{notes.splice(i,0,n);curNote=n.id;$('#ntEd').dataset.id='';saveNotes();renderNotes();renderSide()})};
+$('#ntCopy').onclick=async()=>{const n=curN();if(!n)return;try{await navigator.clipboard.writeText(n.body);toast('Isi catatan disalin')}catch(e){toast('Gagal menyalin di browser ini')}};
 
 /* header text */
 const hr=new Date().getHours();
