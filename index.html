@@ -79,7 +79,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .fg label.w{grid-column:1/-1}
 .fg input,.fg select,.fg textarea,.ptr input,.ptr select{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff;color:var(--ink);width:100%}
 .fg textarea{height:auto;min-height:84px;padding:10px;font:inherit;font-size:15px;resize:vertical}
-.pth,.ptr{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1.1fr) 76px 70px 96px minmax(0,1fr) 76px;gap:8px;align-items:center}
+.pth,.ptr{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1.1fr) 76px 70px 96px 64px minmax(0,1fr) 76px;gap:8px;align-items:center}
 .pth{font-size:12px;font-weight:600;color:var(--mut);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .ptr{padding:8px 0;border-bottom:1px solid var(--line)}
 .ptr .no{font-weight:600;color:var(--mut);text-align:center}
@@ -96,14 +96,24 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
  .ptr label:nth-of-type(1){grid-column:2/-1}
  .ptr label:nth-of-type(5){grid-column:2/4}
  .ptr .res{align-self:end;padding:11px 4px}.ptr .pa{align-self:end;justify-content:flex-end}
+ .ptr .ph{align-self:end}
 }
 @container (max-width:460px){
  .ptr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}
  .ptr .no{grid-row:span 5}
  .ptr label:nth-of-type(5){grid-column:2/-1}
  .ptr .pa{grid-column:2/-1}
+ .ptr .ph{grid-column:2/-1}
  .ptr input,.ptr select{font-size:16px}
 }
+.ph{display:flex;align-items:center;gap:6px;min-height:44px}
+.ph .cam,.recph .cam{width:44px;height:44px;border:1px dashed #b9a8f5;border-radius:10px;background:var(--soft);color:var(--pri2);font-size:20px;display:grid;place-items:center;padding:0}
+.thb{position:relative;width:52px;height:44px;flex:none}
+.thb img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;cursor:pointer}
+.thb .x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:0;background:#1d1b29;color:#fff;font-size:13px;line-height:22px;padding:0;text-align:center}
+.recph{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.recph .cam{width:auto;padding:0 14px;font-size:14px;font-weight:500;gap:6px;display:inline-flex}
+.recph .thb{width:72px;height:56px}
 .grp{position:sticky;top:96px}
 .gract{display:flex;gap:8px}
 .docw{max-height:calc(100vh - 230px);overflow-y:auto;overflow-x:hidden;background:#f1f0f5;border-radius:10px;padding:16px}
@@ -502,13 +512,15 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Batas maksimum default (Ω)<input data-g="std" inputmode="decimal" maxlength="8"></label>
         </div></div>
         <div class="card" style="margin-top:20px"><h2>Nilai grounding per titik <small id="grCnt"></small></h2><div class="bd">
-          <div class="pth"><span>No</span><span>Titik pengukuran</span><span>Jenis</span><span>Nilai (Ω)</span><span>Batas (Ω)</span><span>Hasil</span><span>Keterangan</span><span></span></div>
+          <div class="pth"><span>No</span><span>Titik pengukuran</span><span>Jenis</span><span>Nilai (Ω)</span><span>Batas (Ω)</span><span>Hasil</span><span>Foto</span><span>Keterangan</span><span></span></div>
           <div id="grPts"></div>
           <button class="btn gh sm" id="grAdd" type="button" style="margin-top:12px"><i class="ri-add-line"></i>Tambah titik</button>
         </div></div>
         <div class="card" style="margin-top:20px"><h2>Kesimpulan & tanda tangan <button class="btn gh sm" id="grAuto" type="button">Buat kesimpulan otomatis</button></h2><div class="bd fg">
           <label class="w">Kesimpulan<textarea data-g="concl" rows="3"></textarea></label>
           <label class="w">Rekomendasi<textarea data-g="reco" rows="3"></textarea></label>
+          <div class="recph"><button class="cam" type="button" data-cam="rec"><i class="ri-camera-line"></i>Foto dokumentasi</button><span id="grRecPh" style="display:contents"></span></div>
+          <input type="file" id="grCam" accept="image/*" capture="environment" hidden>
           <label>Diperiksa oleh<input data-g="insp" list="grPeople" maxlength="60"></label>
           <label>Jabatan pemeriksa<input data-g="inspRole" maxlength="60" placeholder="Mis. Teknisi listrik"></label>
           <label>Disetujui oleh<input data-g="appr" list="grPeople" maxlength="60"></label>
@@ -1072,10 +1084,11 @@ $('#dAddP').onclick=()=>openPm(null,selDay);
 /* ---------- PM Report Tools: form grounding ---------- */
 const BLNF2=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const GKEY='taskly.grounding.v1',GTYPES=['Panel listrik','Penangkal petir','Genset','Trafo','Peralatan / mesin','Server / IT','Lainnya'];
-const gBlank=()=>({comp:'',docNo:`GRD/${TD.slice(0,4)}/${TD.slice(5,7)}/001`,date:TD,site:'',area:'',tool:'',serial:'',method:'3 titik (fall of potential)',weather:'Cerah, tanah kering',stdRef:'PUIL 2011',std:'5',concl:'',reco:'',insp:'',inspRole:'',appr:'',apprRole:'',pts:[{loc:'',type:'Panel listrik',val:'',max:'',note:''}]});
+const gBlank=()=>({recPh:[],comp:'',docNo:`GRD/${TD.slice(0,4)}/${TD.slice(5,7)}/001`,date:TD,site:'',area:'',tool:'',serial:'',method:'3 titik (fall of potential)',weather:'Cerah, tanah kering',stdRef:'PUIL 2011',std:'5',concl:'',reco:'',insp:'',inspRole:'',appr:'',apprRole:'',pts:[{loc:'',type:'Panel listrik',val:'',max:'',note:''}]});
 let G;try{G=JSON.parse(localStorage.getItem(GKEY))}catch(e){}
 if(!G||!Array.isArray(G.pts))G=gBlank();
-let gT;const gSave=()=>{clearTimeout(gT);gT=setTimeout(()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}},300)};
+if(!Array.isArray(G.recPh))G.recPh=[];
+let gT,gWarn=false;const gSave=()=>{clearTimeout(gT);gT=setTimeout(()=>{try{localStorage.setItem(GKEY,JSON.stringify(G));gWarn=false}catch(e){if(!gWarn){gWarn=true;toast('Memori browser penuh: foto terbaru tidak tersimpan di draft, tapi tetap ikut saat diunduh')}}},300)};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const gMax=p=>num(p.max)??num(G.std);
 const gRes=p=>{const v=num(p.val),m=gMax(p);if(v==null||m==null)return null;return v<=m};
@@ -1096,7 +1109,13 @@ const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;backgr
 .doc .tx{white-space:pre-wrap;border:1px solid #444;padding:7px;min-height:44px;font-size:12px}
 .doc .sg{display:flex;justify-content:space-between;gap:24px;margin-top:22px;text-align:center;font-size:12px}
 .doc .sg div{flex:1}.doc .sg .ln{margin-top:62px;border-top:1px solid #111;padding-top:4px;font-weight:bold}
-.doc .ft{margin-top:18px;font-size:10px;color:#666}`;
+.doc .ft{margin-top:18px;font-size:10px;color:#666}
+.doc .att{margin-top:18px;page-break-inside:avoid}
+.doc .att h3{margin-bottom:6px}
+.doc .ag{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.doc .ag figure{margin:0;border:1px solid #999;padding:3px;page-break-inside:avoid}
+.doc .ag img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.doc .ag figcaption{font-size:9px;line-height:1.25;margin-top:3px;color:#333}`;
 function docHtml(){
   const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length;
   return `<div class="hd"><div><b>${e('comp')}</b><br>Dokumen pemeliharaan preventif</div><div class="r">No. dokumen: <b>${e('docNo')}</b><br>Tanggal: ${dLong(G.date)}</div></div>
@@ -1112,6 +1131,8 @@ ${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p
 <h3>Kesimpulan</h3><div class="tx">${esc(G.concl)}</div>
 <h3>Rekomendasi</h3><div class="tx">${esc(G.reco)}</div>
 <div class="sg"><div>Diperiksa oleh,<div class="ln">${e('insp')}</div>${esc(G.inspRole)}</div><div>Disetujui oleh,<div class="ln">${e('appr')}</div>${esc(G.apprRole)}</div></div>
+${(()=>{const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`Titik ${i+1} · ${esc(p.loc)||'–'} · ${fmtO(p.val)} Ω`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi rekomendasi ${j+1}`}))];
+  return A.length?`<div class="att"><h3>Lampiran dokumentasi</h3><div class="ag">${A.map(a=>`<figure><img src="${a.src}" alt=""><figcaption>${a.cap}</figcaption></figure>`).join('')}</div></div>`:''})()}
 <div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
 function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
 const grRO=new ResizeObserver(()=>grFit());grRO.observe($('#grW'));
@@ -1124,18 +1145,34 @@ function grRenderPts(){$('#grPts').innerHTML=G.pts.map((p,i)=>`<div class="ptr" 
   <label><span class="ml">Nilai (Ω)</span><input data-p="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"></label>
   <label><span class="ml">Batas (Ω)</span><input data-p="max" value="${esc(p.max)}" inputmode="decimal" maxlength="8" placeholder="${esc(G.std||'5')}"></label>
   <span class="res"></span>
+  <span class="ph">${p.photo?`<span class="thb"><img src="${p.photo}" alt="Foto titik ${i+1}" data-pa="cam" title="Ganti foto"><button class="x" type="button" data-pa="rmph" aria-label="Hapus foto">×</button></span>`:`<button class="cam" type="button" data-pa="cam" aria-label="Ambil foto nilai titik ${i+1}" title="Ambil foto"><i class="ri-camera-line"></i></button>`}</span>
   <label><span class="ml">Keterangan</span><input data-p="note" value="${esc(p.note)}" maxlength="120"></label>
   <span class="pa"><button class="ib" type="button" data-pa="dup" aria-label="Duplikat titik" title="Duplikat"><i class="ri-file-copy-line"></i></button><button class="ib" type="button" data-pa="del" aria-label="Hapus titik" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></span></div>`).join('');grRenderDoc()}
 function renderGr(){
   $('#grAreas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');$('#grPeople').innerHTML=PEOPLE.map(a=>`<option value="${esc(a)}">`).join('');
-  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});grRenderPts()}
+  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts()}
 document.querySelector('#v-laporan-pm').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.g){G[t.dataset.g]=t.value;if(t.dataset.g==='std')grRenderPts();else grRenderDoc();gSave()}
   else if(t.dataset.p){const i=+t.closest('.ptr').dataset.i;G.pts[i][t.dataset.p]=t.value;grRenderDoc();gSave()}});
 $('#grPts').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const i=+b.closest('.ptr').dataset.i,p=G.pts[i];
-  if(b.dataset.pa==='dup'){G.pts.splice(i+1,0,{...p,val:'',note:''})}
+  if(b.dataset.pa==='cam'){camTarget={i};$('#grCam').multiple=false;$('#grCam').click();return}
+  if(b.dataset.pa==='rmph'){const ph=p.photo;delete p.photo;grRenderPts();gSave();toast('Foto dihapus',()=>{p.photo=ph;grRenderPts();gSave()});return}
+  if(b.dataset.pa==='dup'){const c={...p,val:'',note:''};delete c.photo;G.pts.splice(i+1,0,c)}
   else{if(G.pts.length<2){G.pts[0]={loc:'',type:'Panel listrik',val:'',max:'',note:''}}else{G.pts.splice(i,1);toast('Titik dihapus',()=>{G.pts.splice(i,0,p);grRenderPts();gSave()})}}
   grRenderPts();gSave()});
+let camTarget=null;
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const M=960,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function renderRecPh(){$('#grRecPh').innerHTML=G.recPh.map((x,j)=>`<span class="thb"><img src="${x}" alt="Dokumentasi ${j+1}"><button class="x" type="button" data-rmrec="${j}" aria-label="Hapus foto">×</button></span>`).join('')}
+document.querySelector('.recph').addEventListener('click',e=>{
+  if(e.target.closest('[data-cam]')){camTarget={rec:true};$('#grCam').multiple=true;$('#grCam').click();return}
+  const x=e.target.closest('[data-rmrec]');if(x){const j=+x.dataset.rmrec,ph=G.recPh.splice(j,1)[0];renderRecPh();grRenderDoc();gSave();toast('Foto dihapus',()=>{G.recPh.splice(j,0,ph);renderRecPh();grRenderDoc();gSave()})}});
+$('#grCam').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!camTarget)return;
+  try{for(const f of camTarget.rec?fs:fs.slice(0,1)){const d=await shrink(f);if(camTarget.rec)G.recPh.push(d);else G.pts[camTarget.i].photo=d}}
+  catch(_){return toast('Gambar tidak bisa dibaca')}
+  camTarget.rec?(renderRecPh(),grRenderDoc()):grRenderPts();gSave();toast('Foto ditambahkan ke lampiran')});
 $('#grAdd').onclick=()=>{const l=G.pts.at(-1);G.pts.push({loc:'',type:l?.type||'Panel listrik',val:'',max:'',note:''});grRenderPts();gSave();document.querySelector('#grPts .ptr:last-child [data-p=loc]').focus()};
 $('#grAuto').onclick=()=>{const P=G.pts,okL=P.filter(p=>gRes(p)===true),ngL=P.filter(p=>gRes(p)===false),em=P.length-okL.length-ngL.length;
   if(!okL.length&&!ngL.length)return toast('Isi nilai grounding terlebih dahulu');
