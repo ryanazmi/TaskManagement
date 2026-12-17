@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang dan halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, serta Preventive Maintenance Report berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -192,7 +192,19 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 .di b{font-weight:500}.di small{color:var(--mut);font-size:13px}
 .di.x b{text-decoration:line-through;color:var(--mut)}
 .tagpm{display:inline-block;font-size:11px;font-weight:600;color:#0b6f78;background:#e3f5f6;border-radius:5px;padding:0 6px;margin-right:4px}
+.rp-kpi b{font-size:34px}
+.rp-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.brk{display:grid;gap:14px;align-content:start}
+.brk .r{display:grid;gap:5px}
+.brk .r>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:500}
+.brk .r>div:first-child>span:last-child{color:var(--mut);font-weight:400;white-space:nowrap}
+.brk .tr{height:10px;border-radius:6px;background:var(--line);display:flex;overflow:hidden}
+.brk .tr span{display:block;height:100%}
+.stp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap}
+.rp-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rp-tools select{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:15px}
 @media(max-width:1200px){
+ .rp-grid{grid-template-columns:minmax(0,1fr)}
  .calwrap{grid-template-columns:minmax(0,1fr)}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -257,6 +269,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <a href="#pm" data-v="pm"><i class="ri-tools-line"></i>PM Regular<span class="ct" id="ctPm"></span></a>
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
     <a href="#kalender" data-v="kalender"><i class="ri-calendar-2-line"></i>Kalender</a>
+    <a href="#laporan-pm" data-v="laporan-pm"><i class="ri-file-chart-line"></i>Preventive Maintenance Report</a>
   </nav>
   <h3>Category</h3>
   <nav class="nav" id="projNav"></nav>
@@ -334,6 +347,24 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
         <div class="leg2"><span><span class="dot" style="background:var(--pri)"></span>Tugas (warna category)</span><span><span class="dot" style="background:#0e9aa7"></span>PM Regular</span><span><span class="dot" style="background:var(--red)"></span>Garis merah = terlambat</span></div>
       </div>
       <div class="card"><h2 id="dayT"></h2><div class="bd"><div class="dbtns"><button class="btn gh" id="dAddT"><i class="ri-add-line"></i>Tugas</button><button class="btn gh" id="dAddP"><i class="ri-add-line"></i>PM</button></div><div id="dayL"></div></div></div>
+    </div>
+  </section>
+
+  <!-- PM REPORT -->
+  <section id="v-laporan-pm" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Preventive Maintenance Report</h1><p id="rpSub"></p></div>
+      <div class="rp-tools"><select id="rpPer" aria-label="Periode laporan"><option value="m0">Bulan ini</option><option value="m1">Bulan lalu</option><option value="q">3 bulan terakhir</option><option value="y">Tahun ini</option></select><button class="btn gh" id="rpCopy"><i class="ri-file-copy-line"></i>Salin tabel</button></div></div>
+    <div class="kpis" id="rpKpi"></div>
+    <div class="rp-grid">
+      <div class="card"><h2>Jadwal vs realisasi <small id="rpChS"></small></h2><div class="bd"><svg class="ch" id="rpCh"></svg>
+        <div class="leg2" style="border:0;padding:10px 0 0"><span><span class="dot" style="background:#0e9aa7"></span>Selesai</span><span><span class="dot" style="background:#e5484d"></span>Terlambat</span><span><span class="dot" style="background:#c9c6d9"></span>Terjadwal</span></div></div></div>
+      <div class="card"><h2>Kepatuhan per area</h2><div class="bd brk" id="rpArea"></div></div>
+    </div>
+    <div class="rp-grid">
+      <div class="card"><h2>Detail pelaksanaan PM <small id="rpCnt"></small></h2><div class="bd scroll" style="padding:6px 16px">
+        <table class="stack"><thead><tr><th>Tanggal</th><th>Tugas PM</th><th>Area</th><th>PIC</th><th>Status</th></tr></thead><tbody id="rpRows"></tbody></table>
+        <div class="empty" id="rpEmpty" hidden>Tidak ada jadwal PM pada periode ini.</div></div></div>
+      <div class="card"><h2>Kinerja per PIC</h2><div class="bd brk" id="rpWho"></div></div>
     </div>
   </section>
 </main>
@@ -532,12 +563,12 @@ function renderSide(){
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderRep();else renderBoard();
 }
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender'].includes(h)?h:'dashboard';
+  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender','laporan-pm'].includes(h)?h:'dashboard';
   $('#addBtn').innerHTML=view==='pm'?'<i class="ri-add-line"></i>Jadwal PM':'<i class="ri-add-line"></i>Tugas baru';
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
   document.body.classList.remove('nav');
@@ -757,6 +788,57 @@ $('#calToday').onclick=()=>{calY=today.getFullYear();calM=today.getMonth();selDa
 $('#dayL').addEventListener('click',e=>{const b=e.target.closest('.di');if(!b)return;if(b.dataset.k==='t'){const t=find(b.dataset.id);t&&openDlg(t)}else{const p=pms.find(x=>x.id===b.dataset.id);p&&openPm(p)}});
 $('#dAddT').onclick=()=>openDlg(null,selDay);
 $('#dAddP').onclick=()=>openPm(null,selDay);
+
+/* ---------- PM Report ---------- */
+const RS={done:['Selesai','#0e9aa7','#e3f5f6'],late:['Terlambat','#e5484d','#fde8e8'],plan:['Terjadwal','#6f6c80','#efeef4']};
+function period(){const v=$('#rpPer').value,y=today.getFullYear(),m=today.getMonth();
+  if(v==='m1')return [iso(new Date(y,m-1,1)),iso(new Date(y,m,0)),'Bulan lalu'];
+  if(v==='q')return [iso(new Date(y,m-2,1)),iso(new Date(y,m+1,0)),'3 bulan terakhir'];
+  if(v==='y')return [iso(new Date(y,0,1)),iso(new Date(y,11,31)),'Tahun '+y];
+  return [iso(new Date(y,m,1)),iso(new Date(y,m+1,0)),BLNF[m]+' '+y]}
+function pmOcc(a,b){const L=[];
+  pms.filter(pmMatch).forEach(p=>{
+    p.done.forEach(d=>{if(d>=a&&d<=b)L.push({p,d,s:'done'})});
+    let d=p.next,n=0;
+    while(d&&d<=b&&n<800){if(d>=a)L.push({p,d,s:d<TD?'late':'plan'});if(p.rep==='none')break;d=addRep(d,p.rep,p.dom);n++}
+  });
+  return L.sort((x,y)=>x.d.localeCompare(y.d)||(x.p.time||'').localeCompare(y.p.time||''))}
+let repL=[];
+function brk(el,L,key,label){
+  const g={};L.forEach(x=>{const k=key(x)||'Tanpa area';(g[k]||(g[k]={done:0,late:0,plan:0}))[x.s]++});
+  const ks=Object.keys(g).sort((a,b)=>(g[b].done+g[b].late+g[b].plan)-(g[a].done+g[a].late+g[a].plan));
+  el.innerHTML=ks.length?ks.map(k=>{const c=g[k],t=c.done+c.late+c.plan,due=c.done+c.late;
+    return `<div class="r"><div><span>${label?label(k):esc(k)}</span><span>${c.done}/${t} selesai${due?` · ${Math.round(c.done/due*100)}%`:''}</span></div><div class="tr">${['done','late','plan'].map(s=>`<span style="width:${c[s]/t*100}%;background:${s==='plan'?'#c9c6d9':RS[s][1]}" title="${RS[s][0]}: ${c[s]}"></span>`).join('')}</div></div>`}).join('')
+    :'<div class="empty" style="padding:16px 0">Belum ada data.</div>'}
+function renderRep(){
+  const [a,b,lbl]=period();const L=repL=pmOcc(a,b);
+  const n=s=>L.filter(x=>x.s===s).length,dn=n('done'),lt=n('late'),pl=n('plan'),cmp=dn+lt?Math.round(dn/(dn+lt)*100):null;
+  $('#rpSub').textContent=`Periode ${lbl} · ${fmt(a)} – ${fmt(b)} ${b.slice(0,4)}`;
+  const K=[['Total jadwal PM',L.length,'ri-calendar-check-line','#6d3fe8',`<span class="nu">${new Set(L.map(x=>x.p.id)).size} jenis tugas</span>`],
+   ['Selesai',dn,'ri-checkbox-circle-line','#0e9aa7',`<span class="nu">dari ${dn+lt} jatuh tempo</span>`],
+   ['Terlambat',lt,'ri-alarm-warning-line','#e5484d',lt?'<span class="dn">perlu tindakan</span>':'<span class="up">aman</span>'],
+   ['Kepatuhan PM',cmp===null?'–':cmp+'%','ri-shield-check-line','#12a06e',cmp===null?'<span class="nu">belum ada jatuh tempo</span>':`<span class="${cmp>=90?'up':'dn'}">target 90%</span>`]];
+  $('#rpKpi').innerHTML=K.map(k=>`<div class="card kpi rp-kpi"><h2><i class="${k[2]}" style="background:${k[3]}1f;color:${k[3]}"></i>${k[0]}</h2><div class="v"><b>${k[1]}</b>${k[4]}</div></div>`).join('');
+  // chart buckets: weeks for one month, months otherwise
+  let bk=[];
+  if($('#rpPer').value.startsWith('m')){let d=parse(a),i=1;while(iso(d)<=b){const s0=iso(d);d.setDate(d.getDate()+7);const e0=iso(new Date(Math.min(d-864e5,parse(b))));bk.push(['Mg '+i++,s0,e0])}$('#rpChS').textContent='per minggu'}
+  else{let d=parse(a);while(iso(d)<=b){const s0=iso(d),e0=iso(new Date(d.getFullYear(),d.getMonth()+1,0));bk.push([BLN[d.getMonth()],s0,e0]);d=new Date(d.getFullYear(),d.getMonth()+1,1)}$('#rpChS').textContent='per bulan'}
+  const cnt=(s,x)=>L.filter(o=>o.s===s&&o.d>=x[1]&&o.d<=x[2]).length;
+  bars($('#rpCh'),bk.map(x=>x[0]),[{n:'Selesai',c:'#0e9aa7',v:bk.map(x=>cnt('done',x))},{n:'Terlambat',c:'#e5484d',v:bk.map(x=>cnt('late',x))},{n:'Terjadwal',c:'#c9c6d9',v:bk.map(x=>cnt('plan',x))}]);
+  brk($('#rpArea'),L,x=>x.p.area);
+  brk($('#rpWho'),L,x=>x.p.who,k=>`<span class="who">${av(k)}${esc(k)}</span>`);
+  $('#rpCnt').textContent=`${L.length} baris`;
+  $('#rpEmpty').hidden=!!L.length;
+  $('#rpRows').innerHTML=L.map(x=>`<tr><td>${fmt(x.d)} ${x.d.slice(0,4)}${x.p.time?` <span class="note">· ${esc(x.p.time)}</span>`:''}</td><td class="tt"><span>${esc(x.p.title)}</span><small><span class="dot" style="background:${cc(x.p.proj)}"></span><span>${esc(cn(x.p.proj))} · ${REP[x.p.rep]}</span></small></td><td>${esc(x.p.area||'–')}</td><td><div class="who">${av(x.p.who)}${esc(x.p.who)}</div></td><td><span class="stp" style="background:${RS[x.s][2]};color:${RS[x.s][1]}">${RS[x.s][0]}</span></td></tr>`).join('');
+}
+$('#rpPer').addEventListener('change',renderRep);
+$('#rpCopy').onclick=async()=>{
+  const [a,b,lbl]=period();
+  const rows=[['Tanggal','Jam','Tugas PM','Category','Area','PIC','Ulangi','Status'],...repL.map(x=>[x.d,x.p.time||'',x.p.title,cn(x.p.proj),x.p.area||'',x.p.who,REP[x.p.rep],RS[x.s][0]])];
+  const txt=`Preventive Maintenance Report — ${lbl} (${a} s/d ${b})\n`+rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Tabel laporan disalin — bisa ditempel ke Excel')}catch(e){toast('Gagal menyalin di browser ini')}
+};
+const ro2=new ResizeObserver(()=>{if(view==='laporan-pm')renderRep()});ro2.observe($('#rpCh'));
 
 /* header text */
 const hr=new Date().getHours();
