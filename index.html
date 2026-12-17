@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Tugas punya start date dan end date. Daftar Tugas general punya kolom start date dan end date terpisah yang bisa diurutkan, filter per kolom, sub tugas yang bisa dibuka per tugas, dan kolom remarks yang bisa diedit langsung. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah dan menghapus category dan menambah area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, PM Report Tools (laporan preventive maintenance), serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web manajemen tugas berbahasa Indonesia dengan dashboard, Tugas general (start/end date, filter kolom, sub tugas, remarks), Tugas PM Regular berulang, papan Kanban, kalender bulanan dan Note mirip Notepad. PM Report Tools membuat form hasil pengecekan grounding dari nilai yang diisi sendiri, dengan pratinjau dan unduhan dokumen. Tema putih dengan aksen ungu seperti dashboard admin, responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -71,6 +71,51 @@ tr.addsub td{padding-top:6px;padding-bottom:10px}
 .rmk{width:100%;min-width:200px;min-height:38px;max-height:220px;resize:vertical;border:1px solid transparent;border-radius:8px;padding:7px 9px;font:13px/1.5 Consolas,"SFMono-Regular",ui-monospace,Menlo,monospace;background:#faf9fc;color:var(--ink);overflow:auto}
 .rmk:hover{border-color:var(--line)}.rmk:focus{outline:0;border-color:var(--pri);background:#fff}
 dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.5 Consolas,ui-monospace,monospace;background:var(--bg);color:var(--ink);resize:vertical;min-height:80px}
+.tplsel{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+.tplsel select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:var(--ink);min-width:260px}
+.gr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg label{display:grid;gap:5px;font-size:13px;font-weight:500;color:var(--mut)}
+.fg label.w{grid-column:1/-1}
+.fg input,.fg select,.fg textarea,.ptr input,.ptr select{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff;color:var(--ink);width:100%}
+.fg textarea{height:auto;min-height:84px;padding:10px;font:inherit;font-size:15px;resize:vertical}
+.pth,.ptr{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1.1fr) 76px 70px 96px minmax(0,1fr) 76px;gap:8px;align-items:center}
+.pth{font-size:12px;font-weight:600;color:var(--mut);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ptr{padding:8px 0;border-bottom:1px solid var(--line)}
+.ptr .no{font-weight:600;color:var(--mut);text-align:center}
+.ptr .ml{display:none}
+.ptr .res{font-size:12px;font-weight:600;text-align:center;border-radius:8px;padding:6px 4px;background:var(--line);color:var(--mut)}
+.ptr .res.ok{background:#e3f6ec;color:#0a7a3e}.ptr .res.ng{background:#fde8e8;color:#c1121f}
+.ptr .pa{display:flex}.ptr .pa .ib{width:36px;height:36px;font-size:17px;color:var(--mut)}
+.grf{container-type:inline-size}
+@container (max-width:780px){
+ .pth{display:none}
+ .ptr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px 0}
+ .ptr .no{grid-row:span 3;align-self:start;padding-top:22px}
+ .ptr label{display:grid;gap:3px}.ptr .ml{display:block;font-size:12px;color:var(--mut)}
+ .ptr label:nth-of-type(1){grid-column:2/-1}
+ .ptr label:nth-of-type(5){grid-column:2/4}
+ .ptr .res{align-self:end;padding:11px 4px}.ptr .pa{align-self:end;justify-content:flex-end}
+}
+@container (max-width:460px){
+ .ptr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}
+ .ptr .no{grid-row:span 5}
+ .ptr label:nth-of-type(5){grid-column:2/-1}
+ .ptr .pa{grid-column:2/-1}
+ .ptr input,.ptr select{font-size:16px}
+}
+.grp{position:sticky;top:96px}
+.gract{display:flex;gap:8px}
+.docw{max-height:calc(100vh - 230px);overflow-y:auto;overflow-x:hidden;background:#f1f0f5;border-radius:10px;padding:16px}
+.docs{transform-origin:0 0;width:794px}
+.doc{box-shadow:0 2px 10px rgba(0,0,0,.08);padding:40px 44px;width:794px;min-height:1123px}
+@media(max-width:1200px){.gr{grid-template-columns:minmax(0,1fr)}.grp{position:static}.docw{max-height:none}}
+@media(max-width:700px){
+ .fg{grid-template-columns:minmax(0,1fr)}
+ .tplsel,.tplsel select{width:100%;min-width:0}
+ .docw{padding:8px}
+ .card>h2 .btn.sm{height:36px;font-size:13px;padding:0 10px}
+}
 .pj{display:flex;align-items:center;gap:2px;position:relative}
 .pj a{flex:1}
 .pj .del{width:36px;height:36px;font-size:17px;color:var(--mut);opacity:0;position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--card)}
@@ -111,7 +156,7 @@ main{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
 .note{font-size:13px;color:var(--mut)}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);display:flex;flex-direction:column}
-.card>h2{font-size:17px;padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card>h2{flex-wrap:wrap;font-size:17px;padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card>h2 small{font-size:13px;color:var(--mut);font-weight:400}
 .bd{padding:20px;flex:1}
 
@@ -244,17 +289,6 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 .di b{font-weight:500}.di small{color:var(--mut);font-size:13px}
 .di.x b{text-decoration:line-through;color:var(--mut)}
 .tagpm{display:inline-block;font-size:11px;font-weight:600;color:#0b6f78;background:#e3f5f6;border-radius:5px;padding:0 6px;margin-right:4px}
-.rp-kpi b{font-size:34px}
-.rp-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:20px}
-.brk{display:grid;gap:14px;align-content:start}
-.brk .r{display:grid;gap:5px}
-.brk .r>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:500}
-.brk .r>div:first-child>span:last-child{color:var(--mut);font-weight:400;white-space:nowrap}
-.brk .tr{height:10px;border-radius:6px;background:var(--line);display:flex;overflow:hidden}
-.brk .tr span{display:block;height:100%}
-.stp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:2px 10px;border-radius:20px;white-space:nowrap}
-.rp-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.rp-tools select{height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:15px}
 .notes{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;height:calc(100vh - 200px);min-height:480px}
 .notes .card{overflow:hidden}
 .nl .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -274,20 +308,6 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 .nempty{flex:1;display:grid;place-items:center;text-align:center;color:var(--mut);padding:30px}
  @media(max-width:700px){
  .kpi .v{flex-direction:column;align-items:flex-start;gap:2px}
- .rp-tools{width:100%}.rp-tools select{flex:1}
- .rp-grid{gap:12px;margin-top:12px}
- #v-laporan-pm .hello h1{font-size:24px}
- #v-laporan-pm svg.ch{height:200px}
- .brk .r>div:first-child{font-size:13px}
- #rpRows tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t s" "d d" "a p";gap:4px 10px;padding-block:12px;align-items:center}
- #rpRows td{padding:0;text-align:start}
- #rpRows td::before{display:none}
- #rpRows td:nth-child(1){grid-area:d;color:var(--mut);font-size:13px}
- #rpRows td:nth-child(2){grid-area:t}
- #rpRows td:nth-child(3){grid-area:a;color:var(--mut);font-size:13px}
- #rpRows td:nth-child(4){grid-area:p;justify-self:end;font-size:13px}
- #rpRows td:nth-child(5){grid-area:s;align-self:start;justify-self:end}
- #rpRows .who{gap:6px}#rpRows .av{width:24px;height:24px;font-size:10px;border-radius:6px}
 }
 @media(max-width:700px){
  .notes{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
@@ -297,7 +317,6 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .ne .back{display:grid}
 }
 @media(max-width:1200px){
- .rp-grid{grid-template-columns:minmax(0,1fr)}
  .calwrap{grid-template-columns:minmax(0,1fr)}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -463,22 +482,43 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     </div>
   </section>
 
-  <!-- PM REPORT -->
+  <!-- PM REPORT TOOLS -->
   <section id="v-laporan-pm" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>PM Report Tools</h1><p id="rpSub"></p></div>
-      <div class="rp-tools"><select id="rpPer" aria-label="Periode laporan"><option value="m0">Bulan ini</option><option value="m1">Bulan lalu</option><option value="q">3 bulan terakhir</option><option value="y">Tahun ini</option></select><button class="btn gh" id="rpCopy"><i class="ri-file-copy-line"></i>Salin tabel</button></div></div>
-    <div class="kpis" id="rpKpi"></div>
-    <div class="rp-grid">
-      <div class="card"><h2>Jadwal vs realisasi <small id="rpChS"></small></h2><div class="bd"><svg class="ch" id="rpCh"></svg>
-        <div class="leg2" style="border:0;padding:10px 0 0"><span><span class="dot" style="background:#0e9aa7"></span>Selesai</span><span><span class="dot" style="background:#e5484d"></span>Terlambat</span><span><span class="dot" style="background:#c9c6d9"></span>Terjadwal</span></div></div></div>
-      <div class="card"><h2>Kepatuhan per area</h2><div class="bd brk" id="rpArea"></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>PM Report Tools</h1><p>Isi data, lihat pratinjau, lalu unduh dokumen dari template.</p></div>
+      <label class="tplsel">Template dokumen<select id="grTpl"><option value="grounding">Form hasil pengecekan grounding</option></select></label></div>
+    <div class="gr">
+      <div class="grf">
+        <div class="card"><h2>Informasi pengecekan <button class="btn gh sm" id="grSample" type="button">Isi contoh</button></h2><div class="bd fg" id="grInfo">
+          <label class="w">Nama perusahaan / unit<input data-g="comp" maxlength="80" placeholder="Mis. PT Contoh Jaya — Divisi Maintenance"></label>
+          <label>No. dokumen<input data-g="docNo" maxlength="40"></label>
+          <label>Tanggal pengecekan<input data-g="date" type="date"></label>
+          <label>Lokasi / site<input data-g="site" maxlength="80" placeholder="Mis. Gedung A"></label>
+          <label>Area<input data-g="area" list="grAreas" maxlength="60" placeholder="Pilih atau ketik"></label>
+          <label>Alat ukur (merk/tipe)<input data-g="tool" maxlength="60" placeholder="Mis. Kyoritsu 4105A"></label>
+          <label>No. seri alat<input data-g="serial" maxlength="40"></label>
+          <label>Metode pengukuran<select data-g="method"><option>3 titik (fall of potential)</option><option>2 titik</option><option>Clamp-on</option></select></label>
+          <label>Kondisi cuaca / tanah<select data-g="weather"><option>Cerah, tanah kering</option><option>Berawan</option><option>Setelah hujan, tanah lembap</option><option>Hujan</option></select></label>
+          <label>Standar acuan<input data-g="stdRef" maxlength="60"></label>
+          <label>Batas maksimum default (Ω)<input data-g="std" inputmode="decimal" maxlength="8"></label>
+        </div></div>
+        <div class="card" style="margin-top:20px"><h2>Nilai grounding per titik <small id="grCnt"></small></h2><div class="bd">
+          <div class="pth"><span>No</span><span>Titik pengukuran</span><span>Jenis</span><span>Nilai (Ω)</span><span>Batas (Ω)</span><span>Hasil</span><span>Keterangan</span><span></span></div>
+          <div id="grPts"></div>
+          <button class="btn gh sm" id="grAdd" type="button" style="margin-top:12px"><i class="ri-add-line"></i>Tambah titik</button>
+        </div></div>
+        <div class="card" style="margin-top:20px"><h2>Kesimpulan & tanda tangan <button class="btn gh sm" id="grAuto" type="button">Buat kesimpulan otomatis</button></h2><div class="bd fg">
+          <label class="w">Kesimpulan<textarea data-g="concl" rows="3"></textarea></label>
+          <label class="w">Rekomendasi<textarea data-g="reco" rows="3"></textarea></label>
+          <label>Diperiksa oleh<input data-g="insp" list="grPeople" maxlength="60"></label>
+          <label>Jabatan pemeriksa<input data-g="inspRole" maxlength="60" placeholder="Mis. Teknisi listrik"></label>
+          <label>Disetujui oleh<input data-g="appr" list="grPeople" maxlength="60"></label>
+          <label>Jabatan penyetuju<input data-g="apprRole" maxlength="60" placeholder="Mis. Supervisor maintenance"></label>
+        </div></div>
+      </div>
+      <div class="card grp"><h2>Pratinjau dokumen <span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button></span></h2>
+        <div class="bd"><p class="note" id="grNote">Draft tersimpan otomatis di browser ini.</p><div class="docw" id="grW"><div class="docs" id="grS"><div class="doc" id="grDoc"></div></div></div></div></div>
     </div>
-    <div class="rp-grid">
-      <div class="card"><h2>Detail pelaksanaan PM <small id="rpCnt"></small></h2><div class="bd scroll" style="padding:6px 16px">
-        <table class="stack"><thead><tr><th>Tanggal</th><th>Tugas PM</th><th>Area</th><th>PIC</th><th>Status</th></tr></thead><tbody id="rpRows"></tbody></table>
-        <div class="empty" id="rpEmpty" hidden>Tidak ada jadwal PM pada periode ini.</div></div></div>
-      <div class="card"><h2>Kinerja per PIC</h2><div class="bd brk" id="rpWho"></div></div>
-    </div>
+    <datalist id="grAreas"></datalist><datalist id="grPeople"></datalist>
   </section>
 
   <!-- NOTE -->
@@ -740,7 +780,7 @@ function renderSide(){
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderRep();else if(view==='note')renderNotes();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else renderBoard();
 }
 
 /* ---------- routing ---------- */
@@ -1029,56 +1069,93 @@ $('#dayL').addEventListener('click',e=>{const b=e.target.closest('.di');if(b)ope
 $('#dAddT').onclick=()=>openDlg(null,selDay);
 $('#dAddP').onclick=()=>openPm(null,selDay);
 
-/* ---------- PM Report ---------- */
-const RS={done:['Selesai','#0e9aa7','#e3f5f6'],late:['Terlambat','#e5484d','#fde8e8'],plan:['Terjadwal','#6f6c80','#efeef4']};
-function period(){const v=$('#rpPer').value,y=today.getFullYear(),m=today.getMonth();
-  if(v==='m1')return [iso(new Date(y,m-1,1)),iso(new Date(y,m,0)),'Bulan lalu'];
-  if(v==='q')return [iso(new Date(y,m-2,1)),iso(new Date(y,m+1,0)),'3 bulan terakhir'];
-  if(v==='y')return [iso(new Date(y,0,1)),iso(new Date(y,11,31)),'Tahun '+y];
-  return [iso(new Date(y,m,1)),iso(new Date(y,m+1,0)),BLNF[m]+' '+y]}
-function pmOcc(a,b){const L=[];
-  pms.filter(pmMatch).forEach(p=>{
-    p.done.forEach(d=>{if(d>=a&&d<=b)L.push({p,d,s:'done'})});
-    let d=p.next,n=0;
-    while(d&&d<=b&&n<800){if(d>=a)L.push({p,d,s:pmEnd(p,d)<TD?'late':'plan'});if(p.rep==='none')break;d=addRep(d,p.rep,p.dom);n++}
-  });
-  return L.sort((x,y)=>x.d.localeCompare(y.d)||(x.p.time||'').localeCompare(y.p.time||''))}
-let repL=[];
-function brk(el,L,key,label){
-  const g={};L.forEach(x=>{const k=key(x)||'Tanpa area';(g[k]||(g[k]={done:0,late:0,plan:0}))[x.s]++});
-  const ks=Object.keys(g).sort((a,b)=>(g[b].done+g[b].late+g[b].plan)-(g[a].done+g[a].late+g[a].plan));
-  el.innerHTML=ks.length?ks.map(k=>{const c=g[k],t=c.done+c.late+c.plan,due=c.done+c.late;
-    return `<div class="r"><div><span>${label?label(k):esc(k)}</span><span>${c.done}/${t} selesai${due?` · ${Math.round(c.done/due*100)}%`:''}</span></div><div class="tr">${['done','late','plan'].map(s=>`<span style="width:${c[s]/t*100}%;background:${s==='plan'?'#c9c6d9':RS[s][1]}" title="${RS[s][0]}: ${c[s]}"></span>`).join('')}</div></div>`}).join('')
-    :'<div class="empty" style="padding:16px 0">Belum ada data.</div>'}
-function renderRep(){
-  const [a,b,lbl]=period();const L=repL=pmOcc(a,b);
-  const n=s=>L.filter(x=>x.s===s).length,dn=n('done'),lt=n('late'),pl=n('plan'),cmp=dn+lt?Math.round(dn/(dn+lt)*100):null;
-  $('#rpSub').textContent=`Periode ${lbl} · ${fmt(a)} – ${fmt(b)} ${b.slice(0,4)}`;
-  const K=[['Total jadwal PM',L.length,'ri-calendar-check-line','#6d3fe8',`<span class="nu">${new Set(L.map(x=>x.p.id)).size} jenis tugas</span>`],
-   ['Selesai',dn,'ri-checkbox-circle-line','#0e9aa7',`<span class="nu">dari ${dn+lt} jatuh tempo</span>`],
-   ['Terlambat',lt,'ri-alarm-warning-line','#e5484d',lt?'<span class="dn">perlu tindakan</span>':'<span class="up">aman</span>'],
-   ['Kepatuhan PM',cmp===null?'–':cmp+'%','ri-shield-check-line','#12a06e',cmp===null?'<span class="nu">belum ada jatuh tempo</span>':`<span class="${cmp>=90?'up':'dn'}">target 90%</span>`]];
-  $('#rpKpi').innerHTML=K.map(k=>`<div class="card kpi rp-kpi"><h2><i class="${k[2]}" style="background:${k[3]}1f;color:${k[3]}"></i>${k[0]}</h2><div class="v"><b>${k[1]}</b>${k[4]}</div></div>`).join('');
-  // chart buckets: weeks for one month, months otherwise
-  let bk=[];
-  if($('#rpPer').value.startsWith('m')){let d=parse(a),i=1;while(iso(d)<=b){const s0=iso(d);d.setDate(d.getDate()+7);const e0=iso(new Date(Math.min(d-864e5,parse(b))));bk.push(['Mg '+i++,s0,e0])}$('#rpChS').textContent='per minggu'}
-  else{let d=parse(a);while(iso(d)<=b){const s0=iso(d),e0=iso(new Date(d.getFullYear(),d.getMonth()+1,0));bk.push([BLN[d.getMonth()],s0,e0]);d=new Date(d.getFullYear(),d.getMonth()+1,1)}$('#rpChS').textContent='per bulan'}
-  const cnt=(s,x)=>L.filter(o=>o.s===s&&o.d>=x[1]&&o.d<=x[2]).length;
-  bars($('#rpCh'),bk.map(x=>x[0]),[{n:'Selesai',c:'#0e9aa7',v:bk.map(x=>cnt('done',x))},{n:'Terlambat',c:'#e5484d',v:bk.map(x=>cnt('late',x))},{n:'Terjadwal',c:'#c9c6d9',v:bk.map(x=>cnt('plan',x))}]);
-  brk($('#rpArea'),L,x=>x.p.area);
-  brk($('#rpWho'),L,x=>x.p.who,k=>`<span class="who">${av(k)}${esc(k)}</span>`);
-  $('#rpCnt').textContent=`${L.length} baris`;
-  $('#rpEmpty').hidden=!!L.length;
-  $('#rpRows').innerHTML=L.map(x=>`<tr><td><i class="ri-calendar-line"></i> ${rng(x.d,pmEnd(x.p,x.d))} ${x.d.slice(0,4)}${x.p.time?` <span class="note">· ${esc(x.p.time)}</span>`:''}</td><td class="tt"><span>${esc(x.p.title)}</span><small><span class="dot" style="background:${cc(x.p.proj)}"></span><span>${esc(cn(x.p.proj))} · ${REP[x.p.rep]}</span></small></td><td><i class="ri-map-pin-line"></i> ${esc(x.p.area||'–')}</td><td><div class="who">${av(x.p.who)}${esc(x.p.who)}</div></td><td><span class="stp" style="background:${RS[x.s][2]};color:${RS[x.s][1]}">${RS[x.s][0]}</span></td></tr>`).join('');
-}
-$('#rpPer').addEventListener('change',renderRep);
-$('#rpCopy').onclick=async()=>{
-  const [a,b,lbl]=period();
-  const rows=[['Start date','End date','Jam','Tugas PM','Category','Area','PIC','Ulangi','Status'],...repL.map(x=>[x.d,pmEnd(x.p,x.d),x.p.time||'',x.p.title,cn(x.p.proj),x.p.area||'',x.p.who,REP[x.p.rep],RS[x.s][0]])];
-  const txt=`Preventive Maintenance Report — ${lbl} (${a} s/d ${b})\n`+rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
-  try{await navigator.clipboard.writeText(txt);toast('Tabel laporan disalin — bisa ditempel ke Excel')}catch(e){toast('Gagal menyalin di browser ini')}
-};
-const ro2=new ResizeObserver(()=>{if(view==='laporan-pm')renderRep()});ro2.observe($('#rpCh'));
+/* ---------- PM Report Tools: form grounding ---------- */
+const BLNF2=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const GKEY='taskly.grounding.v1',GTYPES=['Panel listrik','Penangkal petir','Genset','Trafo','Peralatan / mesin','Server / IT','Lainnya'];
+const gBlank=()=>({comp:'',docNo:`GRD/${TD.slice(0,4)}/${TD.slice(5,7)}/001`,date:TD,site:'',area:'',tool:'',serial:'',method:'3 titik (fall of potential)',weather:'Cerah, tanah kering',stdRef:'PUIL 2011',std:'5',concl:'',reco:'',insp:'',inspRole:'',appr:'',apprRole:'',pts:[{loc:'',type:'Panel listrik',val:'',max:'',note:''}]});
+let G;try{G=JSON.parse(localStorage.getItem(GKEY))}catch(e){}
+if(!G||!Array.isArray(G.pts))G=gBlank();
+let gT;const gSave=()=>{clearTimeout(gT);gT=setTimeout(()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}},300)};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const gMax=p=>num(p.max)??num(G.std);
+const gRes=p=>{const v=num(p.val),m=gMax(p);if(v==null||m==null)return null;return v<=m};
+const fmtO=v=>{const n=num(v);return n==null?'–':n.toLocaleString('id-ID',{maximumFractionDigits:3})};
+const dLong=s=>{if(!s)return '…………';const d=parse(s);return `${d.getDate()} ${BLNF2[d.getMonth()]} ${d.getFullYear()}`};
+const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;background:#fff}
+.doc .hd{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
+.doc .hd b{font-size:14px}.doc .hd .r{text-align:right;font-size:12px}
+.doc h1{font-size:16px;text-align:center;margin:6px 0 14px;letter-spacing:.3px}
+.doc table{width:100%;border-collapse:collapse;margin-bottom:12px}
+.doc td,.doc th{border:1px solid #444;padding:5px 7px;vertical-align:top;text-align:left;font-size:12px}
+.doc th{background:#eee;font-weight:bold}
+.doc .info td:nth-child(odd){width:20%;background:#f6f6f6;font-weight:bold}
+.doc .c{text-align:center}.doc .n{text-align:right;white-space:nowrap}
+.doc .ok{color:#0a7a3e;font-weight:bold}.doc .ng{color:#c1121f;font-weight:bold}
+.doc .sum{margin:0 0 12px;font-size:12px}
+.doc h3{font-size:13px;margin:12px 0 4px}
+.doc .tx{white-space:pre-wrap;border:1px solid #444;padding:7px;min-height:44px;font-size:12px}
+.doc .sg{display:flex;justify-content:space-between;gap:24px;margin-top:22px;text-align:center;font-size:12px}
+.doc .sg div{flex:1}.doc .sg .ln{margin-top:62px;border-top:1px solid #111;padding-top:4px;font-weight:bold}
+.doc .ft{margin-top:18px;font-size:10px;color:#666}`;
+function docHtml(){
+  const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length;
+  return `<div class="hd"><div><b>${e('comp')}</b><br>Dokumen pemeliharaan preventif</div><div class="r">No. dokumen: <b>${e('docNo')}</b><br>Tanggal: ${dLong(G.date)}</div></div>
+<h1>FORM HASIL PENGECEKAN GROUNDING (PENTANAHAN)</h1>
+<table class="info"><tr><td>Lokasi / site</td><td>${e('site')}</td><td>Area</td><td>${e('area')}</td></tr>
+<tr><td>Tanggal pengecekan</td><td>${dLong(G.date)}</td><td>Metode</td><td>${e('method')}</td></tr>
+<tr><td>Alat ukur</td><td>${e('tool')}</td><td>No. seri alat</td><td>${e('serial')}</td></tr>
+<tr><td>Kondisi cuaca / tanah</td><td>${e('weather')}</td><td>Standar acuan</td><td>${e('stdRef')} (maks. ${fmtO(G.std)} Ω)</td></tr></table>
+<table><thead><tr><th class="c" style="width:34px">No</th><th>Titik pengukuran</th><th>Jenis grounding</th><th class="n">Nilai terukur (Ω)</th><th class="n">Batas maks. (Ω)</th><th class="c">Hasil</th><th>Keterangan</th></tr></thead><tbody>
+${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p.loc)||'–'}</td><td>${esc(p.type)}</td><td class="n">${fmtO(p.val)}</td><td class="n">${fmtO(gMax(p))}</td><td class="c ${r===true?'ok':r===false?'ng':''}">${r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}</td><td>${esc(p.note)}</td></tr>`}).join('')}
+</tbody></table>
+<p class="sum">Jumlah titik: <b>${P.length}</b> · Memenuhi: <b class="ok">${ok}</b> · Tidak memenuhi: <b class="ng">${ng}</b>${P.length-ok-ng?` · Belum diisi: <b>${P.length-ok-ng}</b>`:''}</p>
+<h3>Kesimpulan</h3><div class="tx">${esc(G.concl)}</div>
+<h3>Rekomendasi</h3><div class="tx">${esc(G.reco)}</div>
+<div class="sg"><div>Diperiksa oleh,<div class="ln">${e('insp')}</div>${esc(G.inspRole)}</div><div>Disetujui oleh,<div class="ln">${e('appr')}</div>${esc(G.apprRole)}</div></div>
+<div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
+function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
+const grRO=new ResizeObserver(()=>grFit());grRO.observe($('#grW'));
+function grRenderDoc(){$('#grDoc').innerHTML=docHtml();requestAnimationFrame(grFit);
+  const ok=G.pts.filter(p=>gRes(p)===true).length,ng=G.pts.filter(p=>gRes(p)===false).length;$('#grCnt').textContent=`${G.pts.length} titik · ${ok} memenuhi · ${ng} tidak memenuhi`;
+  G.pts.forEach((p,i)=>{const c=document.querySelector(`#grPts [data-i="${i}"] .res`);if(c){const r=gRes(p);c.className='res '+(r===true?'ok':r===false?'ng':'');c.textContent=r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}})}
+function grRenderPts(){$('#grPts').innerHTML=G.pts.map((p,i)=>`<div class="ptr" data-i="${i}"><span class="no">${i+1}</span>
+  <label><span class="ml">Titik pengukuran</span><input data-p="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. Panel MDP lt. 1"></label>
+  <label><span class="ml">Jenis</span><select data-p="type">${GTYPES.map(t=>`<option${t===p.type?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label><span class="ml">Nilai (Ω)</span><input data-p="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"></label>
+  <label><span class="ml">Batas (Ω)</span><input data-p="max" value="${esc(p.max)}" inputmode="decimal" maxlength="8" placeholder="${esc(G.std||'5')}"></label>
+  <span class="res"></span>
+  <label><span class="ml">Keterangan</span><input data-p="note" value="${esc(p.note)}" maxlength="120"></label>
+  <span class="pa"><button class="ib" type="button" data-pa="dup" aria-label="Duplikat titik" title="Duplikat"><i class="ri-file-copy-line"></i></button><button class="ib" type="button" data-pa="del" aria-label="Hapus titik" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></span></div>`).join('');grRenderDoc()}
+function renderGr(){
+  $('#grAreas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');$('#grPeople').innerHTML=PEOPLE.map(a=>`<option value="${esc(a)}">`).join('');
+  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});grRenderPts()}
+document.querySelector('#v-laporan-pm').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.g){G[t.dataset.g]=t.value;if(t.dataset.g==='std')grRenderPts();else grRenderDoc();gSave()}
+  else if(t.dataset.p){const i=+t.closest('.ptr').dataset.i;G.pts[i][t.dataset.p]=t.value;grRenderDoc();gSave()}});
+$('#grPts').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const i=+b.closest('.ptr').dataset.i,p=G.pts[i];
+  if(b.dataset.pa==='dup'){G.pts.splice(i+1,0,{...p,val:'',note:''})}
+  else{if(G.pts.length<2){G.pts[0]={loc:'',type:'Panel listrik',val:'',max:'',note:''}}else{G.pts.splice(i,1);toast('Titik dihapus',()=>{G.pts.splice(i,0,p);grRenderPts();gSave()})}}
+  grRenderPts();gSave()});
+$('#grAdd').onclick=()=>{const l=G.pts.at(-1);G.pts.push({loc:'',type:l?.type||'Panel listrik',val:'',max:'',note:''});grRenderPts();gSave();document.querySelector('#grPts .ptr:last-child [data-p=loc]').focus()};
+$('#grAuto').onclick=()=>{const P=G.pts,okL=P.filter(p=>gRes(p)===true),ngL=P.filter(p=>gRes(p)===false),em=P.length-okL.length-ngL.length;
+  if(!okL.length&&!ngL.length)return toast('Isi nilai grounding terlebih dahulu');
+  G.concl=ngL.length?`Dari ${P.length} titik yang diukur, ${okL.length} titik memenuhi standar (≤ batas maksimum) dan ${ngL.length} titik TIDAK memenuhi: ${ngL.map(p=>`${p.loc||'tanpa nama'} (${fmtO(p.val)} Ω)`).join(', ')}.${em?` ${em} titik belum diisi.`:''}`
+    :`Seluruh ${okL.length} titik yang diukur memenuhi standar ${G.stdRef||''} dengan nilai tahanan di bawah batas maksimum. Sistem grounding dinyatakan dalam kondisi baik.${em?` ${em} titik belum diisi.`:''}`;
+  G.reco=ngL.length?`Lakukan perbaikan pada titik yang tidak memenuhi (pemeriksaan sambungan dan klem, penambahan elektroda/ground rod, atau perbaikan media tanah), lalu ukur ulang setelah perbaikan.`:`Lanjutkan pengukuran berkala sesuai jadwal PM dan jaga kebersihan serta kekencangan sambungan grounding.`;
+  document.querySelector('[data-g=concl]').value=G.concl;document.querySelector('[data-g=reco]').value=G.reco;grRenderDoc();gSave()};
+$('#grSample').onclick=()=>{const keep=JSON.stringify(G);G={...gBlank(),comp:'PT Contoh Jaya — Divisi Maintenance',site:'Gedung A',area:AREAS[0]||'Kantor pusat',tool:'Kyoritsu 4105A',serial:'KY-210345',insp:PEOPLE[4]||'',inspRole:'Teknisi listrik',appr:PEOPLE[0],apprRole:'Supervisor maintenance',
+  pts:[{loc:'Panel MDP lantai 1',type:'Panel listrik',val:'1,8',max:'',note:''},{loc:'Penangkal petir atap',type:'Penangkal petir',val:'3,2',max:'',note:''},{loc:'Genset 500 kVA',type:'Genset',val:'6,4',max:'',note:'Klem berkarat'},{loc:'Ruang server',type:'Server / IT',val:'0,8',max:'1',note:''}]};
+  renderGr();gSave();toast('Data contoh diisi',()=>{G=JSON.parse(keep);renderGr();gSave()})};
+$('#grReset').onclick=()=>{const keep=JSON.stringify(G);G=gBlank();renderGr();gSave();toast('Form dikosongkan',()=>{G=JSON.parse(keep);renderGr();gSave()})};
+let DL=null;
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}if(!DL){$('#grDl').hidden=true;$('#grNote').textContent='Draft tersimpan otomatis di browser ini. Tombol unduh hanya tersedia saat artifact dibuka di claude.ai.'}})();
+$('#grDl').onclick=async()=>{
+  if(!DL)return toast('Unduhan tidak tersedia di tampilan ini');
+  const name=`Form-Grounding-${(G.site||'lokasi').replace(/[^\w\-]+/g,'-')}-${G.date||TD}.html`;
+  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(G.docNo||'Form grounding')}</title><style>@page{size:A4;margin:16mm}body{margin:0;padding:24px;background:#fff}@media print{body{padding:0}}${DOCCSS}</style></head><body><div class="doc">${docHtml()}</div></body></html>`;
+  try{await DL.save({filename:name,data:html});toast('Dokumen diunduh — buka lalu cetak / simpan sebagai PDF')}
+  catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka artifact di browser komputer untuk mengunduh':'Gagal mengunduh dokumen')}};
+{const st=document.createElement('style');st.textContent=DOCCSS;document.head.append(st)}
 
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
