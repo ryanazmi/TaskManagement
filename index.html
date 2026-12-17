@@ -41,6 +41,15 @@ h1,h2,h3{margin:0;font-weight:500}
 .tg .flt input,.tg .flt select{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:13px;background:#fff}
 .tg .flt .ml{display:none}
 .tg .m-only>*{display:none}
+@media(min-width:701px){
+ #tgBox{overflow:auto;padding:0 16px 6px!important;overscroll-behavior:contain;flex:none}
+ .tg thead th{position:sticky;top:0;background:#fff;z-index:3;border-bottom:0;box-shadow:inset 0 -1px var(--line)}
+ .tg thead .flt th{top:var(--fh,45px)}
+ #tgBox::-webkit-scrollbar{width:12px;height:12px}
+ #tgBox::-webkit-scrollbar-thumb{background:#cfc8ec;border-radius:8px;border:3px solid #fff}
+ #tgBox::-webkit-scrollbar-thumb:hover{background:#a993f0}
+ #tgBox{scrollbar-color:#cfc8ec transparent}
+}
 .tg td.tt{min-width:230px}
 .tg .acts .ib{width:36px;height:36px}
 .tg td.rmc{min-width:230px}
@@ -415,7 +424,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <section id="v-tugas" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Tugas general</h1><p id="listSub"></p></div></div>
     <div class="filters" id="filters" style="margin-bottom:16px"></div>
-    <div class="card"><div class="bd scroll" style="padding:6px 16px">
+    <div class="card"><div class="bd scroll" id="tgBox" style="padding:6px 16px">
       <table class="stack tg" id="tgTbl"><thead><tr><th></th><th>Tugas</th><th>Penanggung jawab</th><th>Prioritas</th><th data-l="Start date"><button class="srt" data-sort="start">Start date <span></span></button></th><th data-l="End date"><button class="srt" data-sort="due">End date <span></span></button></th><th>Status</th><th></th><th>Remarks</th></tr>
         <tr class="flt" id="flt"></tr></thead><tbody id="rows"></tbody></table>
       <div class="empty" id="empty" hidden>Tidak ada tugas yang cocok dengan filter.</div>
@@ -700,7 +709,13 @@ function renderList(){
   $('#empty').hidden=!!L.length;
   $('#rows').innerHTML=L.map(t=>rowHtml(t)+(OPEN.has(t.id)?t.subs.slice().sort((a,b)=>(a.start||a.due).localeCompare(b.start||b.due)).map(x=>rowHtml(x,t)).join('')+`<tr class="sub addsub" data-id="${esc(t.id)}"><td></td><td class="nol" colspan="8"><button class="btn gh sm" data-a="addsub"><i class="ri-add-line"></i>Sub tugas untuk “${esc(t.title)}”</button></td></tr>`:'')).join('');
   document.querySelectorAll('#rows .rmk').forEach(fitRmk);
+  requestAnimationFrame(fitBox);
 }
+function fitBox(){const b=$('#tgBox');if(!b)return;
+  if(view!=='tugas'||innerWidth<=700){b.style.height='';return}
+  const top=b.getBoundingClientRect().top+scrollY;b.style.height=Math.max(320,innerHeight-top-54)+'px';
+  const h=$('#tgTbl thead tr');if(h)b.style.setProperty('--fh',h.offsetHeight+'px')}
+addEventListener('resize',()=>fitBox());
 function fitRmk(x){x.style.height='auto';x.style.height=Math.min(220,x.scrollHeight+2)+'px'}
 function renderBoard(){
   const L=filtered();
