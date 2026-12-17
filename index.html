@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard manajemen tugas</title>
-<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Tugas punya start date dan end date. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah category dan area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, PM Report Tools (laporan preventive maintenance), serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
+<meta name="claude:search" content="Aplikasi web dashboard manajemen tugas (task management) berbahasa Indonesia dengan sidebar, kartu statistik, grafik status, produktivitas mingguan, prioritas dan tenggat terdekat. Tugas punya start date dan end date. Pengguna bisa menambah, mengedit, menghapus dan memindahkan tugas, serta menambah dan menghapus category dan menambah area sendiri. Ada halaman PM Regular untuk tugas pemeliharaan terjadwal berulang halaman Kalender bulanan yang menampilkan tenggat tugas dan jadwal PM, PM Report Tools (laporan preventive maintenance), serta halaman Note mirip Notepad untuk membuat, mengedit dan menghapus banyak file catatan, dan juga berisi tingkat kepatuhan, grafik jadwal vs realisasi, rekap per area dan PIC di daftar atau papan Kanban. Bertema putih penuh: latar dan kartu putih bergaris tipis dengan aksen ungu, mirip dashboard admin CRM, dan responsif di HP.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,6 +35,14 @@ h1,h2,h3{margin:0;font-weight:500}
 .nav a:hover{background:var(--soft);color:var(--ink)}
 .nav a.on{color:var(--pri2);background:var(--soft)}
 .nav a .ct{margin-left:auto;font-size:12px;background:var(--line);color:var(--mut);border-radius:20px;padding:1px 8px}
+.pj{display:flex;align-items:center;gap:2px;position:relative}
+.pj a{flex:1}
+.pj .del{width:36px;height:36px;font-size:17px;color:var(--mut);opacity:0;position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--card)}
+.pj:hover .del,.pj .del:focus-visible{opacity:1}
+.pj:hover .ct{visibility:hidden}
+.pj .del:hover{color:var(--red);background:#fde8e8}
+@media(hover:none){.pj .del{opacity:1;position:static;transform:none;flex:none;background:transparent}.pj:hover .ct{visibility:visible}}
+dialog .sel .ib.rm{color:var(--red);background:#fff;font-size:18px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .promo{margin-top:auto;background:var(--soft);border-radius:14px;padding:18px;text-align:center}
 .promo .big{font-size:34px;font-weight:700;color:var(--pri2);line-height:1.1}
@@ -438,7 +446,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <dialog id="dlg"><form id="frm" method="dialog">
   <h2 id="dlgT">Tugas baru</h2>
   <label class="w">Judul tugas<input id="fTitle" required maxlength="120" placeholder="Mis. Siapkan laporan mingguan"></label>
-  <div class="fld"><label for="fProj">Category</label><div class="sel"><select id="fProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button></div></div>
+  <div class="fld"><label for="fProj">Category</label><div class="sel"><select id="fProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button><button type="button" class="ib rm" data-delsel aria-label="Hapus category terpilih" title="Hapus category terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
   <div class="fld"><label for="fArea">Area</label><div class="sel"><select id="fArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
   <div class="addrow" hidden><input maxlength="40" aria-label="Nama baru"><button type="button" class="btn" data-addok>Tambah</button><button type="button" class="btn gh" data-addno>Batal</button></div>
   <label>Penanggung jawab<select id="fWho"></select></label>
@@ -452,7 +460,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <dialog id="pdlg"><form id="pfrm" method="dialog">
   <h2 id="pdlgT">Jadwal PM baru</h2>
   <label class="w">Nama tugas PM<input id="pTitle" required maxlength="120" placeholder="Mis. Ganti oli genset"></label>
-  <div class="fld"><label for="pProj">Category</label><div class="sel"><select id="pProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button></div></div>
+  <div class="fld"><label for="pProj">Category</label><div class="sel"><select id="pProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button><button type="button" class="ib rm" data-delsel aria-label="Hapus category terpilih" title="Hapus category terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
   <div class="fld"><label for="pArea">Area</label><div class="sel"><select id="pArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
   <div class="addrow" hidden><input maxlength="40" aria-label="Nama baru"><button type="button" class="btn" data-addok>Tambah</button><button type="button" class="btn gh" data-addno>Batal</button></div>
   <label>Penanggung jawab<select id="pWho"></select></label>
@@ -461,6 +469,13 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <label>End date<input id="pEnd" type="date" required></label>
   <label class="w">Jam mulai (opsional)<input id="pTime" type="time"></label>
   <div class="row"><button type="button" class="btn gh" id="pCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
+</form></dialog>
+
+<dialog id="cdlg"><form id="cfrm" method="dialog">
+  <h2>Hapus category</h2>
+  <p class="w" id="cMsg" style="grid-column:1/-1;margin:0"></p>
+  <label class="w" id="cMoveL">Pindahkan tugas &amp; PM ke<select id="cMove"></select></label>
+  <div class="row"><button type="button" class="btn gh" id="cCancel">Batal</button><button class="btn" type="submit" style="background:var(--red)">Hapus category</button></div>
 </form></dialog>
 
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="undo">Urungkan</button></div>
@@ -626,7 +641,7 @@ function renderSide(){
   $('#ctAll').textContent=tot;
   if(typeof pms!=='undefined')$('#ctPm').textContent=pms.length;
   if(typeof notes!=='undefined')$('#ctNote').textContent=notes.length;
-  $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a>`).join('');
+  $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<div class="pj"><a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a><button class="ib del" data-delcat="${esc(k)}" aria-label="Hapus category ${esc(cn(k))}" title="Hapus category"><i class="ri-delete-bin-6-line"></i></button></div>`).join('');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='tugas'&&F.proj!=='all')));
   const late=tasks.filter(isLate).length,b=$('#lateBadge');b.hidden=!late;b.textContent=late;
 }
@@ -669,7 +684,7 @@ $('#rows').addEventListener('change',e=>{if(e.target.dataset.a!=='st')return;con
 
 $('#filters').addEventListener('click',e=>{const c=e.target.closest('[data-st]');if(c){F.st=c.dataset.st;renderList()}});
 $('#filters').addEventListener('change',e=>{if(e.target.id==='fp')F.pri=e.target.value;if(e.target.id==='fj')F.proj=e.target.value;if(e.target.id==='fa')F.area=e.target.value;renderSide();renderList()});
-$('#projNav').addEventListener('click',e=>{const a=e.target.closest('[data-proj]');if(!a)return;F.proj=a.dataset.proj;F.st='all';if(view==='tugas'){e.preventDefault();document.body.classList.remove('nav');render()}});
+$('#projNav').addEventListener('click',e=>{const d=e.target.closest('[data-delcat]');if(d){e.preventDefault();return askDelCat(d.dataset.delcat)}const a=e.target.closest('[data-proj]');if(!a)return;F.proj=a.dataset.proj;F.st='all';if(view==='tugas'){e.preventDefault();document.body.classList.remove('nav');render()}});
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.v==='tugas')F.proj='all';if(a&&a.dataset.v===view){document.body.classList.remove('nav');render()}});
 $('#q').addEventListener('input',e=>{F.q=e.target.value;if((view==='dashboard'||view==='papan')&&F.q&&view==='dashboard')location.hash='tugas';else render()});
 $('#bell').onclick=()=>{F={st:'all',pri:'all',proj:'all',area:'all',q:''};$('#q').value='';location.hash='tugas';setTimeout(()=>{const L=tasks.filter(isLate);toast(L.length?`${L.length} tugas melewati tenggat`:'Tidak ada tugas terlambat')},50)};
@@ -829,6 +844,28 @@ $('#pfrm').addEventListener('submit',e=>{e.preventDefault();
   else{const p={id:'p'+Date.now(),...v,next:date,dom:parse(date).getDate(),done:[],created:TD};pms.push(p);toast(`PM dijadwalkan ${fmt(date)}`,()=>{pms.splice(pms.indexOf(p),1);commitPm()})}
   pdlg.close();commitPm();
 });
+
+/* ---------- hapus category ---------- */
+const cdlg=$('#cdlg');let delKey=null;
+function askDelCat(k){
+  if(!PROJ[k])return;
+  if(Object.keys(PROJ).length<2)return toast('Minimal harus ada satu category');
+  delKey=k;const nt=tasks.filter(t=>t.proj===k).length,np=pms.filter(p=>p.proj===k).length,others=Object.keys(PROJ).filter(x=>x!==k);
+  $('#cMsg').textContent=nt+np?`Category “${cn(k)}” dipakai oleh ${nt} tugas dan ${np} jadwal PM. Pilih category pengganti untuk semuanya.`:`Category “${cn(k)}” belum dipakai tugas apa pun.`;
+  $('#cMoveL').hidden=!(nt+np);
+  $('#cMove').innerHTML=others.map(x=>`<option value="${esc(x)}">${esc(cn(x))}</option>`).join('');
+  cdlg.showModal();
+}
+$('#cCancel').onclick=()=>cdlg.close();
+cdlg.addEventListener('click',e=>{if(e.target===cdlg)cdlg.close()});
+$('#cfrm').addEventListener('submit',e=>{e.preventDefault();const k=delKey;if(!k||!PROJ[k])return cdlg.close();
+  const to=$('#cMove').value,snap=JSON.parse(JSON.stringify(PROJ)),mt=tasks.filter(t=>t.proj===k),mp=pms.filter(p=>p.proj===k),name=cn(k),fp=F.proj;
+  mt.forEach(t=>t.proj=to);mp.forEach(p=>p.proj=to);delete PROJ[k];if(F.proj===k)F.proj='all';
+  const sync=()=>{saveMeta();save();savePm();fillCats();render()};
+  cdlg.close();sync();
+  toast(`Category “${name}” dihapus`,()=>{PROJ=snap;mt.forEach(t=>t.proj=k);mp.forEach(p=>p.proj=k);F.proj=fp;sync()});
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-delsel]');if(!b)return;askDelCat(b.closest('form').querySelector('select.cats').value)});
 
 /* ---------- Kalender ---------- */
 const BLNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
