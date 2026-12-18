@@ -39,7 +39,8 @@ h1,h2,h3{margin:0;font-weight:500}
 .tg th{white-space:nowrap}
 .tg .flt th{padding:6px 6px 10px;font-weight:400;vertical-align:top}
 .tg .flt input,.tg .flt select{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:13px;background:#fff}
-.tg .flt .ml{display:none}
+.tg .flt .ml,.ast .flt .ml{display:none}
+.ast .flt th{padding:6px 4px 10px;font-weight:400;vertical-align:top}.ast .flt input,.ast .flt select{width:100%;min-width:56px;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-size:13px;background:#fff}.ast .flt input[data-af=name]{min-width:110px}.ast .flt select{min-width:92px;padding:0 4px}.ast .flt select[data-af=st]{min-width:110px}
 .tg .m-only>*{display:none}
 @media(min-width:701px){
  #tgBox{overflow:auto;padding:0 16px 6px!important;overscroll-behavior:contain;flex:none}
@@ -76,8 +77,8 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .lgf{grid-column:1/-1;display:grid;gap:6px}.lgl{font-size:13px;font-weight:500;color:var(--mut)}.lgl small{font-weight:400}
 .lgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgr .dl{color:#c1121f}
 .adm{max-width:720px}
-.ast td{vertical-align:middle}.ast .aph{width:64px}.ast .aph img,.ast .aph span{width:56px;height:56px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--pri2);font-size:22px;border:1px solid var(--line);cursor:pointer}
-.ast .aid{font-weight:600;color:var(--pri2);white-space:nowrap}.ast .anm{font-weight:600;min-width:160px}.ast .asp{min-width:180px;max-width:280px;white-space:pre-wrap;font-size:13px;color:var(--mut)}.ast .mono{font-family:Consolas,ui-monospace,monospace;font-size:13px;white-space:nowrap}
+.ast td{vertical-align:middle}@media(min-width:701px){.ast th,.ast td{padding-left:7px;padding-right:7px}.ast .ixb{padding:0 8px}}.ast .aph{width:64px}.ast .aph img,.ast .aph span{width:56px;height:56px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--pri2);font-size:22px;border:1px solid var(--line);cursor:pointer}
+.ast .aid{font-weight:600;color:var(--pri2);white-space:nowrap}.ast .anm{font-weight:600;min-width:160px}.ast .asp{min-width:130px;max-width:240px;white-space:pre-wrap;font-size:13px;color:var(--mut)}.ast .mono{font-family:Consolas,ui-monospace,monospace;font-size:13px;white-space:nowrap}
 .ast .aa{white-space:nowrap;text-align:right}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--pri2);font-weight:500;font-size:14px;margin-bottom:10px;text-decoration:none}
 .apg{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
@@ -479,6 +480,9 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .stack td:empty{display:none}
  .stack td.nol{padding-inline-start:0}.stack td.nol::before{display:none}
  .tg{min-width:0}
+ .stack.ast thead{display:block}.stack.ast thead tr:first-child{display:none}
+ .ast .flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0 12px;border-bottom:1px solid var(--line)}.ast .flt th{padding:0;border:0;display:block}.ast .flt th:empty{display:none}
+ .ast .flt th.rst{order:99}.ast .flt .ml{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}.ast .flt .wide{grid-column:1/-1}.ast .flt input,.ast .flt select{font-size:16px;height:40px}
  .tg thead{display:block!important}
  .tg thead tr:first-child{display:none}
  .tg .flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -688,7 +692,20 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <section id="v-tagging" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Digital Tagging</h1><p id="asSub">Monitoring asset dan data tag-nya.</p></div><button class="btn" id="asNew" type="button"><i class="ri-add-line"></i>Create asset</button></div>
     <div class="card"><div class="bd scroll" style="padding:6px 16px">
-      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Nama asset</th><th>Type</th><th>Brand</th><th>Spec</th><th>MC</th><th>SN</th><th>PN</th><th>PR</th><th>Status</th><th>Inspection</th><th></th></tr></thead><tbody id="asRows"></tbody></table>
+      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Nama asset</th><th>Type</th><th>Brand</th><th>Spec</th><th>MC</th><th>SN</th><th>PN</th><th>PR</th><th>Status</th><th>Inspection</th><th></th></tr>
+        <tr class="flt" id="afl"><th class="rst wide"><button class="btn gh sm" type="button" id="afReset" title="Kosongkan semua filter">Reset</button></th>
+          <th><span class="ml">ID</span><input data-af="code" placeholder="Filter ID" aria-label="Filter ID"></th>
+          <th class="wide"><span class="ml">Nama asset</span><input data-af="name" placeholder="Filter nama" aria-label="Filter nama asset"></th>
+          <th><span class="ml">Type</span><select data-af="type" aria-label="Filter type"></select></th>
+          <th><span class="ml">Brand</span><select data-af="brand" aria-label="Filter brand"></select></th>
+          <th><span class="ml">Spec</span><input data-af="spec" placeholder="Filter spec" aria-label="Filter spec"></th>
+          <th><span class="ml">MC</span><input data-af="mc" placeholder="MC" aria-label="Filter MC"></th>
+          <th><span class="ml">SN</span><input data-af="sn" placeholder="SN" aria-label="Filter SN"></th>
+          <th><span class="ml">PN</span><input data-af="pn" placeholder="PN" aria-label="Filter PN"></th>
+          <th><span class="ml">PR</span><input data-af="pr" placeholder="PR" aria-label="Filter PR"></th>
+          <th><span class="ml">Status</span><select data-af="st" aria-label="Filter status"><option value="">Semua</option><option value="ready">Ready to use</option><option value="maint">Under maintenance</option><option value="dmg">Damaged</option><option value="none">Belum diinspeksi</option></select></th>
+          <th></th>
+          <th></th></tr></thead><tbody id="asRows"></tbody></table>
       <div class="empty" id="asEmpty" hidden></div>
     </div></div>
   </section>
@@ -1745,13 +1762,17 @@ let aEditing=null,aPhoto='';
 function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
 function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
  AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');aPhRender();adlg.showModal();$('#aName').focus()}
-function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q));
- $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q?` · ${L.length} cocok dengan pencarian`:''} · tersimpan di browser ini`;
- const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;
+const AFIL={};
+function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
+function afOpts(){for(const k of ['type','brand']){const el=document.querySelector(`#afl [data-af=${k}]`),cur=AFIL[k]||'',V=[...new Set(assets.map(a=>a[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id'));if(cur&&!V.includes(cur))V.unshift(cur);
+ el.innerHTML='<option value="">Semua</option>'+V.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}}
+function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
+ $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q||Object.values(AFIL).some(Boolean)?` · ${L.length} cocok dengan filter`:''} · tersimpan di browser ini`;
+ const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;afOpts();
  $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
   ${c(a.code,'aid')}${c(a.name,'anm')}${c(a.type)}${c(a.brand)}${c(a.spec,'asp')}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.pn,'mono')}${c(a.pr,'mono')}<td>${stBadge(aStat(a))}</td><td class="nol"><button class="ixb${AOPEN.has(a.id)?' on':''}" type="button" data-aa="insp" aria-expanded="${AOPEN.has(a.id)}">${(a.insp||[]).length} record <i class="ri-arrow-down-s-line"></i></button></td>
   <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="13" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
- $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
+ $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan filter atau pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
 
 let curAsset=null,aAddNext=false;
 function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curAsset);
@@ -1771,6 +1792,8 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  $('#apDel').onclick=()=>{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();location.hash='tagging';toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();location.hash='asset/'+encodeURIComponent(a.code)})};
  const im=$('#apImg');if(im)im.onclick=()=>{const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${a.photo}" alt="Foto ${esc(a.name)}"><button class="x" type="button" aria-label="Tutup">×</button>`;o.onclick=()=>o.remove();document.body.append(o)}}
 $('#asNew').onclick=()=>openAsset();
+$('#afl').addEventListener('input',e=>{const k=e.target.dataset.af;if(!k)return;AFIL[k]=e.target.value;renderAssets()});
+$('#afReset').onclick=()=>{for(const k in AFIL)delete AFIL[k];document.querySelectorAll('#afl [data-af]').forEach(x=>x.value='');renderAssets()};
 $('#asRows').addEventListener('click',e=>{if(e.target.closest('.asx'))return;const tr=e.target.closest('tr[data-aid]');if(!tr)return;const a=assets.find(x=>x.id===tr.dataset.aid);if(!a)return;const b=e.target.closest('button[data-aa]');
  if(!b){location.hash='asset/'+encodeURIComponent(a.code);return}
  if(b.dataset.aa==='insp'){AOPEN.has(a.id)?AOPEN.delete(a.id):AOPEN.add(a.id);renderAssets();return}
