@@ -1274,7 +1274,7 @@ ${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p
 <div class="sg"><div>Diperiksa oleh,<div class="ln">${e('insp')}</div>${esc(G.inspRole)}</div><div>Disetujui oleh,<div class="ln">${e('appr')}</div>${esc(G.apprRole)}</div></div>
 ${(()=>{const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`Titik ${i+1} · ${esc(p.loc)||'–'} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi rekomendasi ${j+1}`}))];
   return A.length?`<div class="att"><h3>Lampiran dokumentasi</h3><div class="ag">${A.map(a=>`<figure><img src="${a.src}" alt=""><figcaption>${a.cap}</figcaption></figure>`).join('')}</div></div>`:''})()}
-<div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
+`}
 function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const d=$('#grDoc');d.style.minHeight='0';const msv=d.querySelector('.msvg svg');if(msv){msv.style.maxHeight='';const over=d.offsetHeight-120-1002;if(over>0&&over<420){const h=msv.getBoundingClientRect().height/(parseFloat(getComputedStyle($('#grS')).transform.split(',')[3])||1);msv.style.maxHeight=Math.max(240,Math.floor(h-over-6))+'px'}}const pg=Math.max(1,Math.ceil((d.offsetHeight-120)/1002));d.style.minHeight=(pg*1002+120)+'px';$('#grPg').textContent=`A4 (210 × 297 mm) · ${pg} halaman`;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
 const grRO=new ResizeObserver(()=>grFit());grRO.observe($('#grW'));
 function grRenderDoc(){$('#grDoc').innerHTML=docHtml();phInfo();requestAnimationFrame(grFit);
@@ -1576,7 +1576,7 @@ function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filt
 ${G.concl?`<h3>Kesimpulan</h3><div class="tx">${esc(G.concl)}</div>`:''}${G.reco?`<h3>Rekomendasi</h3><div class="tx">${esc(G.reco)}</div>`:''}
 ${A.length?`<div class="att"><h3>Documentation</h3><div class="ag ag6">${A.map(a=>`<figure><img src="${a.src}" alt=""><figcaption>${a.cap}</figcaption></figure>`).join('')}</div></div>`:''}
 <div class="sg"><div>Prepared by,<div class="ln">${e('insp')}</div>${G.inspRole?`(${esc(G.inspRole)})<br>`:''}Date: ${dLong(G.date)}</div><div>Approved by,<div class="ln">${e('appr')}</div>${G.apprRole?`(${esc(G.apprRole)})<br>`:''}Date: …………</div></div>
-<div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
+`}
 
 
 /* ---------- Note ---------- */
