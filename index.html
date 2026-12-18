@@ -1393,7 +1393,7 @@ function mProp(){const P=$('#mpProp');if(!P||!isMap())return;const L=[...MS].map
  if(L.length>1){P.innerHTML=`<p class="mph"><b>${L.length} objek dipilih</b></p><label>Warna isi</label>${sw('fill','')}${acts}`;return}
  const e=L[0],p=e.pid&&ptOf(e.pid);let h='';
  if(p){const i=G.pts.indexOf(p);
-  h+=`<p class="mph"><b>Titik ${i+1}</b> · terhubung ke tabel titik pengukuran</p><label>Titik pengukuran<input data-mk="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. LC1 atas kiri"></label>
+  h+=`<p class="mph"><b>Titik ${i+1}</b> · terhubung ke tabel titik pengukuran</p><label>No. titik<span class="r2"><input data-mk="no" type="number" min="1" max="${G.pts.length}" value="${i+1}" inputmode="numeric" aria-label="Nomor titik"><small class="mph" style="align-self:center;white-space:nowrap">dari ${G.pts.length}</small></span></label><label>Titik pengukuran<input data-mk="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. LC1 atas kiri"></label>
   <label>Nilai (Ω)<span class="r2"><input data-mk="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"><button class="btn gh sm" data-ma="na" type="button">NA</button></span></label>
   <div class="ph">${p.photo?`<span class="thb"><img src="${p.photo}" alt="Foto titik ${i+1}" data-ma="ph"></span><small class="mph">Ketuk foto untuk mengganti</small>`:`<button class="cam" type="button" data-ma="ph" aria-label="Ambil foto nilai titik ${i+1}"><i class="ri-camera-line"></i></button><small class="mph">Foto nilai</small>`}</div>`}
  else if(!LN(e)&&e.t!=='gnd')h+=`<label>Teks<textarea data-mk="text" rows="2">${esc(e.text||'')}</textarea></label>`;
@@ -1476,7 +1476,7 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
  const P=$('#mpProp');
  P.addEventListener('focusin',e=>{if(e.target.dataset.mk&&!mFoc){mFoc=true;mSnap()}});
  P.addEventListener('focusout',()=>{mFoc=false});
- P.addEventListener('input',e=>{const t=e.target,k=t.dataset.mk;if(!k)return;
+ P.addEventListener('input',e=>{const t=e.target,k=t.dataset.mk;if(!k||k==='no')return;
   if(k==='h'){G.map.h=+t.value;mRender();grDocLater();gSave();return}
   for(const el of [...MS].map(mEl).filter(Boolean)){const p=el.pid&&ptOf(el.pid);
    if(k==='loc'||k==='val'){if(p){p[k]=t.value;const r=document.querySelector(`#grPts [data-i="${G.pts.indexOf(p)}"] [data-p=${k}]`);if(r)r.value=t.value}}
@@ -1485,6 +1485,9 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
    else if(k==='dash'||k==='bold'||k==='flip')el[k]=!!t.value;
    else if(k==='fill'&&!('fill' in el)){}else el[k]=t.value}
   mRender();grDocLater();gSave()});
+ P.addEventListener('change',e=>{const t=e.target;if(t.dataset.mk!=='no')return;const el=mEl([...MS][0]),p=el?.pid&&ptOf(el.pid);if(!p)return;
+  const from=G.pts.indexOf(p),n=Math.max(1,Math.min(G.pts.length,parseInt(t.value)||from+1));if(n-1===from){t.value=from+1;return}
+  G.pts.splice(from,1);G.pts.splice(n-1,0,p);mAfter();toast(`${p.loc||'Titik'} sekarang titik nomor ${n}`);mFoc=true;$('#mpProp [data-mk=no]')?.focus()});
  P.addEventListener('click',e=>{const s=e.target.closest('[data-sw]');
   if(s){mSnap();for(const el of [...MS].map(mEl).filter(Boolean)){if(s.dataset.sw==='fill'){if('fill' in el)el.fill=s.dataset.c}else el.color=s.dataset.c}mRender();mProp();grDocLater();gSave();return}
   const a=e.target.closest('[data-ma]');if(!a)return;const m=a.dataset.ma;
