@@ -1146,8 +1146,8 @@ $('#dAddP').onclick=()=>openPm(null,selDay);
 /* ---------- Mapping area (editor gambar) ---------- */
 const MW=1000,PHC=new Map();
 let MS=new Set(),mTool='sel',mFrom=null,mDrag=null,mZ=1,UND=[],RED=[],mFoc=false;
-const PRE=['','LC','T'];
-function ptTxt(p,unit=true){const v=String(p.val||'').trim();if(!v)return '';return (p.pre?p.pre+' : ':'')+v+(unit&&num(v)!=null?' Ω':'')}
+const PRE=['','LC','T','NA','X'];
+function ptTxt(p,unit=true){const v=String(p.val||'').trim();if(!v)return p.pre==='NA'||p.pre==='X'?p.pre:'';return (p.pre?p.pre+' : ':'')+v+(unit&&num(v)!=null?' Ω':'')}
 function mid(){return 'm'+Math.random().toString(36).slice(2,9)}
 function wbLayout(n=6,sample=false){
  const E=[],P=[],C=[];let k=0;
@@ -1338,7 +1338,7 @@ $('#grDl').onclick=async()=>{
 /* ---------- Mapping area: editor ---------- */
 const isMap=()=>!!T().map&&!!G.map&&G.fmt!=='Tabel titik';
 const ptOf=id=>G.pts.find(p=>p.id===id);
-const isNA=p=>/^n\/?a$/i.test(String(p.val||'').trim());
+const isNA=p=>/^n\/?a$/i.test(String(p.val||'').trim())||(p.pre==='NA'&&!String(p.val||'').trim());
 const LN=e=>e.t==='conn'||e.t==='line';
 const mEl=id=>G.map?.els.find(e=>e.id===id);
 const ctr=e=>[e.x+e.w/2,e.y+e.h/2];
@@ -1349,7 +1349,7 @@ function txSvg(t,cx,cy,fs,col,vert,bold){if(t==null||t==='')return '';const L=St
  return `<text x="${cx}" y="${cy}" font-size="${fs}" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif"${bold?' font-weight="bold"':''}${vert?` transform="rotate(-90 ${cx} ${cy})"`:''}>${L.map((l,i)=>`<tspan x="${cx}" dy="${i?lh:-(L.length-1)*lh/2}">${esc(l)}</tspan>`).join('')}</text>`}
 function shSvg(e,ed){const [cx,cy]=ctr(e);let s='';
  if(e.t==='box'){const p=e.pid&&ptOf(e.pid);let tx=e.text,col=e.color,bold=false;
-  if(p){const v=String(p.val||'').trim();if(!v){tx=ed?`${p.pre?p.pre+' · ':''}T${G.pts.indexOf(p)+1}`:'';col='#b3abc9'}else{tx=ptTxt(p);if(gRes(p)===false){col='#c1121f';bold=true}}}
+  if(p){const v=String(p.val||'').trim();if(!v&&(p.pre==='NA'||p.pre==='X'))tx=p.pre;else if(!v){tx=ed?`${p.pre?p.pre+' · ':''}T${G.pts.indexOf(p)+1}`:'';col='#b3abc9'}else{tx=ptTxt(p);if(gRes(p)===false){col='#c1121f';bold=true}}}
   s=`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${e.fill}" stroke="#222" stroke-width="1.2"/>`+txSvg(tx,cx,cy,e.fs,col,e.h>e.w*1.4,bold)}
  else if(e.t==='circ')s=`<ellipse cx="${cx}" cy="${cy}" rx="${e.w/2}" ry="${e.h/2}" fill="${e.fill}" stroke="#333" stroke-width="1.2"/>`+txSvg(e.text,cx,cy,e.fs,e.color,false,false);
  else if(e.t==='text')s=(ed?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="transparent"/>`:'')+txSvg(e.text,cx,cy,e.fs,e.color,false,e.bold);
