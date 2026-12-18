@@ -495,14 +495,14 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <!-- PM REPORT TOOLS -->
   <section id="v-laporan-pm" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>PM Report Tools</h1><p>Isi data, lihat pratinjau, lalu unduh dokumen dari template.</p></div>
-      <label class="tplsel">Template dokumen<select id="grTpl"><option value="grounding">Form hasil pengecekan grounding</option></select></label></div>
+      <label class="tplsel">Template dokumen<select id="grTpl"></select></label></div>
     <div class="gr">
       <div class="grf">
         <div class="card"><h2>Informasi pengecekan <button class="btn gh sm" id="grSample" type="button">Isi contoh</button></h2><div class="bd fg" id="grInfo">
           <label class="w">Nama perusahaan / unit<input data-g="comp" maxlength="80" placeholder="Mis. PT Contoh Jaya — Divisi Maintenance"></label>
           <label>No. dokumen<input data-g="docNo" maxlength="40"></label>
           <label>Tanggal pengecekan<input data-g="date" type="date"></label>
-          <label>Lokasi / site<input data-g="site" maxlength="80" placeholder="Mis. Gedung A"></label>
+          <label><span id="grSiteL">Lokasi / site</span><input data-g="site" maxlength="80" placeholder="Mis. Gedung A"></label>
           <label>Area<input data-g="area" list="grAreas" maxlength="60" placeholder="Pilih atau ketik"></label>
           <label>Alat ukur (merk/tipe)<input data-g="tool" maxlength="60" placeholder="Mis. Kyoritsu 4105A"></label>
           <label>No. seri alat<input data-g="serial" maxlength="40"></label>
@@ -1083,12 +1083,30 @@ $('#dAddP').onclick=()=>openPm(null,selDay);
 
 /* ---------- PM Report Tools: form grounding ---------- */
 const BLNF2=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const GKEY='taskly.grounding.v1',GTYPES=['Panel listrik','Penangkal petir','Genset','Trafo','Peralatan / mesin','Server / IT','Lainnya'];
-const gBlank=()=>({recPh:[],comp:'',docNo:`GRD/${TD.slice(0,4)}/${TD.slice(5,7)}/001`,date:TD,site:'',area:'',tool:'',serial:'',method:'3 titik (fall of potential)',weather:'Cerah, tanah kering',stdRef:'PUIL 2011',std:'5',concl:'',reco:'',insp:'',inspRole:'',appr:'',apprRole:'',pts:[{loc:'',type:'Panel listrik',val:'',max:'',note:''}]});
-let G;try{G=JSON.parse(localStorage.getItem(GKEY))}catch(e){}
-if(!G||!Array.isArray(G.pts))G=gBlank();
-if(!Array.isArray(G.recPh))G.recPh=[];
-let gT,gWarn=false;const gSave=()=>{clearTimeout(gT);gT=setTimeout(()=>{try{localStorage.setItem(GKEY,JSON.stringify(G));gWarn=false}catch(e){if(!gWarn){gWarn=true;toast('Memori browser penuh: foto terbaru tidak tersimpan di draft, tapi tetap ikut saat diunduh')}}},300)};
+const TPL={
+ grounding:{name:'Form hasil pengecekan grounding',title:'FORM HASIL PENGECEKAN GROUNDING (PENTANAHAN)',pre:'GRD',file:'Form-Grounding',siteL:'Lokasi / site',sitePh:'Mis. Gedung A',std:'5',stdRef:'PUIL 2011',
+  types:['Panel listrik','Penangkal petir','Genset','Trafo','Peralatan / mesin','Server / IT','Lainnya'],extra:[],
+  sample:()=>({comp:'PT Contoh Jaya — Divisi Maintenance',site:'Gedung A',area:AREAS[0]||'Kantor pusat',tool:'Kyoritsu 4105A',serial:'KY-210345',inspRole:'Teknisi listrik',apprRole:'Supervisor maintenance',
+   pts:[{loc:'Panel MDP lantai 1',type:'Panel listrik',val:'1,8',max:'',note:''},{loc:'Penangkal petir atap',type:'Penangkal petir',val:'3,2',max:'',note:''},{loc:'Genset 500 kVA',type:'Genset',val:'6,4',max:'',note:'Klem berkarat'},{loc:'Ruang server',type:'Server / IT',val:'0,8',max:'1',note:''}]})},
+ towerla:{name:'Form pengecekan grounding tower LA',title:'FORM PENGECEKAN GROUNDING TOWER & LIGHTNING ARRESTER (LA)',pre:'GLA',file:'Form-Grounding-Tower-LA',siteL:'Nama site',sitePh:'Mis. Site Bukit Indah',std:'1',stdRef:'Standar site telekomunikasi',
+  types:['Kaki tower','Lightning arrester (LA)','Down conductor','Busbar / MGB','Shelter / BTS','Panel ACPDB','Pagar site','Lainnya'],
+  extra:[{k:'siteId',l:'Site ID',ph:'Mis. JKT-0123'},{k:'towerType',l:'Tipe tower',opts:['SST (self supporting)','Monopole','Guyed mast','Rooftop pole','Kamuflase']},{k:'towerH',l:'Tinggi tower (m)',ph:'Mis. 42',num:1},{k:'coord',l:'Koordinat',ph:'Mis. -6.2001, 106.8166'},{k:'laType',l:'Tipe LA / finial',ph:'Mis. Elektrostatik / Franklin'},{k:'laCond',l:'Kondisi fisik LA',opts:['Baik','Perlu perbaikan','Rusak']}],
+  sample:()=>({comp:'PT Contoh Tower — Tim O&M',site:'Site Bukit Indah',siteId:'JKT-0123',towerType:'SST (self supporting)',towerH:'42',coord:'-6.2001, 106.8166',laType:'Elektrostatik',laCond:'Baik',area:'Lapangan',tool:'Kyoritsu 4105A',serial:'KY-210345',inspRole:'Teknisi O&M',apprRole:'Site supervisor',
+   pts:[{loc:'Kaki tower A',type:'Kaki tower',val:'0,6',max:'',note:''},{loc:'Kaki tower B',type:'Kaki tower',val:'0,7',max:'',note:''},{loc:'Kaki tower C',type:'Kaki tower',val:'1,4',max:'',note:'Klem longgar'},{loc:'Kaki tower D',type:'Kaki tower',val:'0,8',max:'',note:''},{loc:'LA puncak tower',type:'Lightning arrester (LA)',val:'0,9',max:'',note:''},{loc:'MGB shelter',type:'Busbar / MGB',val:'0,5',max:'',note:''}]})},
+ gndoffice:{name:'Form pengecekan GND office',title:'FORM PENGECEKAN GROUNDING (GND) OFFICE',pre:'GOF',file:'Form-GND-Office',siteL:'Nama gedung / kantor',sitePh:'Mis. Kantor Pusat',std:'5',stdRef:'PUIL 2011',
+  types:['Panel MDP','Panel SDP','Ruang server / IT','UPS','Penangkal petir gedung','Stop kontak / peralatan','Lainnya'],
+  extra:[{k:'floor',l:'Lantai / ruangan',ph:'Mis. Lantai 1–5'},{k:'pic',l:'PIC gedung',ph:'Nama penanggung jawab gedung'}],
+  sample:()=>({comp:'PT Contoh Jaya — General Affair',site:'Kantor Pusat',floor:'Lantai 1–3',pic:'Bagian GA',area:'Kantor pusat',tool:'Kyoritsu 4105A',serial:'KY-210345',inspRole:'Teknisi listrik',apprRole:'GA manager',
+   pts:[{loc:'Panel MDP lantai 1',type:'Panel MDP',val:'1,9',max:'',note:''},{loc:'Panel SDP lantai 2',type:'Panel SDP',val:'2,6',max:'',note:''},{loc:'Ruang server lantai 3',type:'Ruang server / IT',val:'0,9',max:'1',note:''},{loc:'UPS 20 kVA',type:'UPS',val:'1,2',max:'',note:''},{loc:'Penangkal petir atap',type:'Penangkal petir gedung',val:'5,8',max:'',note:'Perlu tambah ground rod'}]})}
+};
+let TK='grounding';try{const c=localStorage.getItem('taskly.tpl.cur');if(TPL[c])TK=c}catch(e){}
+const T=()=>TPL[TK],GK=k=>k==='grounding'?'taskly.grounding.v1':`taskly.tpl.${k}.v1`,GTYPES0=()=>T().types[0];
+const gBlank=()=>{const t=T(),o={recPh:[],comp:'',docNo:`${t.pre}/${TD.slice(0,4)}/${TD.slice(5,7)}/001`,date:TD,site:'',area:'',tool:'',serial:'',method:'3 titik (fall of potential)',weather:'Cerah, tanah kering',stdRef:t.stdRef,std:t.std,concl:'',reco:'',insp:'',inspRole:'',appr:'',apprRole:'',pts:[{loc:'',type:t.types[0],val:'',max:'',note:''}]};t.extra.forEach(f=>o[f.k]=f.opts?f.opts[0]:'');return o};
+let G;
+function loadG(){G=null;try{G=JSON.parse(localStorage.getItem(GK(TK)))}catch(e){}if(!G||!Array.isArray(G.pts))G=gBlank();if(!Array.isArray(G.recPh))G.recPh=[]}
+loadG();
+let gT,gWarn=false;const gSaveNow=()=>{clearTimeout(gT);try{localStorage.setItem(GK(TK),JSON.stringify(G));gWarn=false}catch(e){if(!gWarn){gWarn=true;toast('Memori browser penuh: foto terbaru tidak tersimpan di draft, tapi tetap ikut saat diunduh')}}};
+const gSave=()=>{clearTimeout(gT);gT=setTimeout(gSaveNow,300)};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
 const gMax=p=>num(p.max)??num(G.std);
 const gRes=p=>{const v=num(p.val),m=gMax(p);if(v==null||m==null)return null;return v<=m};
@@ -1119,8 +1137,9 @@ const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;backgr
 function docHtml(){
   const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length;
   return `<div class="hd"><div><b>${e('comp')}</b><br>Dokumen pemeliharaan preventif</div><div class="r">No. dokumen: <b>${e('docNo')}</b><br>Tanggal: ${dLong(G.date)}</div></div>
-<h1>FORM HASIL PENGECEKAN GROUNDING (PENTANAHAN)</h1>
-<table class="info"><tr><td>Lokasi / site</td><td>${e('site')}</td><td>Area</td><td>${e('area')}</td></tr>
+<h1>${esc(T().title)}</h1>
+<table class="info"><tr><td>${esc(T().siteL)}</td><td>${e('site')}</td><td>Area</td><td>${e('area')}</td></tr>
+${(()=>{const X=T().extra;let r='';for(let i=0;i<X.length;i+=2){const a=X[i],b=X[i+1];r+=`<tr><td>${esc(a.l)}</td><td${b?'':' colspan="3"'}>${e(a.k)}</td>${b?`<td>${esc(b.l)}</td><td>${e(b.k)}</td>`:''}</tr>`}return r})()}
 <tr><td>Tanggal pengecekan</td><td>${dLong(G.date)}</td><td>Metode</td><td>${e('method')}</td></tr>
 <tr><td>Alat ukur</td><td>${e('tool')}</td><td>No. seri alat</td><td>${e('serial')}</td></tr>
 <tr><td>Kondisi cuaca / tanah</td><td>${e('weather')}</td><td>Standar acuan</td><td>${e('stdRef')} (maks. ${fmtO(G.std)} Ω)</td></tr></table>
@@ -1141,7 +1160,7 @@ function grRenderDoc(){$('#grDoc').innerHTML=docHtml();requestAnimationFrame(grF
   G.pts.forEach((p,i)=>{const c=document.querySelector(`#grPts [data-i="${i}"] .res`);if(c){const r=gRes(p);c.className='res '+(r===true?'ok':r===false?'ng':'');c.textContent=r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}})}
 function grRenderPts(){$('#grPts').innerHTML=G.pts.map((p,i)=>`<div class="ptr" data-i="${i}"><span class="no">${i+1}</span>
   <label><span class="ml">Titik pengukuran</span><input data-p="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. Panel MDP lt. 1"></label>
-  <label><span class="ml">Jenis</span><select data-p="type">${GTYPES.map(t=>`<option${t===p.type?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label><span class="ml">Jenis</span><select data-p="type">${[...new Set([...T().types,p.type])].map(t=>`<option${t===p.type?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
   <label><span class="ml">Nilai (Ω)</span><input data-p="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"></label>
   <label><span class="ml">Batas (Ω)</span><input data-p="max" value="${esc(p.max)}" inputmode="decimal" maxlength="8" placeholder="${esc(G.std||'5')}"></label>
   <span class="res"></span>
@@ -1149,6 +1168,11 @@ function grRenderPts(){$('#grPts').innerHTML=G.pts.map((p,i)=>`<div class="ptr" 
   <label><span class="ml">Keterangan</span><input data-p="note" value="${esc(p.note)}" maxlength="120"></label>
   <span class="pa"><button class="ib" type="button" data-pa="dup" aria-label="Duplikat titik" title="Duplikat"><i class="ri-file-copy-line"></i></button><button class="ib" type="button" data-pa="del" aria-label="Hapus titik" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></span></div>`).join('');grRenderDoc()}
 function renderGr(){
+  $('#grTpl').innerHTML=Object.keys(TPL).map(k=>`<option value="${k}"${k===TK?' selected':''}>${esc(TPL[k].name)}</option>`).join('');
+  $('#grSiteL').textContent=T().siteL;document.querySelector('[data-g=site]').placeholder=T().sitePh;
+  $('#grInfo').querySelectorAll('.ext').forEach(x=>x.remove());
+  const anchor=document.querySelector('#grInfo [data-g=area]').closest('label');
+  anchor.insertAdjacentHTML('afterend',T().extra.map(f=>`<label class="ext">${esc(f.l)}${f.opts?`<select data-g="${f.k}">${f.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-g="${f.k}" maxlength="80"${f.num?' inputmode="decimal"':''} placeholder="${esc(f.ph||'')}">`}</label>`).join(''));
   $('#grAreas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');$('#grPeople').innerHTML=PEOPLE.map(a=>`<option value="${esc(a)}">`).join('');
   document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts()}
 document.querySelector('#v-laporan-pm').addEventListener('input',e=>{const t=e.target;
@@ -1158,7 +1182,7 @@ $('#grPts').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');i
   if(b.dataset.pa==='cam'){camTarget={i};$('#grCam').multiple=false;$('#grCam').click();return}
   if(b.dataset.pa==='rmph'){const ph=p.photo;delete p.photo;grRenderPts();gSave();toast('Foto dihapus',()=>{p.photo=ph;grRenderPts();gSave()});return}
   if(b.dataset.pa==='dup'){const c={...p,val:'',note:''};delete c.photo;G.pts.splice(i+1,0,c)}
-  else{if(G.pts.length<2){G.pts[0]={loc:'',type:'Panel listrik',val:'',max:'',note:''}}else{G.pts.splice(i,1);toast('Titik dihapus',()=>{G.pts.splice(i,0,p);grRenderPts();gSave()})}}
+  else{if(G.pts.length<2){G.pts[0]={loc:'',type:GTYPES0(),val:'',max:'',note:''}}else{G.pts.splice(i,1);toast('Titik dihapus',()=>{G.pts.splice(i,0,p);grRenderPts();gSave()})}}
   grRenderPts();gSave()});
 let camTarget=null;
 function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -1173,23 +1197,23 @@ $('#grCam').addEventListener('change',async e=>{const fs=[...e.target.files];e.t
   try{for(const f of camTarget.rec?fs:fs.slice(0,1)){const d=await shrink(f);if(camTarget.rec)G.recPh.push(d);else G.pts[camTarget.i].photo=d}}
   catch(_){return toast('Gambar tidak bisa dibaca')}
   camTarget.rec?(renderRecPh(),grRenderDoc()):grRenderPts();gSave();toast('Foto ditambahkan ke lampiran')});
-$('#grAdd').onclick=()=>{const l=G.pts.at(-1);G.pts.push({loc:'',type:l?.type||'Panel listrik',val:'',max:'',note:''});grRenderPts();gSave();document.querySelector('#grPts .ptr:last-child [data-p=loc]').focus()};
+$('#grAdd').onclick=()=>{const l=G.pts.at(-1);G.pts.push({loc:'',type:l?.type||GTYPES0(),val:'',max:'',note:''});grRenderPts();gSave();document.querySelector('#grPts .ptr:last-child [data-p=loc]').focus()};
 $('#grAuto').onclick=()=>{const P=G.pts,okL=P.filter(p=>gRes(p)===true),ngL=P.filter(p=>gRes(p)===false),em=P.length-okL.length-ngL.length;
   if(!okL.length&&!ngL.length)return toast('Isi nilai grounding terlebih dahulu');
   G.concl=ngL.length?`Dari ${P.length} titik yang diukur, ${okL.length} titik memenuhi standar (≤ batas maksimum) dan ${ngL.length} titik TIDAK memenuhi: ${ngL.map(p=>`${p.loc||'tanpa nama'} (${fmtO(p.val)} Ω)`).join(', ')}.${em?` ${em} titik belum diisi.`:''}`
     :`Seluruh ${okL.length} titik yang diukur memenuhi standar ${G.stdRef||''} dengan nilai tahanan di bawah batas maksimum. Sistem grounding dinyatakan dalam kondisi baik.${em?` ${em} titik belum diisi.`:''}`;
   G.reco=ngL.length?`Lakukan perbaikan pada titik yang tidak memenuhi (pemeriksaan sambungan dan klem, penambahan elektroda/ground rod, atau perbaikan media tanah), lalu ukur ulang setelah perbaikan.`:`Lanjutkan pengukuran berkala sesuai jadwal PM dan jaga kebersihan serta kekencangan sambungan grounding.`;
   document.querySelector('[data-g=concl]').value=G.concl;document.querySelector('[data-g=reco]').value=G.reco;grRenderDoc();gSave()};
-$('#grSample').onclick=()=>{const keep=JSON.stringify(G);G={...gBlank(),comp:'PT Contoh Jaya — Divisi Maintenance',site:'Gedung A',area:AREAS[0]||'Kantor pusat',tool:'Kyoritsu 4105A',serial:'KY-210345',insp:PEOPLE[4]||'',inspRole:'Teknisi listrik',appr:PEOPLE[0],apprRole:'Supervisor maintenance',
-  pts:[{loc:'Panel MDP lantai 1',type:'Panel listrik',val:'1,8',max:'',note:''},{loc:'Penangkal petir atap',type:'Penangkal petir',val:'3,2',max:'',note:''},{loc:'Genset 500 kVA',type:'Genset',val:'6,4',max:'',note:'Klem berkarat'},{loc:'Ruang server',type:'Server / IT',val:'0,8',max:'1',note:''}]};
+$('#grSample').onclick=()=>{const keep=JSON.stringify(G);G={...gBlank(),insp:PEOPLE[4]||'',appr:PEOPLE[0],...T().sample()};
   renderGr();gSave();toast('Data contoh diisi',()=>{G=JSON.parse(keep);renderGr();gSave()})};
+$('#grTpl').addEventListener('change',e=>{gSaveNow();TK=e.target.value;try{localStorage.setItem('taskly.tpl.cur',TK)}catch(_){}loadG();renderGr();toast(`Template: ${T().name}`)});
 $('#grReset').onclick=()=>{const keep=JSON.stringify(G);G=gBlank();renderGr();gSave();toast('Form dikosongkan',()=>{G=JSON.parse(keep);renderGr();gSave()})};
 let DL=null;
 (async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}if(!DL){$('#grDl').hidden=true;$('#grNote').textContent='Draft tersimpan otomatis di browser ini. Tombol unduh hanya tersedia saat artifact dibuka di claude.ai.'}})();
 $('#grDl').onclick=async()=>{
   if(!DL)return toast('Unduhan tidak tersedia di tampilan ini');
-  const name=`Form-Grounding-${(G.site||'lokasi').replace(/[^\w\-]+/g,'-')}-${G.date||TD}.html`;
-  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(G.docNo||'Form grounding')}</title><style>@page{size:A4;margin:16mm}body{margin:0;padding:24px;background:#fff}@media print{body{padding:0}}${DOCCSS}</style></head><body><div class="doc">${docHtml()}</div></body></html>`;
+  const name=`${T().file}-${(G.site||'lokasi').replace(/[^\w\-]+/g,'-')}-${G.date||TD}.html`;
+  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(G.docNo||T().name)}</title><style>@page{size:A4;margin:16mm}body{margin:0;padding:24px;background:#fff}@media print{body{padding:0}}${DOCCSS}</style></head><body><div class="doc">${docHtml()}</div></body></html>`;
   try{await DL.save({filename:name,data:html});toast('Dokumen diunduh — buka lalu cetak / simpan sebagai PDF')}
   catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka artifact di browser komputer untuk mengunduh':'Gagal mengunduh dokumen')}};
 {const st=document.createElement('style');st.textContent=DOCCSS;document.head.append(st)}
