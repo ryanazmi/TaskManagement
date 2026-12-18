@@ -195,7 +195,9 @@ body.pub main{padding-bottom:20px}.qrt td,.qrt th{padding:9px 8px}body.pub .app{
 .recph .cam{width:auto;padding:0 14px;font-size:14px;font-weight:500;gap:6px;display:inline-flex}
 .recph .thb{width:72px;height:56px}
 .grp{position:sticky;top:96px}
-.gract{display:flex;gap:8px}
+.gract{display:flex;gap:8px;flex-wrap:wrap}.gract .sv{background:#0a7a3e}.gract .sv:hover{background:#086a35}
+.rpt td{vertical-align:middle}.rpt .rno{font-weight:600;color:var(--pri2);white-space:nowrap}.rpt .ra{white-space:nowrap;text-align:right}.rpt .ra .btn{margin-left:4px}.rpt .ra .dl{color:#c1121f}.rpt small{color:var(--mut)}
+@media(max-width:700px){.stack.rpt td.ra{display:flex;gap:6px;flex-wrap:wrap;text-align:left}.rpt .ra .btn{margin:0}}
 .gr.map{grid-template-columns:minmax(0,1fr)}.gr.map .grp{position:static}.gr.map .docw{max-height:none}.gr.map .docs{margin:0 auto}
 .mptb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
 .mptb button{height:36px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink);cursor:pointer}
@@ -682,9 +684,12 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Jabatan penyetuju<input data-g="apprRole" maxlength="60" placeholder="Mis. Supervisor maintenance"></label>
         </div></div>
       </div>
-      <div class="card grp"><h2><span>Pratinjau dokumen<small class="pgi" id="grPg">A4</small></span><span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button></span></h2>
+      <div class="card grp"><h2><span>Pratinjau dokumen<small class="pgi" id="grPg">A4</small></span><span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button><button class="btn sm sv" id="grSave" type="button" title="Simpan dokumen ke daftar dan unduh sebagai Excel"><i class="ri-save-3-line"></i>Simpan</button></span></h2>
         <div class="bd"><p class="note" id="grNote">Draft tersimpan otomatis di browser ini.</p><div class="docw" id="grW"><div class="docs" id="grS"><div class="doc" id="grDoc"></div></div></div></div></div>
     </div>
+    <div class="card" id="rpCard" style="margin-top:20px"><h2><span>Dokumen tersimpan <small class="pgi" id="rpCnt"></small></span></h2><div class="bd scroll" style="padding:6px 16px">
+      <table class="stack rpt"><thead><tr><th>No. dokumen</th><th>Template</th><th>Tanggal</th><th>Lokasi / line</th><th>Area</th><th>Hasil titik</th><th>Disimpan</th><th></th></tr></thead><tbody id="rpRows"></tbody></table>
+      <div class="empty" id="rpEmpty" hidden>Belum ada dokumen tersimpan. Isi form lalu tekan “Simpan”.</div></div></div>
     <datalist id="grAreas"></datalist><datalist id="grPeople"></datalist>
   </section>
 
@@ -1447,7 +1452,7 @@ function renderGr(){
   const mp=!!T().map&&G.fmt!=='Tabel titik';$('#grG').classList.toggle('map',mp);$('#mpCard').hidden=!mp;
   anchor.insertAdjacentHTML('afterend',T().extra.filter(f=>mp||!f.mapOnly).map(f=>`<label class="ext${f.w?' w':''}">${esc(f.l)}${f.opts?`<select data-g="${f.k}">${f.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-g="${f.k}" maxlength="80"${f.num?' inputmode="decimal"':''} placeholder="${esc(f.ph||'')}">`}</label>`).join(''));
   $('#grAreas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');$('#grPeople').innerHTML=PEOPLE.map(a=>`<option value="${esc(a)}">`).join('');
-  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts();mProp();if(T().map)mdRender();isRender()}
+  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts();mProp();if(T().map)mdRender();isRender();renderRp()}
 document.querySelector('#v-laporan-pm').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.g){G[t.dataset.g]=t.value;if(t.dataset.g==='fmt'){MS.clear();renderGr();gSave();return}if(t.dataset.g==='std')grRenderPts();else grRenderDoc();gSave()}
   else if(t.dataset.p){const i=+t.closest('.ptr').dataset.i;G.pts[i][t.dataset.p]=t.value;grRenderDoc();if(isMap()){mRender();mProp()}gSave()}});
@@ -1504,6 +1509,74 @@ $('#grDl').onclick=async()=>{
   catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka artifact di browser komputer untuk mengunduh':'Gagal mengunduh dokumen')}};
 {const st=document.createElement('style');st.textContent=DOCCSS;document.head.append(st)}
 
+
+/* ---------- PM Report Tools: simpan & Excel ---------- */
+const RPK='taskly.reports.v1';let RP=[];try{RP=JSON.parse(localStorage.getItem(RPK))||[]}catch(e){}if(!Array.isArray(RP))RP=[];
+const rpSave=()=>{try{localStorage.setItem(RPK,JSON.stringify(RP));return 'ok'}catch(e){return 'full'}};
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cent=[];let off=0;
+ for(const f of files){const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  parts.push(new Uint8Array(h.buffer),name,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  cent.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
+ const cs=cent.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cent,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xe=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function sheetXml(rows,widths,merges,drawing){const r=rows.map((row,ri)=>`<row r="${ri+1}"${row.ht?` ht="${row.ht}" customHeight="1"`:''}>${row.map((c,ci)=>{if(c==null||c==='')return '';const o=typeof c==='object'?c:{v:c},ref=colL(ci)+(ri+1),st=o.s?` s="${o.s}"`:'';
+  return typeof o.v==='number'?`<c r="${ref}"${st}><v>${o.v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`}).join('')}</row>`).join('');
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${r}</sheetData>${merges&&merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}${drawing?'<drawing r:id="rId1"/>':''}</worksheet>`}
+function svgPng(svg,w,h){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=2,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?b.arrayBuffer().then(a=>ok({data:new Uint8Array(a),w,h})):ok(null),'image/png')};im.onerror=()=>ok(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+async function buildXlsx(d,tk){const keepG=G,keepT=TK;G=d;TK=tk;let png=null;
+ try{const t=T(),num2=v=>{const n=num(v);return n==null?(String(v||'').trim()||''):n},std=num(d.std);
+  const res=p=>{const v=num(p.val),m=num(p.max)??std;return v==null||m==null?(isNA(p)?'NA':'–'):v<=m?'Memenuhi':'Tidak memenuhi'};
+  const info=[['Template',t.name],['Judul dokumen',t.title],['No. dokumen',d.docNo],['Tanggal pengecekan',d.date?dLong(d.date):''],[t.siteL,d.site],['Area',d.area],
+   ...t.extra.filter(f=>f.k!=='fmt').map(f=>[f.l,d[f.k]]),['Kondisi cuaca / tanah',d.weather],['Standar acuan',d.stdRef],['Batas maksimum default (Ω)',num2(d.std)]];
+  const P=d.pts||[],ok=P.filter(p=>res(p)==='Memenuhi').length,ng=P.filter(p=>res(p)==='Tidak memenuhi').length,na=P.filter(isNA).length;
+  const R1=[[{v:t.title,s:2}],[],[{v:'INFORMASI PENGECEKAN',s:1}],...info.map(([k,v])=>[{v:k,s:3},v??'']),[],[{v:'RINGKASAN',s:1}],[{v:'Jumlah titik',s:3},P.length],[{v:'Memenuhi',s:3},ok],[{v:'Tidak memenuhi',s:3},ng],[{v:'NA',s:3},na],[{v:'Belum diisi',s:3},P.length-ok-ng-na],[],
+   [{v:'KESIMPULAN',s:1}],[{v:d.concl||'',s:4}],[],[{v:'REKOMENDASI',s:1}],[{v:d.reco||'',s:4}],[],[{v:'TANDA TANGAN',s:1}],[{v:'Diperiksa oleh',s:3},d.insp||''],[{v:'Jabatan pemeriksa',s:3},d.inspRole||''],[{v:'Disetujui oleh',s:3},d.appr||''],[{v:'Jabatan penyetuju',s:3},d.apprRole||'']];
+  const ci=R1.findIndex(r=>r[0]?.v==='KESIMPULAN')+1,ri=R1.findIndex(r=>r[0]?.v==='REKOMENDASI')+1;
+  const merges=['A1:F1',`A${ci+1}:F${ci+1}`,`A${ri+1}:F${ri+1}`];const hh=t=>Math.min(160,Math.max(18,Math.ceil(String(t||'').length/95+String(t||'').split('\n').length-1)*15+6));R1[ci].ht=hh(d.concl);R1[ri].ht=hh(d.reco);
+  let mapRow=0;if(t.map&&d.map&&d.map.els.length){const vb=mapBox().split(' ').map(Number),W=900,H=Math.round(W*vb[3]/vb[2]);
+   png=await svgPng(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${vb.join(' ')}">${mapSvg(false)}</svg>`,W,H);
+   if(png){R1.push([],[{v:'Gambar mapping area ada di sheet “Mapping area”.',s:3}]);mapRow=2}}
+  const R2=[[{v:'No',s:1},{v:'Titik pengukuran',s:1},{v:'Jenis',s:1},{v:'Ket.',s:1},{v:'Nilai (Ω)',s:1},{v:'Batas (Ω)',s:1},{v:'Hasil',s:1},{v:'Keterangan',s:1}],
+   ...P.map((p,i)=>[i+1,p.loc||'',p.type||'',p.pre||'',num2(p.val),num(p.max)??(std??''),res(p),p.note||''])];
+  const files=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${png?'<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}</Types>`},
+   {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+   {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Laporan" sheetId="1" r:id="rId1"/><sheet name="Titik grounding" sheetId="2" r:id="rId2"/>${png?'<sheet name="Mapping area" sheetId="3" r:id="rId4"/>':''}</sheets></workbook>`},
+   {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+(png?'<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>':'')+'</Relationships>'},
+   {name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDE7FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+   {name:'xl/worksheets/sheet1.xml',data:sheetXml(R1,[28,40,14,14,14,14],merges,false)},
+   {name:'xl/worksheets/sheet2.xml',data:sheetXml(R2,[6,30,18,8,12,12,16,30],[],false)}];
+  if(png){const cx=png.w*9525,cy=png.h*9525;
+   files.push({name:'xl/worksheets/sheet3.xml',data:sheetXml([[{v:'MAPPING AREA — '+(d.section||t.title),s:1}]],[20],[],true)},{name:'xl/worksheets/_rels/sheet3.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>'},
+    {name:'xl/drawings/drawing1.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${mapRow}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Mapping area"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`},
+    {name:'xl/drawings/_rels/drawing1.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>'},
+    {name:'xl/media/image1.png',data:png.data})}
+  return zipStore(files)}finally{G=keepG;TK=keepT}}
+async function saveBlob(name,blob){if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka di browser komputer untuk mengunduh':'Gagal mengunduh file');return false}}
+ const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
+const rpName=r=>`${TPL[r.tpl]?.file||'Report'}-${String(r.data.docNo||'tanpa-nomor').replace(/[^\w\-]+/g,'-')}.xlsx`;
+async function rpExcel(r){try{const b=await buildXlsx(r.data,r.tpl);if(await saveBlob(rpName(r),b))toast('Excel diunduh')}catch(e){console.error(e);toast('Gagal membuat file Excel')}}
+function rpSum(d){const std=num(d.std),P=d.pts||[];let ok=0,ng=0;for(const p of P){const v=num(p.val),m=num(p.max)??std;if(v!=null&&m!=null)v<=m?ok++:ng++}return {n:P.length,ok,ng}}
+function renderRp(){const L=[...RP].sort((a,b)=>b.saved-a.saved);$('#rpCnt').textContent=L.length?`${L.length} dokumen`:'';
+ $('#rpRows').innerHTML=L.map(r=>{const d=r.data,s=rpSum(d);return `<tr data-rid="${r.id}"><td class="rno">${esc(d.docNo||'–')}</td><td>${esc(TPL[r.tpl]?.name||r.tpl)}</td><td>${d.date?fmt(d.date)+' '+d.date.slice(0,4):'–'}</td><td>${esc(d.site||'–')}</td><td>${esc(d.area||'–')}</td>
+  <td>${s.n} titik · <b style="color:#0a7a3e">${s.ok}</b> ok · <b style="color:#c1121f">${s.ng}</b> ng</td><td><small>${new Date(r.saved).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}${r.noPh?' · tanpa foto':''}</small></td>
+  <td class="ra nol"><button class="btn gh sm" data-ra="open" type="button">Buka</button><button class="btn sm sv" data-ra="xls" type="button" style="background:#0a7a3e"><i class="ri-file-excel-2-line"></i>Excel</button><button class="btn gh sm dl" data-ra="del" type="button">Hapus</button></td></tr>`}).join('');
+ $('#rpEmpty').hidden=!!L.length}
+$('#grSave').onclick=async()=>{gSaveNow();const data=JSON.parse(JSON.stringify(G));let r=RP.find(x=>x.tpl===TK&&x.data.docNo&&x.data.docNo===data.docNo);const upd=!!r;
+ if(r)Object.assign(r,{data,saved:Date.now(),noPh:false});else{r={id:mid(),tpl:TK,data,saved:Date.now()};RP.push(r)}
+ if(rpSave()==='full'){const strip=x=>{const c=JSON.parse(JSON.stringify(x));c.recPh=[];(c.pts||[]).forEach(p=>delete p.photo);return c};r.data=strip(data);r.noPh=true;
+  if(rpSave()==='full'){if(!upd)RP.splice(RP.indexOf(r),1);return toast('Memori browser penuh: dokumen tidak bisa disimpan')}toast('Memori penuh: dokumen disimpan tanpa foto')}
+ renderRp();toast(`${upd?'Dokumen diperbarui':'Dokumen disimpan'}: ${data.docNo||'tanpa nomor'} — menyiapkan Excel…`);await rpExcel(r);document.querySelector('#rpCard').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('#rpRows').addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(!b)return;const r=RP.find(x=>x.id===b.closest('tr').dataset.rid);if(!r)return;
+ if(b.dataset.ra==='xls')rpExcel(r);
+ else if(b.dataset.ra==='open'){gSaveNow();const prevT=TK,keep=JSON.stringify(G);TK=r.tpl;try{localStorage.setItem('taskly.tpl.cur',TK)}catch(_){}G=JSON.parse(JSON.stringify(r.data));MS.clear();UND=[];RED=[];gSaveNow();renderGr();scrollTo({top:0,behavior:'smooth'});
+  toast(`Dokumen ${r.data.docNo||''} dibuka`,()=>{TK=prevT;G=JSON.parse(keep);gSaveNow();renderGr()})}
+ else{const i=RP.indexOf(r);RP.splice(i,1);rpSave();renderRp();toast('Dokumen dihapus dari daftar',()=>{RP.splice(i,0,r);rpSave();renderRp()})}});
 /* ---------- Logo kop ---------- */
 let LOGO='';try{LOGO=localStorage.getItem('taskly.logo.v1')||''}catch(e){}
 function lgRender(){$('#lgPrev').innerHTML=LOGO?`<img src="${LOGO}" alt="Logo kop">`:'Belum ada logo';$('#lgDel').hidden=!LOGO;$('#lgUp').innerHTML=`<i class="ri-image-add-line"></i>${LOGO?'Ganti logo':'Unggah logo'}`}
