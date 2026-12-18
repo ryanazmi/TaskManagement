@@ -1250,7 +1250,7 @@ const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;backgr
 .doc .mtt{text-align:center;font-weight:bold;font-size:14px;line-height:1.3}
 .doc .mtt small{display:block;font-weight:normal;font-size:11px;margin-top:3px}
 .doc .mno{border-left:1.5px solid #111;font-size:11px}
-.doc .msec{margin:4px 0 8px;font-size:12px}.doc .msec>b{font-size:13px}
+.doc .msec{margin:4px 0 8px;font-size:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}.doc .msl>b{font-size:13px}.doc .msr{text-align:right;font-size:11.5px;line-height:1.5;flex:none;max-width:45%}
 .doc .mstd{border:1px solid #111;padding:4px 8px;margin:5px 0;font-style:italic;font-size:11px;display:table}
 .doc .mmeta{font-size:11px;color:#333;margin-top:3px}
 .doc .msvg{border:1px solid #999;padding:4px;margin-bottom:8px}
@@ -1567,10 +1567,10 @@ function mapBox(){const E=G.map.els.filter(e=>!LN(e)),L=G.map.els.filter(e=>e.t=
  for(const e of L){x1=Math.min(x1,e.x1,e.x2);y1=Math.min(y1,e.y1,e.y2);x2=Math.max(x2,e.x1,e.x2);y2=Math.max(y2,e.y1,e.y2)}
  const m=12;return `${x1-m} ${y1-m} ${x2-x1+2*m} ${y2-y1+2*m}`}
 function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length,na=P.filter(isNA).length;
- const meta=[[T().siteL,G.site],['Area',G.area]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join(' &nbsp;·&nbsp; ');
+ const meta=[[T().siteL,G.site],['Area',G.area]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join('<br>');
  const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`${esc(p.loc)||'Titik '+(i+1)} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi ${j+1}`}))];
  return `<div class="mh"><div class="mlg">${LOGO?`<img src="${LOGO}" alt="Logo">`:''}</div><div class="mtt">${esc(T().title)}${G.dept?`<small>${esc(G.dept)}</small>`:''}</div><div class="mno">No:<br><b>${e('docNo')}</b></div></div>
-<div class="msec"><b>${esc(G.section||'')}</b>${G.std1||G.std2?`<div class="mstd">${[G.std1,G.std2].filter(Boolean).map(esc).join('<br>')}</div>`:''}<div>Date: ${dLong(G.date)}</div>${meta?`<div class="mmeta">${meta}</div>`:''}</div>
+<div class="msec"><div class="msl"><b>${esc(G.section||'')}</b>${G.std1||G.std2?`<div class="mstd">${[G.std1,G.std2].filter(Boolean).map(esc).join('<br>')}</div>`:''}</div><div class="msr">Date: <b>${dLong(G.date)}</b>${meta?`<br>${meta}`:''}</div></div>
 <div class="msvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${mapBox()}">${mapSvg(false)}</svg></div>
 <p class="sum">Jumlah titik: <b>${P.length}</b> · Memenuhi (≤ ${fmtO(G.std)} Ω): <b class="ok">${ok}</b> · Melebihi batas: <b class="ng">${ng}</b>${na?` · NA: <b>${na}</b>`:''}${P.length-ok-ng-na?` · Belum diisi: <b>${P.length-ok-ng-na}</b>`:''}</p>
 ${G.concl?`<h3>Kesimpulan</h3><div class="tx">${esc(G.concl)}</div>`:''}${G.reco?`<h3>Rekomendasi</h3><div class="tx">${esc(G.reco)}</div>`:''}
