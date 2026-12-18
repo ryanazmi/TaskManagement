@@ -110,7 +110,9 @@ body.pub .side,body.pub header.top,body.pub .fab,body.pub .scrim{display:none!im
 .qp dl{display:grid;grid-template-columns:110px minmax(0,1fr);margin:0}.qp dt,.qp dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}.qp dt{color:var(--mut);font-size:14px}.qp dd{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 .qp .ckl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.qp .ckl li{display:flex;gap:10px;align-items:center;font-size:15px}.qp .ckl .y,.qp .ckl .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:13px}.qp .ckl .y{background:#0a7a3e}.qp .ckl .n{background:#c1121f}
 .qp .meta{font-size:13px;color:var(--mut)}.qp .foot{text-align:center;font-size:12px;color:var(--mut)}
-body.pub main{padding-bottom:20px}body.pub .app{padding:12px}
+@media(max-width:700px){.qrt tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0}.qrt td{padding:0!important}
+ .qrt td:nth-child(1){grid-column:1;grid-row:1;font-weight:600}.qrt td:nth-child(3){grid-column:2;grid-row:1/span 2;align-self:center}.qrt td:nth-child(2){grid-column:1;grid-row:2;font-size:13px;color:var(--mut)}.qrt td:nth-child(4){grid-column:1/-1;grid-row:3;min-width:0}.qrt td.nt:empty{display:none}}
+body.pub main{padding-bottom:20px}.qrt td,.qrt th{padding:9px 8px}body.pub .app{padding:12px}
 @media(max-width:520px){body.pub .app{padding:10px;gap:0}.qp{gap:12px}.qp .card>h2{padding:14px 16px;font-size:16px}.qp .card>.bd{padding:6px 16px 14px}
  .qp .qh{padding:18px 14px}.qp .qh h1{font-size:22px;overflow-wrap:anywhere}.qp dl{grid-template-columns:76px minmax(0,1fr)}.qp dt{font-size:13px}.qp dd{font-size:15px}
  .qp .ckl li{font-size:15px;align-items:flex-start}.qp .ckl li>span{margin-top:1px}.qp .meta{font-size:13px;line-height:1.5}}
@@ -1794,10 +1796,11 @@ const ub64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return n
 const cut=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n-1)+'…':v};
 function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(a.name,80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pn:cut(a.pn,40),pr:cut(a.pr,40),g:TD};
  if(r)Object.assign(o,{st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
+ const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40)]);if(H.length)o.h=H;
  for(const k in o)if(o[k]===''||o[k]==null)delete o[k];return b64u(JSON.stringify(o))}
 const qrUrl=a=>(pubOk(pubUrl())?pubUrl():'https://alamat-app-anda/')+'#qr='+qrPayload(a);
-function qrMake(text){const q=qrcode(0,'M');q.addData(text,'Byte');q.make();return q}
-function qrCanvas(a,withText){const q=qrMake(qrUrl(a)),n=q.getModuleCount(),cell=Math.max(4,Math.floor(560/(n+8))),qs=cell*(n+8),W=Math.max(qs,600),th=withText?150:0;
+function qrMake(text){const q=qrcode(0,'L');q.addData(text,'Byte');q.make();return q}
+function qrCanvas(a,withText){const q=qrMake(qrUrl(a)),n=q.getModuleCount(),cell=Math.max(6,Math.floor(720/(n+8))),qs=cell*(n+8),W=Math.max(qs,600),th=withText?150:0;
  const c=document.createElement('canvas');c.width=W;c.height=qs+th;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';const ox=(W-qs)/2+cell*4,oy=cell*4;
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
  if(withText){x.textAlign='center';x.fillStyle='#111';x.font='bold 34px Arial, sans-serif';x.fillText('SN: '+(a.sn||'–'),W/2,qs+38);
@@ -1806,7 +1809,7 @@ function qrCanvas(a,withText){const q=qrMake(qrUrl(a)),n=q.getModuleCount(),cell
 function qrSection(a){let img='',err='';try{img=qrCanvas(a,false).toDataURL('image/png')}catch(e){err='Data terlalu panjang untuk QR code. Perpendek Spec atau checklist.'}
  const ok=pubOk(pubUrl());
  return `<div class="qrs">${img?`<img class="qim" src="${img}" alt="QR code ${esc(a.code)}">`:''}<div class="qtx"><b>QR code asset</b><span>SN: <b class="mono">${esc(a.sn||'–')}</b></span>
-  <small>${err||`Isi QR: informasi asset dan inspection terbaru per ${fmt(TD)} ${TD.slice(0,4)}. Setelah ada inspection baru, unduh dan cetak ulang QR-nya.`}${ok?'':'<br><span class="warn">Alamat publik belum diisi di menu Admin, jadi QR ini belum bisa dibuka dari HP lain.</span>'}</small>
+  <small>${err||`Isi QR: informasi asset, inspection terbaru, dan riwayat 6 record terakhir per ${fmt(TD)} ${TD.slice(0,4)}. Setelah ada inspection baru, unduh dan cetak ulang QR-nya.`}${ok?'':'<br><span class="warn">Alamat publik belum diisi di menu Admin, jadi QR ini belum bisa dibuka dari HP lain.</span>'}</small>
   <span class="qbt"><button class="btn sm" type="button" id="qrDl"${err?' disabled':''}><i class="ri-download-2-line"></i>Unduh QR (PNG)</button><button class="btn gh sm" type="button" id="qrOpen"${err?' disabled':''}><i class="ri-external-link-line"></i>Lihat halaman QR</button></span></div></div>`}
 async function qrDownload(a){let c;try{c=qrCanvas(a,true)}catch(e){return toast('Data terlalu panjang untuk QR code')}
  const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=`QR-${a.code}${a.sn?'-SN-'+String(a.sn).replace(/[^\w\-]+/g,'-'):''}.png`;
@@ -1819,6 +1822,8 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
   ${o.d?`<div class="card"><h2>Inspection terbaru</h2><div class="bd"><p class="meta">${fmt(o.d)} ${o.d.slice(0,4)} · oleh ${esc(o.by||'–')}${o.k?` · ${o.k.filter(x=>x[1]).length}/${o.k.length} OK`:''}</p>
    ${o.k?.length?`<ul class="ckl">${o.k.map(([t,ok])=>`<li><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span>${esc(t)}</li>`).join('')}</ul>`:''}${o.nt?`<p class="meta" style="margin-top:12px">Catatan: ${esc(o.nt)}</p>`:''}</div></div>`:''}
   <div class="card"><h2>Informasi asset</h2><div class="bd"><dl>${row('Type',o.t)}${row('Brand',o.b)}${row('Spec',o.s)}${row('MC',o.mc)}${row('SN',o.sn)}${row('PN',o.pn)}${row('PR',o.pr)}</dl></div></div>
+  ${o.d?`<div class="card"><h2>Maintenance dan Inspection Record</h2><div class="bd">${(()=>{const L=[[o.d,o.by,o.st,o.nt||''],...(o.h||[])];
+   return `<table class="itb qrt"><thead><tr><th>Tanggal</th><th>Inspected by</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${L.map(([d,by,st,nt])=>`<tr><td style="white-space:nowrap">${fmt(d)} ${String(d).slice(0,4)}</td><td>${esc(by||'–')}</td><td>${st?`<span class="sbd ${esc(st)}">${esc(AST[st]||st)}</span>`:'–'}</td><td class="nt">${esc(nt)}</td></tr>`).join('')}</tbody></table>`})()}</div></div>`:''}
   <p class="foot">Data per ${o.g?fmt(o.g)+' '+o.g.slice(0,4):'–'} · dibuat dari QR code asset</p></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
