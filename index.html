@@ -1084,7 +1084,7 @@ $('#dAddP').onclick=()=>openPm(null,selDay);
 /* ---------- PM Report Tools: form grounding ---------- */
 const BLNF2=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const TPL={
- grounding:{name:'Form hasil pengecekan grounding',title:'FORM HASIL PENGECEKAN GROUNDING (PENTANAHAN)',pre:'GRD',file:'Form-Grounding',siteL:'Lokasi / site',sitePh:'Mis. Gedung A',std:'5',stdRef:'PUIL 2011',
+ grounding:{name:'Form cek grounding Weighbridge',title:'FORM CEK GROUNDING WEIGHBRIDGE',pre:'GRD',file:'Form-Grounding-Weighbridge',siteL:'Lokasi / site',sitePh:'Mis. Gedung A',std:'5',stdRef:'PUIL 2011',
   types:['Panel listrik','Penangkal petir','Genset','Trafo','Peralatan / mesin','Server / IT','Lainnya'],extra:[],
   sample:()=>({comp:'PT Contoh Jaya — Divisi Maintenance',site:'Gedung A',area:AREAS[0]||'Kantor pusat',tool:'Kyoritsu 4105A',serial:'KY-210345',inspRole:'Teknisi listrik',apprRole:'Supervisor maintenance',
    pts:[{loc:'Panel MDP lantai 1',type:'Panel listrik',val:'1,8',max:'',note:''},{loc:'Penangkal petir atap',type:'Penangkal petir',val:'3,2',max:'',note:''},{loc:'Genset 500 kVA',type:'Genset',val:'6,4',max:'',note:'Klem berkarat'},{loc:'Ruang server',type:'Server / IT',val:'0,8',max:'1',note:''}]})},
