@@ -79,6 +79,15 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .ast td{vertical-align:middle}.ast .aph{width:64px}.ast .aph img,.ast .aph span{width:56px;height:56px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--pri2);font-size:22px;border:1px solid var(--line);cursor:pointer}
 .ast .aid{font-weight:600;color:var(--pri2);white-space:nowrap}.ast .anm{font-weight:600;min-width:160px}.ast .asp{min-width:180px;max-width:280px;white-space:pre-wrap;font-size:13px;color:var(--mut)}.ast .mono{font-family:Consolas,ui-monospace,monospace;font-size:13px;white-space:nowrap}
 .ast .aa{white-space:nowrap;text-align:right}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--pri2);font-weight:500;font-size:14px;margin-bottom:10px;text-decoration:none}
+.apg{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.apg .phc{padding:14px}.apg .phc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;cursor:zoom-in}.apg .phc .nop{aspect-ratio:1;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--mut);font-size:14px;text-align:center}
+.apg .hd2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}.apg .hd2 h1{margin:4px 0 0;font-size:26px}.apg .code{display:inline-block;background:var(--soft);color:var(--pri2);font-weight:600;border-radius:8px;padding:3px 10px;font-size:13px}
+.apg .acts{display:flex;gap:8px}.apg .acts .dl{color:#c1121f}
+.apg dl{display:grid;grid-template-columns:140px minmax(0,1fr);margin:0}.apg dt,.apg dd{padding:11px 0;border-bottom:1px solid var(--line);margin:0}.apg dt{color:var(--mut);font-size:14px}.apg dd{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}.apg dd.mono{font-family:Consolas,ui-monospace,monospace}
+@media(max-width:900px){.apg{grid-template-columns:minmax(0,1fr)}.apg dl{grid-template-columns:110px minmax(0,1fr)}}
+.lbx{position:fixed;inset:0;z-index:100;background:rgba(10,8,20,.88);display:grid;place-items:center;padding:16px;cursor:zoom-out}.lbx img{max-width:100%;max-height:100%;border-radius:8px}.lbx .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:22px}
+.ast tbody tr{cursor:pointer}.ast tbody tr:hover td{background:#faf9fd}
 .asph{grid-column:1/-1;display:flex;gap:14px;align-items:center}.asbox{width:110px;height:110px;border:1px dashed #b9a8f5;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--mut);font-size:12px;text-align:center;overflow:hidden;flex:none}
 .asbox img{width:100%;height:100%;object-fit:cover}.asbt{display:grid;gap:8px;justify-items:start}.asbt small{color:var(--mut);font-size:12px}.asbt .dl{color:#c1121f}
 @media(max-width:700px){.ast .aph{width:auto}.stack.ast td.aa{text-align:left;display:flex;gap:6px}}
@@ -625,6 +634,10 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
       <div class="empty" id="asEmpty" hidden></div>
     </div></div>
   </section>
+  <section id="v-asset" class="view" hidden>
+    <a class="back" href="#tagging"><i class="ri-arrow-left-line"></i>Digital Tagging</a>
+    <div id="apg"></div>
+  </section>
   <section id="v-admin" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Admin</h1><p>Pengaturan yang berlaku untuk seluruh aplikasi.</p></div></div>
     <div class="card adm"><h2>Logo kop report</h2><div class="bd"><p class="note" style="margin:0 0 12px">Logo ini dipakai di kiri atas kop semua report di PM Report Tools. Tepi kosong pada gambar dipotong otomatis.</p>
@@ -897,18 +910,18 @@ function renderSide(){
   if(typeof notes!=='undefined')$('#ctNote').textContent=notes.length;
   try{$('#ctAsset').textContent=assets.length||''}catch(e){}
   $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<div class="pj"><a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a><button class="ib del" data-delcat="${esc(k)}" aria-label="Hapus category ${esc(cn(k))}" title="Hapus category"><i class="ri-delete-bin-6-line"></i></button></div>`).join('');
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='tugas'&&F.proj!=='all')));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',(a.dataset.v===view||(view==='asset'&&a.dataset.v==='tagging'))&&!(view==='tugas'&&F.proj!=='all')));
   const late=tasks.filter(isLate).length,b=$('#lateBadge');b.hidden=!late;b.textContent=late;
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin')lgRender();else if(view==='tagging')renderAssets();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin')lgRender();else if(view==='tagging')renderAssets();else if(view==='asset')renderAssetPage();else renderBoard();
 }
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
-  $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'?'Create asset':'Tugas baru');
+  const h=location.hash.slice(1);if(h.startsWith('asset/')){view='asset';curAsset=decodeURIComponent(h.slice(6))}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
+  $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'||view==='asset'?'Create asset':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
   document.body.classList.remove('nav');
   $('#fab').hidden=view==='laporan-pm'||view==='admin';
@@ -1019,7 +1032,7 @@ function openDlg(t,date,par){
   dlg.showModal();$('#fTitle').focus();
 }
 $('#fStart').addEventListener('change',e=>{const v=e.target.value;$('#fDue').min=v;if($('#fDue').value<v)$('#fDue').value=v});
-$('#addBtn').onclick=()=>view==='tagging'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
+$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
@@ -1660,12 +1673,25 @@ function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textConte
 function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q));
  $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q?` · ${L.length} cocok dengan pencarian`:''} · tersimpan di browser ini`;
  const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;
- $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" data-aa="edit">`:`<span data-aa="edit" aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
+ $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
   ${c(a.code,'aid')}${c(a.name,'anm')}${c(a.type)}${c(a.brand)}${c(a.spec,'asp')}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.pn,'mono')}${c(a.pr,'mono')}
   <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>`).join('');
  $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
+
+let curAsset=null;
+function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curAsset);
+ if(!a){$('#apg').innerHTML=`<div class="card"><div class="bd"><div class="empty" style="display:block">Asset “${esc(curAsset||'')}” tidak ditemukan di browser ini.</div></div></div>`;return}
+ const dt=u=>u?new Date(u).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+ const row=(l,v,m)=>`<dt>${l}</dt><dd${m?' class="mono"':''}>${esc(v||'–')}</dd>`;
+ $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
+  <div class="card"><div class="bd"><div class="hd2"><div><span class="code">${esc(a.code)}</span><h1>${esc(a.name)}</h1></div><div class="acts"><button class="btn sm" id="apEdit" type="button"><i class="ri-pencil-line"></i>Edit</button><button class="btn gh sm dl" id="apDel" type="button"><i class="ri-delete-bin-6-line"></i>Hapus</button></div></div>
+  <dl>${row('ID',a.code,1)}${row('Nama asset',a.name)}${row('Type',a.type)}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl></div></div></div>`;
+ $('#apEdit').onclick=()=>openAsset(a);
+ $('#apDel').onclick=()=>{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();location.hash='tagging';toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();location.hash='asset/'+encodeURIComponent(a.code)})};
+ const im=$('#apImg');if(im)im.onclick=()=>{const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${a.photo}" alt="Foto ${esc(a.name)}"><button class="x" type="button" aria-label="Tutup">×</button>`;o.onclick=()=>o.remove();document.body.append(o)}}
 $('#asNew').onclick=()=>openAsset();
-$('#asRows').addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;const a=assets.find(x=>x.id===b.closest('tr').dataset.aid);if(!a)return;
+$('#asRows').addEventListener('click',e=>{const tr=e.target.closest('tr[data-aid]');if(!tr)return;const a=assets.find(x=>x.id===tr.dataset.aid);if(!a)return;const b=e.target.closest('button[data-aa]');
+ if(!b){location.hash='asset/'+encodeURIComponent(a.code);return}
  if(b.dataset.aa==='edit')openAsset(a);else{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();renderAssets();toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();renderAssets()})}});
 $('#aPhBtn').onclick=()=>$('#aPhFile').click();
 $('#aPhDel').onclick=()=>{aPhoto='';aPhRender()};
@@ -1675,7 +1701,7 @@ adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
 $('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;
  if(aEditing){const old={...aEditing};Object.assign(aEditing,v,{upd:Date.now()});if(!saveAssets()){Object.assign(aEditing,old);return}toast(`Asset ${aEditing.code} disimpan`)}
  else{const a={id:mid(),code:nextAid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
- adlg.close();renderAssets()});
+ adlg.close();if(view==='asset')renderAssetPage();else renderAssets()});
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
 let notes;
