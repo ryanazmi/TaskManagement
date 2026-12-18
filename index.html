@@ -105,7 +105,9 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .qrs .qtx{display:grid;gap:8px;justify-items:start;max-width:420px}.qrs .qtx b{font-size:15px}.qrs .qtx small{color:var(--mut);font-size:12.5px;line-height:1.5}.qrs .qbt{display:flex;gap:8px;flex-wrap:wrap}
 .qrs .warn{color:#b26a00}
 body.pub .side,body.pub header.top,body.pub .fab,body.pub .scrim{display:none!important}body.pub .app{grid-template-columns:minmax(0,1fr);max-width:640px}
-.qp{display:grid;gap:16px}.qp .qh{text-align:center;padding:22px 18px;display:grid;justify-items:center;gap:2px}.qp .qh .code{display:inline-block;background:var(--soft);color:var(--pri2);font-weight:600;border-radius:8px;padding:3px 10px;font-size:13px}
+.qp{display:grid;gap:16px}.qp .qtop{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:0}
+.qp .qh{text-align:center;padding:22px 18px;display:grid;justify-items:center;gap:2px;border-right:1px solid var(--line);align-self:stretch;align-content:center}
+.qp .qinf{padding:10px 18px;grid-template-columns:auto minmax(0,1fr);column-gap:14px}.qp .qinf dt,.qp .qinf dd{padding:6px 0}.qp .qinf dt{font-size:13px}.qp .qinf dd{font-size:14px}.qp .qinf dd:last-of-type,.qp .qinf dt:last-of-type{border-bottom:0}.qp .qh .code{display:inline-block;background:var(--soft);color:var(--pri2);font-weight:600;border-radius:8px;padding:3px 10px;font-size:13px}
 .qp .qh h1{font-size:24px;margin:8px 0 10px}.qp .big{font-size:15px;padding:7px 16px}.qp .big::before{width:9px;height:9px}
 .qp dl{display:grid;grid-template-columns:110px minmax(0,1fr);margin:0}.qp dt,.qp dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}.qp dt{color:var(--mut);font-size:14px}.qp dd{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 .qp .ckl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.qp .ckl li{display:flex;gap:10px;align-items:center;font-size:15px}.qp .ckl .y,.qp .ckl .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:13px}.qp .ckl .y{background:#0a7a3e}.qp .ckl .n{background:#c1121f}
@@ -114,7 +116,7 @@ body.pub .side,body.pub header.top,body.pub .fab,body.pub .scrim{display:none!im
  .qrt td:nth-child(1){grid-column:1;grid-row:1;font-weight:600}.qrt td:nth-child(3){grid-column:2;grid-row:1/span 2;align-self:center}.qrt td:nth-child(2){grid-column:1;grid-row:2;font-size:13px;color:var(--mut)}.qrt td:nth-child(4){grid-column:1/-1;grid-row:3;min-width:0}.qrt td.nt:empty{display:none}}
 body.pub main{padding-bottom:20px}.qrt td,.qrt th{padding:9px 8px}body.pub .app{padding:12px}
 @media(max-width:520px){body.pub .app{padding:10px;gap:0}.qp{gap:12px}.qp .card>h2{padding:14px 16px;font-size:16px}.qp .card>.bd{padding:6px 16px 14px}
- .qp .qh{padding:18px 14px}.qp .qh h1{font-size:22px;overflow-wrap:anywhere}.qp dl{grid-template-columns:76px minmax(0,1fr)}.qp dt{font-size:13px}.qp dd{font-size:15px}
+ .qp .qh{padding:16px 8px}.qp .qh h1{font-size:19px;overflow-wrap:anywhere;margin:6px 0 8px}.qp .qh .big{font-size:12px;padding:5px 10px}.qp .qinf{padding:8px 12px;column-gap:10px}.qp .qinf dt{font-size:12px}.qp .qinf dd{font-size:13px}.qp dl{grid-template-columns:76px minmax(0,1fr)}.qp dt{font-size:13px}.qp dd{font-size:15px}
  .qp .ckl li{font-size:15px;align-items:flex-start}.qp .ckl li>span{margin-top:1px}.qp .meta{font-size:13px;line-height:1.5}}
 .lbx{position:fixed;inset:0;z-index:100;background:rgba(10,8,20,.88);display:grid;place-items:center;padding:16px;cursor:zoom-out}.lbx img{max-width:100%;max-height:100%;border-radius:8px}.lbx .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:22px}
 .ast tbody tr{cursor:pointer}.ast tbody tr:hover td{background:#faf9fd}
@@ -1794,7 +1796,7 @@ $('#pubSave').onclick=()=>{let u=$('#pubUrl').value.trim();if(u&&!/^https?:\/\//
 const b64u=str=>{const b=new TextEncoder().encode(str);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))};
 const cut=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n-1)+'…':v};
-function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(a.name,80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pn:cut(a.pn,40),pr:cut(a.pr,40),g:TD};
+function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(a.name,80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pr:cut(a.pr,40),g:TD};
  if(r)Object.assign(o,{st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
  const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40)]);if(H.length)o.h=H;
  for(const k in o)if(o[k]===''||o[k]==null)delete o[k];return b64u(JSON.stringify(o))}
@@ -1818,10 +1820,9 @@ async function qrDownload(a){let c;try{c=qrCanvas(a,true)}catch(e){return toast(
 function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  if(!o||!o.c){$('#qrPub').innerHTML='<div class="card"><div class="bd"><div class="empty" style="display:block">QR code tidak valid atau rusak.</div></div></div>';return}
  const row=(l,v)=>v?`<dt>${l}</dt><dd>${esc(v)}</dd>`:'';
- $('#qrPub').innerHTML=`<div class="qp"><div class="card qh"><span class="code">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1>${o.st?`<span class="sbd big ${esc(o.st)}">${esc(AST[o.st]||o.st)}</span>`:'<span class="sbd big none">Belum diinspeksi</span>'}</div>
+ $('#qrPub').innerHTML=`<div class="qp"><div class="card qtop"><div class="qh"><span class="code">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1>${o.st?`<span class="sbd big ${esc(o.st)}">${esc(AST[o.st]||o.st)}</span>`:'<span class="sbd big none">Belum diinspeksi</span>'}</div><dl class="qinf">${row('Type',o.t)}${row('Brand',o.b)}${row('Spec',o.s)}${row('MC',o.mc)}${row('SN',o.sn)}${row('PR',o.pr)}</dl></div>
   ${o.d?`<div class="card"><h2>Inspection terbaru</h2><div class="bd"><p class="meta">${fmt(o.d)} ${o.d.slice(0,4)} · oleh ${esc(o.by||'–')}${o.k?` · ${o.k.filter(x=>x[1]).length}/${o.k.length} OK`:''}</p>
    ${o.k?.length?`<ul class="ckl">${o.k.map(([t,ok])=>`<li><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span>${esc(t)}</li>`).join('')}</ul>`:''}${o.nt?`<p class="meta" style="margin-top:12px">Catatan: ${esc(o.nt)}</p>`:''}</div></div>`:''}
-  <div class="card"><h2>Informasi asset</h2><div class="bd"><dl>${row('Type',o.t)}${row('Brand',o.b)}${row('Spec',o.s)}${row('MC',o.mc)}${row('SN',o.sn)}${row('PN',o.pn)}${row('PR',o.pr)}</dl></div></div>
   ${o.d?`<div class="card"><h2>Maintenance dan Inspection Record</h2><div class="bd">${(()=>{const L=[[o.d,o.by,o.st,o.nt||''],...(o.h||[])];
    return `<table class="itb qrt"><thead><tr><th>Tanggal</th><th>Inspected by</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${L.map(([d,by,st,nt])=>`<tr><td style="white-space:nowrap">${fmt(d)} ${String(d).slice(0,4)}</td><td>${esc(by||'–')}</td><td>${st?`<span class="sbd ${esc(st)}">${esc(AST[st]||st)}</span>`:'–'}</td><td class="nt">${esc(nt)}</td></tr>`).join('')}</tbody></table>`})()}</div></div>`:''}
   <p class="foot">Data per ${o.g?fmt(o.g)+' '+o.g.slice(0,4):'–'} · dibuat dari QR code asset</p></div>`}
