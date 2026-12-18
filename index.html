@@ -1255,6 +1255,9 @@ const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;backgr
 .doc .mmeta{font-size:11px;color:#333;margin-top:3px}
 .doc .msvg{border:1px solid #999;padding:4px;margin-bottom:8px}
 .doc .msvg svg{display:block;width:100%;height:auto;margin:0 auto}
+.doc .mfr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;break-inside:avoid;page-break-inside:avoid}
+.doc .mbx{border:1px solid #444;display:flex;flex-direction:column}.doc .mbx h3{margin:0;padding:4px 8px;background:#eee;border-bottom:1px solid #444;font-size:12px}
+.doc .mbb{padding:6px 8px;min-height:78px;font-size:11.5px;flex:1}.doc .mbb .sum{margin:0 0 4px;font-size:11.5px}.doc .mcl{white-space:pre-wrap}
 .doc .ag6{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.doc .ag6 figcaption{font-size:8px}`;
 function docHtml(){
   if(isMap())return mapDocHtml();
@@ -1572,8 +1575,8 @@ function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filt
  return `<div class="mh"><div class="mlg">${LOGO?`<img src="${LOGO}" alt="Logo">`:''}</div><div class="mtt">${esc(T().title)}${G.dept?`<small>${esc(G.dept)}</small>`:''}</div><div class="mno">No:<br><b>${e('docNo')}</b></div></div>
 <div class="msec"><div class="msl"><b>${esc(G.section||'')}</b>${G.std1||G.std2?`<div class="mstd">${[G.std1,G.std2].filter(Boolean).map(esc).join('<br>')}</div>`:''}</div><div class="msr">Date: <b>${dLong(G.date)}</b>${meta?`<br>${meta}`:''}</div></div>
 <div class="msvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${mapBox()}">${mapSvg(false)}</svg></div>
-<p class="sum">Jumlah titik: <b>${P.length}</b> · Memenuhi (≤ ${fmtO(G.std)} Ω): <b class="ok">${ok}</b> · Melebihi batas: <b class="ng">${ng}</b>${na?` · NA: <b>${na}</b>`:''}${P.length-ok-ng-na?` · Belum diisi: <b>${P.length-ok-ng-na}</b>`:''}</p>
-${G.concl?`<h3>Kesimpulan</h3><div class="tx">${esc(G.concl)}</div>`:''}${G.reco?`<h3>Rekomendasi</h3><div class="tx">${esc(G.reco)}</div>`:''}
+<div class="mfr"><div class="mbx"><h3>Finding</h3><div class="mbb"><p class="sum">Jumlah titik: <b>${P.length}</b> · Memenuhi (≤ ${fmtO(G.std)} Ω): <b class="ok">${ok}</b> · Melebihi batas: <b class="ng">${ng}</b>${na?` · NA: <b>${na}</b>`:''}${P.length-ok-ng-na?` · Belum diisi: <b>${P.length-ok-ng-na}</b>`:''}</p>${G.concl?`<div class="mcl">${esc(G.concl)}</div>`:''}</div></div><div class="mbx"><h3>Rekomendasi</h3><div class="mbb"></div></div></div>
+
 ${A.length?`<div class="att"><h3>Documentation</h3><div class="ag ag6">${A.map(a=>`<figure><img src="${a.src}" alt=""><figcaption>${a.cap}</figcaption></figure>`).join('')}</div></div>`:''}
 <div class="sg"><div>Prepared by,<div class="ln">${e('insp')}</div>${G.inspRole?`(${esc(G.inspRole)})<br>`:''}Date: ${dLong(G.date)}</div><div>Approved by,<div class="ln">${e('appr')}</div>${G.apprRole?`(${esc(G.apprRole)})<br>`:''}Date: …………</div></div>
 `}
