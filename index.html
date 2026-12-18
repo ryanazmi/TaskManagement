@@ -151,6 +151,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .mpds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px;margin-bottom:12px;background:#faf9fd;border:1px solid var(--line);border-radius:12px}
 .mpds label{display:grid;gap:4px;font-size:12.5px;font-weight:500;color:var(--mut)}
 .mpds select,.mpds input{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 9px;font-size:14px;background:#fff;color:var(--ink);width:100%}
+.isb{grid-column:1/-1;margin-bottom:4px}
 .mpds .mdb{display:flex;gap:6px;flex-wrap:wrap}.mpds .btn.dl,.mpp .btn.dl{color:#c1121f}
 @container (max-width:780px){.mpds{grid-template-columns:minmax(0,1fr)}.mpds .mdb .btn{flex:1}}
 @container (max-width:780px){.mpb{grid-template-columns:minmax(0,1fr)}.mpw{max-height:60vh}}
@@ -541,6 +542,11 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div class="gr" id="grG">
       <div class="grf">
         <div class="card"><h2>Informasi pengecekan <button class="btn gh sm" id="grSample" type="button">Isi contoh</button></h2><div class="bd fg" id="grInfo">
+          <div class="mpds isb" id="isBar">
+            <label>Informasi tersimpan<select id="isSel"></select></label>
+            <label>Nama data<input id="isName" maxlength="60" placeholder="Mis. WB Line 7 — Pos 2"></label>
+            <span class="mdb"><button class="btn sm" type="button" data-is="save"><i class="ri-save-3-line"></i>Simpan</button><button class="btn gh sm" type="button" data-is="new"><i class="ri-file-add-line"></i>Simpan baru</button><button class="btn gh sm dl" type="button" data-is="del"><i class="ri-delete-bin-6-line"></i>Hapus</button></span>
+          </div>
           <div class="w lgf"><span class="lgl">Logo kop dokumen <small>(tampil di kiri atas setiap form)</small></span><div class="lgr"><span class="lgb" id="lgPrev">Belum ada logo</span><button class="btn gh sm" type="button" id="lgUp"><i class="ri-image-add-line"></i>Unggah logo</button><button class="btn gh sm dl" type="button" id="lgDel" hidden>Hapus</button></div><input type="file" id="lgFile" accept="image/*" hidden></div>
           <label>No. dokumen<input data-g="docNo" maxlength="40"></label>
           <label>Tanggal pengecekan<input data-g="date" type="date"></label>
@@ -1301,7 +1307,7 @@ function renderGr(){
   const mp=!!T().map&&G.fmt!=='Tabel titik';$('#grG').classList.toggle('map',mp);$('#mpCard').hidden=!mp;
   anchor.insertAdjacentHTML('afterend',T().extra.filter(f=>mp||!f.mapOnly).map(f=>`<label class="ext${f.w?' w':''}">${esc(f.l)}${f.opts?`<select data-g="${f.k}">${f.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-g="${f.k}" maxlength="80"${f.num?' inputmode="decimal"':''} placeholder="${esc(f.ph||'')}">`}</label>`).join(''));
   $('#grAreas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');$('#grPeople').innerHTML=PEOPLE.map(a=>`<option value="${esc(a)}">`).join('');
-  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts();mProp();if(T().map)mdRender()}
+  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts();mProp();if(T().map)mdRender();isRender()}
 document.querySelector('#v-laporan-pm').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.g){G[t.dataset.g]=t.value;if(t.dataset.g==='fmt'){MS.clear();renderGr();gSave();return}if(t.dataset.g==='std')grRenderPts();else grRenderDoc();gSave()}
   else if(t.dataset.p){const i=+t.closest('.ptr').dataset.i;G.pts[i][t.dataset.p]=t.value;grRenderDoc();if(isMap()){mRender();mProp()}gSave()}});
@@ -1539,6 +1545,29 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
  $('#grPts').addEventListener('focusin',e=>{if(!isMap())return;const r=e.target.closest('.ptr');if(!r)return;const p=G.pts[+r.dataset.i],b=p&&G.map.els.find(x=>x.pid===p.id);if(b&&!(MS.size===1&&MS.has(b.id))){const y0=r.getBoundingClientRect().top;MS=new Set([b.id]);mRender();mProp();const dy=r.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy)}});
 }
 
+
+/* ---------- Informasi pengecekan: data tersimpan ---------- */
+const ISK='taskly.infosets.v1';let IS=[];try{IS=JSON.parse(localStorage.getItem(ISK))||[]}catch(e){}if(!Array.isArray(IS))IS=[];
+const isSave=()=>{try{localStorage.setItem(ISK,JSON.stringify(IS));return true}catch(e){toast('Gagal menyimpan di browser ini');return false}};
+const isKeys=()=>[...document.querySelectorAll('#grInfo [data-g]')].map(x=>x.dataset.g).filter(k=>k!=='date');
+function isRender(){const L=IS.filter(d=>d.tpl===TK),cur=L.find(d=>d.id===G.infoSet);if(G.infoSet&&!cur)G.infoSet=null;
+ $('#isSel').innerHTML=`<option value="">— Data baru (belum disimpan) —</option>`+[...L].sort((a,b)=>a.name.localeCompare(b.name,'id')).map(d=>`<option value="${d.id}"${d.id===G.infoSet?' selected':''}>${esc(d.name)}</option>`).join('');
+ if(document.activeElement!==$('#isName'))$('#isName').value=cur?cur.name:(G.infoSetName||'');
+ document.querySelector('[data-is=del]').disabled=!cur;document.querySelector('[data-is=save]').innerHTML=`<i class="ri-save-3-line"></i>${cur?'Simpan perubahan':'Simpan'}`}
+const isSnap=()=>Object.fromEntries(isKeys().map(k=>[k,G[k]??'']));
+$('#isName').addEventListener('input',e=>{G.infoSetName=e.target.value;gSave()});
+$('#isBar').addEventListener('click',e=>{const b=e.target.closest('[data-is]');if(!b)return;const m=b.dataset.is,name=$('#isName').value.trim(),cur=IS.find(d=>d.id===G.infoSet&&d.tpl===TK);
+ if(m==='del'){if(!cur)return;const i=IS.indexOf(cur);IS.splice(i,1);isSave();G.infoSet=null;G.infoSetName='';isRender();gSave();
+  toast(`Data “${cur.name}” dihapus`,()=>{IS.splice(i,0,cur);isSave();G.infoSet=cur.id;isRender();gSave()});return}
+ if(!name){$('#isName').focus();return toast('Isi nama data terlebih dahulu')}
+ if(m==='save'&&cur){Object.assign(cur,{name,upd:Date.now(),v:isSnap()});if(isSave()){isRender();toast(`Data “${name}” diperbarui`)}return}
+ let nm=name;if(IS.some(d=>d.tpl===TK&&d.name.toLowerCase()===nm.toLowerCase()))nm+=' (salinan)';
+ const d={id:mid(),tpl:TK,name:nm,upd:Date.now(),v:isSnap()};IS.push(d);if(!isSave()){IS.pop();return}
+ G.infoSet=d.id;G.infoSetName=nm;isRender();gSave();toast(`Data “${nm}” disimpan`)});
+$('#isSel').addEventListener('change',e=>{const id=e.target.value,prevD=G.infoSet,prevN=G.infoSetName;
+ if(!id){G.infoSet=null;G.infoSetName='';isRender();gSave();toast('Mode data baru: tekan Simpan untuk menyimpan isian ini');return}
+ const d=IS.find(x=>x.id===id);if(!d)return;const keep=JSON.stringify(G);Object.assign(G,d.v);G.infoSet=d.id;G.infoSetName=d.name;MS.clear();renderGr();gSave();
+ toast(`Data “${d.name}” dipakai`,()=>{G=JSON.parse(keep);G.infoSet=prevD;G.infoSetName=prevN;renderGr();gSave()})});
 /* ---------- Mapping area: desain tersimpan ---------- */
 const MDK='taskly.mapdesigns.v1';let MD=[];try{MD=JSON.parse(localStorage.getItem(MDK))||[]}catch(e){}if(!Array.isArray(MD))MD=[];
 const mdSave=()=>{try{localStorage.setItem(MDK,JSON.stringify(MD));return true}catch(e){toast('Gagal menyimpan desain di browser ini');return false}};
