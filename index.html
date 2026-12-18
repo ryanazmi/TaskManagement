@@ -546,9 +546,6 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Tanggal pengecekan<input data-g="date" type="date"></label>
           <label><span id="grSiteL">Lokasi / site</span><input data-g="site" maxlength="80" placeholder="Mis. Gedung A"></label>
           <label>Area<input data-g="area" list="grAreas" maxlength="60" placeholder="Pilih atau ketik"></label>
-          <label>Alat ukur (merk/tipe)<input data-g="tool" maxlength="60" placeholder="Mis. Kyoritsu 4105A"></label>
-          <label>No. seri alat<input data-g="serial" maxlength="40"></label>
-          <label>Metode pengukuran<select data-g="method"><option>3 titik (fall of potential)</option><option>2 titik</option><option>Clamp-on</option></select></label>
           <label>Kondisi cuaca / tanah<select data-g="weather"><option>Cerah, tanah kering</option><option>Berawan</option><option>Setelah hujan, tanah lembap</option><option>Hujan</option></select></label>
           <label>Standar acuan<input data-g="stdRef" maxlength="60"></label>
           <label>Batas maksimum default (Ω)<input data-g="std" inputmode="decimal" maxlength="8"></label>
@@ -1266,9 +1263,8 @@ function docHtml(){
 <h1>${esc(T().title)}</h1>
 <table class="info"><tr><td>${esc(T().siteL)}</td><td>${e('site')}</td><td>Area</td><td>${e('area')}</td></tr>
 ${(()=>{const X=T().extra.filter(f=>!f.noDoc&&!f.mapOnly);let r='';for(let i=0;i<X.length;i+=2){const a=X[i],b=X[i+1];r+=`<tr><td>${esc(a.l)}</td><td${b?'':' colspan="3"'}>${e(a.k)}</td>${b?`<td>${esc(b.l)}</td><td>${e(b.k)}</td>`:''}</tr>`}return r})()}
-<tr><td>Tanggal pengecekan</td><td>${dLong(G.date)}</td><td>Metode</td><td>${e('method')}</td></tr>
-<tr><td>Alat ukur</td><td>${e('tool')}</td><td>No. seri alat</td><td>${e('serial')}</td></tr>
-<tr><td>Kondisi cuaca / tanah</td><td>${e('weather')}</td><td>Standar acuan</td><td>${e('stdRef')} (maks. ${fmtO(G.std)} Ω)</td></tr></table>
+<tr><td>Tanggal pengecekan</td><td>${dLong(G.date)}</td><td>Kondisi cuaca / tanah</td><td>${e('weather')}</td></tr>
+<tr><td>Standar acuan</td><td colspan="3">${e('stdRef')} (maks. ${fmtO(G.std)} Ω)</td></tr></table>
 <table><thead><tr><th class="c" style="width:34px">No</th><th>Titik pengukuran</th><th>Jenis grounding</th><th class="n">Nilai terukur (Ω)</th><th class="n">Batas maks. (Ω)</th><th class="c">Hasil</th><th>Keterangan</th></tr></thead><tbody>
 ${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p.loc)||'–'}</td><td>${esc(p.type)}</td><td class="n">${p.pre&&String(p.val||'').trim()?esc(p.pre)+' : ':''}${fmtO(p.val)}</td><td class="n">${fmtO(gMax(p))}</td><td class="c ${r===true?'ok':r===false?'ng':''}">${r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}</td><td>${esc(p.note)}</td></tr>`}).join('')}
 </tbody></table>
@@ -1571,7 +1567,7 @@ function mapBox(){const E=G.map.els.filter(e=>!LN(e)),L=G.map.els.filter(e=>e.t=
  for(const e of L){x1=Math.min(x1,e.x1,e.x2);y1=Math.min(y1,e.y1,e.y2);x2=Math.max(x2,e.x1,e.x2);y2=Math.max(y2,e.y1,e.y2)}
  const m=12;return `${x1-m} ${y1-m} ${x2-x1+2*m} ${y2-y1+2*m}`}
 function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length,na=P.filter(isNA).length;
- const meta=[[T().siteL,G.site],['Area',G.area],['Alat ukur',[G.tool,G.serial].filter(Boolean).join(' · ')],['Metode',G.method]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join(' &nbsp;·&nbsp; ');
+ const meta=[[T().siteL,G.site],['Area',G.area]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join(' &nbsp;·&nbsp; ');
  const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`${esc(p.loc)||'Titik '+(i+1)} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi ${j+1}`}))];
  return `<div class="mh"><div class="mlg">${LOGO?`<img src="${LOGO}" alt="Logo">`:''}</div><div class="mtt">${esc(T().title)}${G.dept?`<small>${esc(G.dept)}</small>`:''}</div><div class="mno">No:<br><b>${e('docNo')}</b></div></div>
 <div class="msec"><b>${esc(G.section||'')}</b>${G.std1||G.std2?`<div class="mstd">${[G.std1,G.std2].filter(Boolean).map(esc).join('<br>')}</div>`:''}<div>Date: ${dLong(G.date)}</div>${meta?`<div class="mmeta">${meta}</div>`:''}</div>
