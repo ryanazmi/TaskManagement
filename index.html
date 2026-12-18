@@ -686,7 +686,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Jabatan penyetuju<input data-g="apprRole" maxlength="60" placeholder="Mis. Supervisor maintenance"></label>
         </div></div>
       </div>
-      <div class="card grp"><h2><span>Pratinjau dokumen<small class="pgi" id="grPg">A4</small></span><span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button><button class="btn sm sv" id="grSave" type="button" title="Simpan dokumen ke daftar dan unduh sebagai Excel dan PDF"><i class="ri-save-3-line"></i>Simpan</button></span></h2>
+      <div class="card grp"><h2><span>Pratinjau dokumen<small class="pgi" id="grPg">A4</small></span><span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button><button class="btn sm sv" id="grSave" type="button" title="Simpan dokumen ke daftar Dokumen tersimpan"><i class="ri-save-3-line"></i>Simpan</button></span></h2>
         <div class="bd"><p class="note" id="grNote">Draft tersimpan otomatis di browser ini.</p><div class="docw" id="grW"><div class="docs" id="grS"><div class="doc" id="grDoc"></div></div></div></div></div>
     </div>
     <div class="card" id="rpCard" style="margin-top:20px"><h2><span>Dokumen tersimpan <small class="pgi" id="rpCnt"></small></span></h2><div class="bd scroll" style="padding:6px 16px">
@@ -1596,7 +1596,7 @@ $('#grSave').onclick=async()=>{gSaveNow();const data=JSON.parse(JSON.stringify(G
  if(r)Object.assign(r,{data,saved:Date.now(),noPh:false});else{r={id:mid(),tpl:TK,data,saved:Date.now()};RP.push(r)}
  if(rpSave()==='full'){const strip=x=>{const c=JSON.parse(JSON.stringify(x));c.recPh=[];(c.pts||[]).forEach(p=>delete p.photo);return c};r.data=strip(data);r.noPh=true;
   if(rpSave()==='full'){if(!upd)RP.splice(RP.indexOf(r),1);return toast('Memori browser penuh: dokumen tidak bisa disimpan')}toast('Memori penuh: dokumen disimpan tanpa foto')}
- renderRp();toast(`${upd?'Dokumen diperbarui':'Dokumen disimpan'}: ${data.docNo||'tanpa nomor'} — menyiapkan Excel & PDF…`);await rpExcel(r);await rpPdf(r);document.querySelector('#rpCard').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ renderRp();toast(`${upd?'Dokumen diperbarui':'Dokumen disimpan'} di daftar: ${data.docNo||'tanpa nomor'}`);document.querySelector('#rpCard').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('#rpRows').addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(!b)return;const r=RP.find(x=>x.id===b.closest('tr').dataset.rid);if(!r)return;
  if(b.dataset.ra==='xls')rpExcel(r);
  else if(b.dataset.ra==='pdf')rpPdf(r);
