@@ -142,6 +142,11 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .mpp .sws input{width:34px;height:26px;padding:0 2px}
 .mpp .acts{display:flex;flex-wrap:wrap;gap:6px}.mpp .acts .dl{color:#c1121f}
 .mph{font-size:12.5px;color:var(--mut);margin:0;line-height:1.5}
+.mpds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px;margin-bottom:12px;background:#faf9fd;border:1px solid var(--line);border-radius:12px}
+.mpds label{display:grid;gap:4px;font-size:12.5px;font-weight:500;color:var(--mut)}
+.mpds select,.mpds input{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 9px;font-size:14px;background:#fff;color:var(--ink);width:100%}
+.mpds .mdb{display:flex;gap:6px;flex-wrap:wrap}.mpds .btn.dl,.mpp .btn.dl{color:#c1121f}
+@container (max-width:780px){.mpds{grid-template-columns:minmax(0,1fr)}.mpds .mdb .btn{flex:1}}
 @container (max-width:780px){.mpb{grid-template-columns:minmax(0,1fr)}.mpw{max-height:60vh}}
 .docw{max-height:calc(100vh - 230px);overflow-y:auto;overflow-x:hidden;background:#f1f0f5;border-radius:10px;padding:16px}
 .docs{transform-origin:0 0;width:794px}
@@ -539,6 +544,11 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Batas maksimum default (Ω)<input data-g="std" inputmode="decimal" maxlength="8"></label>
         </div></div>
         <div class="card mpc" id="mpCard" style="margin-top:20px" hidden><h2>Mapping area <small id="mpCnt"></small></h2><div class="bd">
+          <div class="mpds" id="mpDs">
+            <label>Desain tersimpan<select id="mdSel"></select></label>
+            <label>Nama desain<input id="mdName" maxlength="60" placeholder="Mis. WB Line 7 — 6 load cell"></label>
+            <span class="mdb"><button class="btn sm" type="button" data-md="save"><i class="ri-save-3-line"></i>Simpan</button><button class="btn gh sm" type="button" data-md="new"><i class="ri-file-add-line"></i>Simpan baru</button><button class="btn gh sm dl" type="button" data-md="del"><i class="ri-delete-bin-6-line"></i>Hapus</button></span>
+          </div>
           <div class="mptb" id="mpTb">
             <button type="button" data-mt="sel" title="Pilih & pindahkan (Esc)"><i class="ri-cursor-line"></i>Pilih</button>
             <button type="button" data-mt="add:pt" title="Kotak titik pengukuran (horizontal)"><i class="ri-rectangle-line"></i>Kotak titik</button>
@@ -1277,7 +1287,7 @@ function renderGr(){
   const mp=!!T().map&&G.fmt!=='Tabel titik';$('#grG').classList.toggle('map',mp);$('#mpCard').hidden=!mp;
   anchor.insertAdjacentHTML('afterend',T().extra.filter(f=>mp||!f.mapOnly).map(f=>`<label class="ext${f.w?' w':''}">${esc(f.l)}${f.opts?`<select data-g="${f.k}">${f.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input data-g="${f.k}" maxlength="80"${f.num?' inputmode="decimal"':''} placeholder="${esc(f.ph||'')}">`}</label>`).join(''));
   $('#grAreas').innerHTML=AREAS.map(a=>`<option value="${esc(a)}">`).join('');$('#grPeople').innerHTML=PEOPLE.map(a=>`<option value="${esc(a)}">`).join('');
-  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts();mProp()}
+  document.querySelectorAll('[data-g]').forEach(x=>{x.value=G[x.dataset.g]??''});renderRecPh();grRenderPts();mProp();if(T().map)mdRender()}
 document.querySelector('#v-laporan-pm').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.g){G[t.dataset.g]=t.value;if(t.dataset.g==='fmt'){MS.clear();renderGr();gSave();return}if(t.dataset.g==='std')grRenderPts();else grRenderDoc();gSave()}
   else if(t.dataset.p){const i=+t.closest('.ptr').dataset.i;G.pts[i][t.dataset.p]=t.value;grRenderDoc();if(isMap()){mRender();mProp()}gSave()}});
@@ -1483,6 +1493,33 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
    if(m==='na'){mSnap();p.val='NA';mAfter()}else if(m==='ph'){camTarget={i:G.pts.indexOf(p)};$('#grCam').multiple=false;$('#grCam').click()}}});
  $('#grPts').addEventListener('focusin',e=>{if(!isMap())return;const r=e.target.closest('.ptr');if(!r)return;const p=G.pts[+r.dataset.i],b=p&&G.map.els.find(x=>x.pid===p.id);if(b&&!(MS.size===1&&MS.has(b.id))){MS=new Set([b.id]);mRender();mProp()}});
 }
+
+/* ---------- Mapping area: desain tersimpan ---------- */
+const MDK='taskly.mapdesigns.v1';let MD=[];try{MD=JSON.parse(localStorage.getItem(MDK))||[]}catch(e){}if(!Array.isArray(MD))MD=[];
+const mdSave=()=>{try{localStorage.setItem(MDK,JSON.stringify(MD));return true}catch(e){toast('Gagal menyimpan desain di browser ini');return false}};
+function mdRender(){if(!$('#mdSel'))return;const cur=MD.find(d=>d.id===G.mapDesign);if(G.mapDesign&&!cur)G.mapDesign=null;
+ $('#mdSel').innerHTML=`<option value="">— Desain baru (belum disimpan) —</option>`+[...MD].sort((a,b)=>a.name.localeCompare(b.name,'id')).map(d=>`<option value="${d.id}"${d.id===G.mapDesign?' selected':''}>${esc(d.name)} · ${d.pts.length} titik</option>`).join('');
+ if(document.activeElement!==$('#mdName'))$('#mdName').value=cur?cur.name:(G.mapDesignName||'');
+ document.querySelector('[data-md=del]').disabled=!cur;document.querySelector('[data-md=save]').innerHTML=`<i class="ri-save-3-line"></i>${cur?'Simpan perubahan':'Simpan'}`}
+const mdSnap=()=>({h:G.map.h||600,els:JSON.parse(JSON.stringify(G.map.els)),pts:G.pts.map(p=>({id:p.id,loc:p.loc,type:p.type,max:p.max||''}))});
+$('#mdName').addEventListener('input',e=>{G.mapDesignName=e.target.value;gSave()});
+$('#mpDs').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const m=b.dataset.md,name=$('#mdName').value.trim(),cur=MD.find(d=>d.id===G.mapDesign);
+ if(m==='del'){if(!cur)return;const i=MD.indexOf(cur);MD.splice(i,1);mdSave();G.mapDesign=null;G.mapDesignName='';mdRender();gSave();
+  toast(`Desain “${cur.name}” dihapus`,()=>{MD.splice(i,0,cur);mdSave();G.mapDesign=cur.id;mdRender();gSave()});return}
+ if(!name){$('#mdName').focus();return toast('Isi nama desain terlebih dahulu')}
+ if(!G.map.els.length)return toast('Mapping area masih kosong');
+ if(m==='save'&&cur){Object.assign(cur,{name,upd:Date.now(),...mdSnap()});if(mdSave()){mdRender();toast(`Desain “${name}” diperbarui`)}return}
+ let nm=name;if(MD.some(d=>d.name.toLowerCase()===nm.toLowerCase()))nm+=' (salinan)';
+ const d={id:mid(),name:nm,upd:Date.now(),...mdSnap()};MD.push(d);if(!mdSave()){MD.pop();return}
+ G.mapDesign=d.id;G.mapDesignName=nm;mdRender();gSave();toast(`Desain “${nm}” disimpan`)});
+$('#mdSel').addEventListener('change',e=>{const id=e.target.value,prevD=G.mapDesign,prevN=G.mapDesignName;
+ if(!id){G.mapDesign=null;G.mapDesignName='';mdRender();gSave();toast('Mode desain baru: tekan Simpan untuk menyimpan gambar ini sebagai desain baru');return}
+ const d=MD.find(x=>x.id===id);if(!d)return;const pre=snapStr();mSnap(pre);
+ const old=new Map(G.pts.map(p=>[p.loc,p]));
+ G.map.els=JSON.parse(JSON.stringify(d.els));G.map.h=d.h;
+ G.pts=d.pts.map(t=>{const o=old.get(t.loc),q={id:t.id,loc:t.loc,type:t.type,max:t.max||'',val:o?.val||'',note:o?.note||''};if(o?.photo)q.photo=o.photo;return q});
+ G.mapDesign=d.id;G.mapDesignName=d.name;MS.clear();mAfter();mdRender();
+ toast(`Desain “${d.name}” dibuka`,()=>{restore(pre);G.mapDesign=prevD;G.mapDesignName=prevN;mdRender();gSave()})});
 function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length,na=P.filter(isNA).length;
  const meta=[[T().siteL,G.site],['Area',G.area],['Alat ukur',[G.tool,G.serial].filter(Boolean).join(' · ')],['Metode',G.method]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join(' &nbsp;·&nbsp; ');
  const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`${esc(p.loc)||'Titik '+(i+1)} · ${esc(p.val||'–')}${num(p.val)!=null?' Ω':''}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi ${j+1}`}))];
