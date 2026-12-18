@@ -73,6 +73,10 @@ tr.addsub td{padding-top:6px;padding-bottom:10px}
 dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.5 Consolas,ui-monospace,monospace;background:var(--bg);color:var(--ink);resize:vertical;min-height:80px}
 .tplsel{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
 .tplr{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+.lgf{grid-column:1/-1;display:grid;gap:6px}.lgl{font-size:13px;font-weight:500;color:var(--mut)}.lgl small{font-weight:400}
+.lgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgr .dl{color:#c1121f}
+.lgb{height:56px;min-width:140px;max-width:220px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;padding:4px 8px;font-size:12px;color:var(--mut);background:#fff}
+.lgb img{max-height:46px;max-width:200px;object-fit:contain;display:block}
 #grQ{min-width:0}
 .tplsel select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:var(--ink);min-width:260px}
 .gr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -537,7 +541,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div class="gr" id="grG">
       <div class="grf">
         <div class="card"><h2>Informasi pengecekan <button class="btn gh sm" id="grSample" type="button">Isi contoh</button></h2><div class="bd fg" id="grInfo">
-          <label class="w">Nama perusahaan / unit<input data-g="comp" maxlength="80" placeholder="Mis. PT Contoh Jaya — Divisi Maintenance"></label>
+          <div class="w lgf"><span class="lgl">Logo kop dokumen <small>(tampil di kiri atas setiap form)</small></span><div class="lgr"><span class="lgb" id="lgPrev">Belum ada logo</span><button class="btn gh sm" type="button" id="lgUp"><i class="ri-image-add-line"></i>Unggah logo</button><button class="btn gh sm dl" type="button" id="lgDel" hidden>Hapus</button></div><input type="file" id="lgFile" accept="image/*" hidden></div>
           <label>No. dokumen<input data-g="docNo" maxlength="40"></label>
           <label>Tanggal pengecekan<input data-g="date" type="date"></label>
           <label><span id="grSiteL">Lokasi / site</span><input data-g="site" maxlength="80" placeholder="Mis. Gedung A"></label>
@@ -1222,7 +1226,8 @@ const fmtO=v=>{const n=num(v);return n==null?'–':n.toLocaleString('id-ID',{max
 const dLong=s=>{if(!s)return '…………';const d=parse(s);return `${d.getDate()} ${BLNF2[d.getMonth()]} ${d.getFullYear()}`};
 const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;background:#fff}
 .doc .hd{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
-.doc .hd b{font-size:14px}.doc .hd .r{text-align:right;font-size:12px}
+.doc .hd b{font-size:14px}.doc .hd .lg img{max-height:52px;max-width:200px;display:block}
+.doc .mlg img{max-width:100%;max-height:60px;object-fit:contain;display:block;margin:auto}.doc .hd .r{text-align:right;font-size:12px}
 .doc h1{font-size:16px;text-align:center;margin:6px 0 14px;letter-spacing:.3px}
 .doc table{width:100%;border-collapse:collapse;margin-bottom:12px}
 .doc td,.doc th{border:1px solid #444;padding:5px 7px;vertical-align:top;text-align:left;font-size:12px}
@@ -1257,7 +1262,7 @@ const DOCCSS=`.doc{font:12.5px/1.45 Arial,Helvetica,sans-serif;color:#111;backgr
 function docHtml(){
   if(isMap())return mapDocHtml();
   const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length;
-  return `<div class="hd"><div><b>${e('comp')}</b><br>Dokumen pemeliharaan preventif</div><div class="r">No. dokumen: <b>${e('docNo')}</b><br>Tanggal: ${dLong(G.date)}</div></div>
+  return `<div class="hd"><div class="lg">${LOGO?`<img src="${LOGO}" alt="Logo">`:''}</div><div class="r">No. dokumen: <b>${e('docNo')}</b><br>Tanggal: ${dLong(G.date)}</div></div>
 <h1>${esc(T().title)}</h1>
 <table class="info"><tr><td>${esc(T().siteL)}</td><td>${e('site')}</td><td>Area</td><td>${e('area')}</td></tr>
 ${(()=>{const X=T().extra.filter(f=>!f.noDoc&&!f.mapOnly);let r='';for(let i=0;i<X.length;i+=2){const a=X[i],b=X[i+1];r+=`<tr><td>${esc(a.l)}</td><td${b?'':' colspan="3"'}>${e(a.k)}</td>${b?`<td>${esc(b.l)}</td><td>${e(b.k)}</td>`:''}</tr>`}return r})()}
@@ -1353,6 +1358,21 @@ $('#grDl').onclick=async()=>{
   try{await DL.save({filename:name,data:html});toast('Dokumen diunduh — buka lalu cetak / simpan sebagai PDF')}
   catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka artifact di browser komputer untuk mengunduh':'Gagal mengunduh dokumen')}};
 {const st=document.createElement('style');st.textContent=DOCCSS;document.head.append(st)}
+
+/* ---------- Logo kop ---------- */
+let LOGO='';try{LOGO=localStorage.getItem('taskly.logo.v1')||''}catch(e){}
+function lgRender(){$('#lgPrev').innerHTML=LOGO?`<img src="${LOGO}" alt="Logo kop">`:'Belum ada logo';$('#lgDel').hidden=!LOGO;$('#lgUp').innerHTML=`<i class="ri-image-add-line"></i>${LOGO?'Ganti logo':'Unggah logo'}`}
+function lgSet(v){LOGO=v;try{v?localStorage.setItem('taskly.logo.v1',v):localStorage.removeItem('taskly.logo.v1')}catch(e){toast('Logo terlalu besar untuk disimpan di browser ini')}lgRender();grRenderDoc()}
+$('#lgUp').onclick=()=>$('#lgFile').click();
+$('#lgFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);const W=Math.min(im.width,1600),H=Math.round(im.height*W/im.width),t=document.createElement('canvas');t.width=W;t.height=H;const tx=t.getContext('2d');tx.drawImage(im,0,0,W,H);
+  let x1=W,y1=H,x2=-1,y2=-1;try{const d=tx.getImageData(0,0,W,H).data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i+3]>20&&(d[i]<235||d[i+1]<235||d[i+2]<235)){if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y}}}catch(_){}
+  if(x2<0){x1=0;y1=0;x2=W-1;y2=H-1}const m=4;x1=Math.max(0,x1-m);y1=Math.max(0,y1-m);x2=Math.min(W-1,x2+m);y2=Math.min(H-1,y2+m);const cw=x2-x1+1,ch=y2-y1+1;
+  const k=Math.min(1,600/cw,240/ch),c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round(ch*k);c.getContext('2d').drawImage(t,x1,y1,cw,ch,0,0,c.width,c.height);
+  lgSet(c.toDataURL('image/png'));toast('Logo dipasang di kop dokumen (tepi kosong dipotong otomatis)')};
+ im.onerror=()=>{URL.revokeObjectURL(u);toast('Gambar tidak bisa dibaca')};im.src=u});
+$('#lgDel').onclick=()=>{const old=LOGO;lgSet('');toast('Logo dihapus',()=>lgSet(old))};
+lgRender();
 /* ---------- Mapping area: editor ---------- */
 const isMap=()=>!!T().map&&!!G.map&&G.fmt!=='Tabel titik';
 const ptOf=id=>G.pts.find(p=>p.id===id);
@@ -1553,7 +1573,7 @@ function mapBox(){const E=G.map.els.filter(e=>!LN(e)),L=G.map.els.filter(e=>e.t=
 function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length,na=P.filter(isNA).length;
  const meta=[[T().siteL,G.site],['Area',G.area],['Alat ukur',[G.tool,G.serial].filter(Boolean).join(' · ')],['Metode',G.method]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join(' &nbsp;·&nbsp; ');
  const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`${esc(p.loc)||'Titik '+(i+1)} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi ${j+1}`}))];
- return `<div class="mh"><div class="mlg">${e('comp')}</div><div class="mtt">${esc(T().title)}${G.dept?`<small>${esc(G.dept)}</small>`:''}</div><div class="mno">No:<br><b>${e('docNo')}</b></div></div>
+ return `<div class="mh"><div class="mlg">${LOGO?`<img src="${LOGO}" alt="Logo">`:''}</div><div class="mtt">${esc(T().title)}${G.dept?`<small>${esc(G.dept)}</small>`:''}</div><div class="mno">No:<br><b>${e('docNo')}</b></div></div>
 <div class="msec"><b>${esc(G.section||'')}</b>${G.std1||G.std2?`<div class="mstd">${[G.std1,G.std2].filter(Boolean).map(esc).join('<br>')}</div>`:''}<div>Date: ${dLong(G.date)}</div>${meta?`<div class="mmeta">${meta}</div>`:''}</div>
 <div class="msvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="${mapBox()}">${mapSvg(false)}</svg></div>
 <p class="sum">Jumlah titik: <b>${P.length}</b> · Memenuhi (≤ ${fmtO(G.std)} Ω): <b class="ok">${ok}</b> · Melebihi batas: <b class="ng">${ng}</b>${na?` · NA: <b>${na}</b>`:''}${P.length-ok-ng-na?` · Belum diisi: <b>${P.length-ok-ng-na}</b>`:''}</p>
