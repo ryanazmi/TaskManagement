@@ -1812,9 +1812,9 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  if(!o||!o.c){$('#qrPub').innerHTML='<div class="card"><div class="bd"><div class="empty" style="display:block">QR code tidak valid atau rusak.</div></div></div>';return}
  const row=(l,v)=>v?`<dt>${l}</dt><dd>${esc(v)}</dd>`:'';
  $('#qrPub').innerHTML=`<div class="qp"><div class="card qh"><span class="code">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1>${o.st?`<span class="sbd big ${esc(o.st)}">${esc(AST[o.st]||o.st)}</span>`:'<span class="sbd big none">Belum diinspeksi</span>'}</div>
-  <div class="card"><h2>Informasi asset</h2><div class="bd"><dl>${row('Type',o.t)}${row('Brand',o.b)}${row('Spec',o.s)}${row('MC',o.mc)}${row('SN',o.sn)}${row('PN',o.pn)}${row('PR',o.pr)}</dl></div></div>
   ${o.d?`<div class="card"><h2>Inspection terbaru</h2><div class="bd"><p class="meta">${fmt(o.d)} ${o.d.slice(0,4)} · oleh ${esc(o.by||'–')}${o.k?` · ${o.k.filter(x=>x[1]).length}/${o.k.length} OK`:''}</p>
    ${o.k?.length?`<ul class="ckl">${o.k.map(([t,ok])=>`<li><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span>${esc(t)}</li>`).join('')}</ul>`:''}${o.nt?`<p class="meta" style="margin-top:12px">Catatan: ${esc(o.nt)}</p>`:''}</div></div>`:''}
+  <div class="card"><h2>Informasi asset</h2><div class="bd"><dl>${row('Type',o.t)}${row('Brand',o.b)}${row('Spec',o.s)}${row('MC',o.mc)}${row('SN',o.sn)}${row('PN',o.pn)}${row('PR',o.pr)}</dl></div></div>
   <p class="foot">Data per ${o.g?fmt(o.g)+' '+o.g.slice(0,4):'–'} · dibuat dari QR code asset</p></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
