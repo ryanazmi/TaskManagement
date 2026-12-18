@@ -391,7 +391,8 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 .lay .ev:hover{filter:brightness(.96)}
 .lay .ev.cl{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0;border-left-width:0}
 .lay .ev.cr{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
-.ev .tagpm{font-size:10px;padding:0 4px;margin-right:4px;vertical-align:1px}
+.ev .prt{font-weight:600}
+.tagpm{font-size:10px;padding:0 4px;margin-right:4px;vertical-align:1px}
 .cal .dh{padding:10px 8px;font-size:13px;color:var(--mut);font-weight:500;border-bottom:1px solid var(--line);text-align:center}
 .cal .d{min-height:136px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;background:#fff;display:flex;flex-direction:column;gap:3px;align-items:stretch;text-align:left;font:inherit;color:inherit}
 .cal .d:nth-child(7n){border-right:0}
@@ -1261,10 +1262,11 @@ function renderCal(){
       +`<div class="lay">${segs.filter(g=>g.l<LANES).map(({x,c0,c1,l})=>`<button class="ev${x.k==='p'?' pm':''}${x.x?' x':''}${x.late?' late':''}${x.s<ws?' cl':''}${x.e>we?' cr':''}" style="grid-column:${c0+1}/${c1+2};grid-row:${l+1};${x.k==='t'?`background:${x.col}1f;border-color:${x.col}`:''}" data-k="${x.k}" data-id="${esc(x.id)}" title="${esc(x.ti)} · ${rng(x.s,x.e)}">${evLbl(x)}</button>`).join('')}</div></div>`;
   }
   $('#cal').innerHTML=h;
-  const L=calEvents(selDay,selDay),sd=parse(selDay);
+  const PO={high:1,medium:2,low:3},rk=x=>x.k==='p'?0:(PO[x.t.pri]||4);
+  const L=calEvents(selDay,selDay).sort((x,y)=>rk(x)-rk(y)),sd=parse(selDay);
   $('#dayT').textContent=sd.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#dayL').innerHTML=L.length?L.map(x=>x.k==='t'
-    ?`<button class="di${x.x?' x':''}" data-k="t" data-id="${esc(x.id)}"><span class="bar" style="background:${x.col}"></span><span class="tx"><b>${esc(x.ti)}</b><small>Tugas · ${rng(x.s,x.e)} · ${esc(cn(x.t.proj))}${x.t.area?' · '+esc(x.t.area):''} · ${ST[x.t.st][0]}${x.late?' · <span class="late">terlambat</span>':''}</small></span>${av(x.t.who)}</button>`
+    ?`<button class="di${x.x?' x':''}" data-k="t" data-id="${esc(x.id)}"><span class="bar" style="background:${x.col}"></span><span class="tx"><b>${esc(x.ti)}</b><small>${PR[x.t.pri]?`<span class="prt" style="color:${PR[x.t.pri][1]}">● ${PR[x.t.pri][0]}</span> · `:''}Tugas · ${rng(x.s,x.e)} · ${esc(cn(x.t.proj))}${x.t.area?' · '+esc(x.t.area):''} · ${ST[x.t.st][0]}${x.late?' · <span class="late">terlambat</span>':''}</small></span>${av(x.t.who)}</button>`
     :`<button class="di${x.x?' x':''}" data-k="p" data-id="${esc(x.id)}"><span class="bar" style="background:${PMC}"></span><span class="tx"><b><span class="tagpm">PM</span>${esc(x.ti)}</b><small>${rng(x.s,x.e)}${x.p.time?' · '+esc(x.p.time):''} · ${REP[x.p.rep]}${x.p.area?' · '+esc(x.p.area):''} · ${x.x?'Selesai':x.late?'<span class="late">terlambat</span>':x.nx?'Jadwal berikutnya':'Terjadwal'}</small></span>${av(x.p.who)}</button>`).join('')
     :'<div class="empty" style="padding:24px 0">Tidak ada tugas di tanggal ini.</div>';
 }
