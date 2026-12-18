@@ -150,7 +150,8 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 @container (max-width:780px){.mpb{grid-template-columns:minmax(0,1fr)}.mpw{max-height:60vh}}
 .docw{max-height:calc(100vh - 230px);overflow-y:auto;overflow-x:hidden;background:#f1f0f5;border-radius:10px;padding:16px}
 .docs{transform-origin:0 0;width:794px}
-.doc{box-shadow:0 2px 10px rgba(0,0,0,.08);padding:40px 44px;width:794px;min-height:1123px}
+.doc{box-shadow:0 2px 10px rgba(0,0,0,.08);padding:60px;width:794px;min-height:1123px;background-image:repeating-linear-gradient(to bottom,transparent 0 1001px,#c4bdd8 1001px 1002px);background-origin:content-box;background-clip:content-box}
+.pgi{font-size:12px;font-weight:500;color:var(--mut);margin-left:8px}
 @media(max-width:1200px){.gr{grid-template-columns:minmax(0,1fr)}.grp{position:static}.docw{max-height:none}}
 @media(max-width:700px){
  .fg{grid-template-columns:minmax(0,1fr)}
@@ -589,7 +590,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Jabatan penyetuju<input data-g="apprRole" maxlength="60" placeholder="Mis. Supervisor maintenance"></label>
         </div></div>
       </div>
-      <div class="card grp"><h2>Pratinjau dokumen <span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button></span></h2>
+      <div class="card grp"><h2><span>Pratinjau dokumen<small class="pgi" id="grPg">A4</small></span><span class="gract"><button class="btn gh sm" id="grReset" type="button">Kosongkan</button><button class="btn sm" id="grDl" type="button"><i class="ri-download-2-line"></i>Unduh</button></span></h2>
         <div class="bd"><p class="note" id="grNote">Draft tersimpan otomatis di browser ini.</p><div class="docw" id="grW"><div class="docs" id="grS"><div class="doc" id="grDoc"></div></div></div></div></div>
     </div>
     <datalist id="grAreas"></datalist><datalist id="grPeople"></datalist>
@@ -1267,7 +1268,7 @@ ${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p
 ${(()=>{const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`Titik ${i+1} · ${esc(p.loc)||'–'} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi rekomendasi ${j+1}`}))];
   return A.length?`<div class="att"><h3>Lampiran dokumentasi</h3><div class="ag">${A.map(a=>`<figure><img src="${a.src}" alt=""><figcaption>${a.cap}</figcaption></figure>`).join('')}</div></div>`:''})()}
 <div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
-function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
+function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const d=$('#grDoc');d.style.minHeight='0';const pg=Math.max(1,Math.ceil((d.offsetHeight-120)/1002));d.style.minHeight=(pg*1002+120)+'px';$('#grPg').textContent=`A4 (210 × 297 mm) · ${pg} halaman`;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
 const grRO=new ResizeObserver(()=>grFit());grRO.observe($('#grW'));
 function grRenderDoc(){$('#grDoc').innerHTML=docHtml();requestAnimationFrame(grFit);
   const ok=G.pts.filter(p=>gRes(p)===true).length,ng=G.pts.filter(p=>gRes(p)===false).length,cnt=`${G.pts.length} titik · ${ok} memenuhi · ${ng} tidak memenuhi`;$('#grCnt').textContent=cnt;$('#mpCnt').textContent=cnt;
@@ -1331,7 +1332,7 @@ let DL=null;
 $('#grDl').onclick=async()=>{
   if(!DL)return toast('Unduhan tidak tersedia di tampilan ini');
   const name=`${T().file}-${(G.site||'lokasi').replace(/[^\w\-]+/g,'-')}-${G.date||TD}.html`;
-  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(G.docNo||T().name)}</title><style>@page{size:A4;margin:16mm}body{margin:0;padding:24px;background:#fff}@media print{body{padding:0}}${DOCCSS}</style></head><body><div class="doc">${docHtml()}</div></body></html>`;
+  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(G.docNo||T().name)}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;padding:16px 0;background:#e9e7ef}.doc{width:210mm;min-height:297mm;padding:16mm;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media print{body{padding:0;background:#fff}.doc{width:auto;min-height:0;padding:0;margin:0;box-shadow:none}}${DOCCSS}</style></head><body><div class="doc">${docHtml()}</div></body></html>`;
   try{await DL.save({filename:name,data:html});toast('Dokumen diunduh — buka lalu cetak / simpan sebagai PDF')}
   catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka artifact di browser komputer untuk mengunduh':'Gagal mengunduh dokumen')}};
 {const st=document.createElement('style');st.textContent=DOCCSS;document.head.append(st)}
