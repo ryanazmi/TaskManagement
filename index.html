@@ -111,7 +111,7 @@ body.pub .side,body.pub header.top,body.pub .fab,body.pub .scrim{display:none!im
 .qp .qh h1{font-size:24px;margin:8px 0 10px}.qp .big{font-size:15px;padding:7px 16px}.qp .big::before{width:9px;height:9px}
 .qp dl{display:grid;grid-template-columns:110px minmax(0,1fr);margin:0}.qp dt,.qp dd{padding:9px 0;border-bottom:1px solid var(--line);margin:0}.qp dt{color:var(--mut);font-size:14px}.qp dd{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 .qp .ckl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.qp .ckl li{display:flex;gap:10px;align-items:center;font-size:15px}.qp .ckl .y,.qp .ckl .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:13px}.qp .ckl .y{background:#0a7a3e}.qp .ckl .n{background:#c1121f}
-.qp .meta{font-size:13px;color:var(--mut)}.qp .foot{text-align:center;font-size:12px;color:var(--mut)}
+.qp .meta{font-size:13px;color:var(--mut)}.qp .qrh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.qp .qrh .btn{text-decoration:none}.qp .foot{text-align:center;font-size:12px;color:var(--mut)}
 @media(max-width:700px){.qrt tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0}.qrt td{padding:0!important}
  .qrt td:nth-child(1){grid-column:1;grid-row:1;font-weight:600}.qrt td:nth-child(3){grid-column:2;grid-row:1/span 2;align-self:center}.qrt td:nth-child(2){grid-column:1;grid-row:2;font-size:13px;color:var(--mut)}.qrt td:nth-child(4){grid-column:1/-1;grid-row:3;min-width:0}.qrt td.nt:empty{display:none}}
 body.pub main{padding-bottom:20px}.qrt td,.qrt th{padding:9px 8px}body.pub .app{padding:12px}
@@ -968,7 +968,7 @@ function render(){
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';curAsset=decodeURIComponent(h.slice(6))}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
+  const h=location.hash.slice(1);if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
   $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'||view==='asset'?'Create asset':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);document.body.classList.toggle('pub',view==='qr');
   document.body.classList.remove('nav');
@@ -1726,9 +1726,9 @@ function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>!q||
   <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="13" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
  $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
 
-let curAsset=null;
+let curAsset=null,aAddNext=false;
 function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curAsset);
- if(!a){$('#apg').innerHTML=`<div class="card"><div class="bd"><div class="empty" style="display:block">Asset “${esc(curAsset||'')}” tidak ditemukan di browser ini.</div></div></div>`;return}
+ if(!a){aAddNext=false;$('#apg').innerHTML=`<div class="card"><div class="bd"><div class="empty" style="display:block">Asset “${esc(curAsset||'')}” tidak ditemukan di app pada perangkat/browser ini.<br><small>Data asset tersimpan di browser tempat asset dibuat. Buka app dari browser tersebut untuk menambah inspection.</small></div></div></div>`;return}
  const dt=u=>u?new Date(u).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
  const row=(l,v,m)=>`<dt>${l}</dt><dd${m?' class="mono"':''}>${esc(v||'–')}</dd>`;
  $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
@@ -1736,6 +1736,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
   <dl>${row('ID',a.code,1)}${row('Nama asset',a.name)}${row('Type',a.type)}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
   <div class="card ins"><h2><span>Inspection <small class="pgi">${(a.insp||[]).length} record</small></span><button class="btn sm" id="inAdd" type="button"><i class="ri-add-line"></i>Tambah inspection</button></h2><div class="bd scroll">${inspTable(a,true)}</div></div>`;
  $('#inAdd').onclick=()=>openInsp(a);
+ if(aAddNext){aAddNext=false;history.replaceState(null,'','#asset/'+encodeURIComponent(a.code));setTimeout(()=>openInsp(a),50)}
  $('#qrDl').onclick=()=>qrDownload(a);$('#qrOpen').onclick=()=>{location.hash='qr='+qrPayload(a)};
  $('#apg .ins').addEventListener('click',e=>{const b=e.target.closest('[data-ia]');if(!b)return;const r=(a.insp||[]).find(x=>x.id===b.dataset.rid);if(!r)return;
   if(b.dataset.ia==='edit')openInsp(a,r);else{const i=a.insp.indexOf(r);a.insp.splice(i,1);saveAssets();renderAssetPage();toast('Record inspection dihapus',()=>{a.insp.splice(i,0,r);saveAssets();renderAssetPage()})}});
@@ -1823,8 +1824,8 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  $('#qrPub').innerHTML=`<div class="qp"><div class="card qtop"><div class="qh"><span class="code">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1>${o.st?`<span class="sbd big ${esc(o.st)}">${esc(AST[o.st]||o.st)}</span>`:'<span class="sbd big none">Belum diinspeksi</span>'}</div><dl class="qinf">${row('Type',o.t)}${row('Brand',o.b)}${row('Spec',o.s)}${row('MC',o.mc)}${row('SN',o.sn)}${row('PR',o.pr)}</dl></div>
   ${o.d?`<div class="card"><h2>Inspection terbaru</h2><div class="bd"><p class="meta">${fmt(o.d)} ${o.d.slice(0,4)} · oleh ${esc(o.by||'–')}${o.k?` · ${o.k.filter(x=>x[1]).length}/${o.k.length} OK`:''}</p>
    ${o.k?.length?`<ul class="ckl">${o.k.map(([t,ok])=>`<li><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span>${esc(t)}</li>`).join('')}</ul>`:''}${o.nt?`<p class="meta" style="margin-top:12px">Catatan: ${esc(o.nt)}</p>`:''}</div></div>`:''}
-  ${o.d?`<div class="card"><h2>Maintenance dan Inspection Record</h2><div class="bd">${(()=>{const L=[[o.d,o.by,o.st,o.nt||''],...(o.h||[])];
-   return `<table class="itb qrt"><thead><tr><th>Tanggal</th><th>Inspected by</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${L.map(([d,by,st,nt])=>`<tr><td style="white-space:nowrap">${fmt(d)} ${String(d).slice(0,4)}</td><td>${esc(by||'–')}</td><td>${st?`<span class="sbd ${esc(st)}">${esc(AST[st]||st)}</span>`:'–'}</td><td class="nt">${esc(nt)}</td></tr>`).join('')}</tbody></table>`})()}</div></div>`:''}
+  <div class="card"><h2 class="qrh"><span>Maintenance dan Inspection Record</span><a class="btn sm" href="#asset/${encodeURIComponent(o.c)}/add"><i class="ri-add-line"></i>Tambah inspection</a></h2><div class="bd">${!o.d?'<div class="ie">Belum ada record inspection.</div>':(()=>{const L=[[o.d,o.by,o.st,o.nt||''],...(o.h||[])];
+   return `<table class="itb qrt"><thead><tr><th>Tanggal</th><th>Inspected by</th><th>Status</th><th>Catatan</th></tr></thead><tbody>${L.map(([d,by,st,nt])=>`<tr><td style="white-space:nowrap">${fmt(d)} ${String(d).slice(0,4)}</td><td>${esc(by||'–')}</td><td>${st?`<span class="sbd ${esc(st)}">${esc(AST[st]||st)}</span>`:'–'}</td><td class="nt">${esc(nt)}</td></tr>`).join('')}</tbody></table>`})()}</div></div>
   <p class="foot">Data per ${o.g?fmt(o.g)+' '+o.g.slice(0,4):'–'} · dibuat dari QR code asset</p></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
