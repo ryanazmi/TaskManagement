@@ -100,6 +100,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .ckr{display:grid;grid-template-columns:24px minmax(0,1fr) 36px;gap:8px;align-items:center}.ckr input[type=checkbox]{width:20px;height:20px;accent-color:var(--pri)}.ckr input[type=text]{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 9px;font-size:14px;width:100%}
 .ckr .ib{width:36px;height:36px;color:#c1121f;font-size:22px;line-height:1}
 @media(max-width:700px){.itb thead{display:none}.itb tr{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}.itb td{border:0;padding:2px 0}.itb td.ia{text-align:left;display:flex;gap:6px}}
+.bkl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;font-size:13.5px}.bkl li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}.bkl b{color:var(--pri2)}
 .pubin{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px;flex:1;min-width:220px}
 .qrs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .qrs .qim{width:150px;height:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff;image-rendering:pixelated}
@@ -723,6 +724,11 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <section id="v-qr" class="view" hidden><div id="qrPub"></div></section>
   <section id="v-admin" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Admin</h1><p>Pengaturan yang berlaku untuk seluruh aplikasi.</p></div></div>
+    <div class="card adm" style="margin-bottom:20px"><h2>Backup &amp; restore data</h2><div class="bd">
+      <p class="note" style="margin:0 0 10px">Backup menyimpan <b>semua data app di browser ini</b> ke satu file .zip (bisa dibuka dengan WinRAR): Tugas general beserta sub tugas, Tugas PM Regular, Note, category &amp; area, draft dan format form PM Report Tools, data informasi pengecekan tersimpan, desain mapping area tersimpan, dokumen tersimpan, semua data Digital Tagging (asset, foto, inspection), logo, dan pengaturan.</p>
+      <ul class="bkl" id="bkList"></ul>
+      <div class="lgr" style="margin-top:12px"><button class="btn sm" type="button" id="bkDo"><i class="ri-archive-line"></i>Backup semua data</button><button class="btn gh sm" type="button" id="bkUp"><i class="ri-upload-2-line"></i>Restore dari file backup</button><input type="file" id="bkFile" accept=".zip,.json,application/zip" hidden></div>
+      <p class="note" id="bkLast" style="margin:10px 0 0"></p></div></div>
     <div class="card adm" style="margin-bottom:20px"><h2>Alamat publik untuk QR code</h2><div class="bd"><p class="note" style="margin:0 0 10px">QR code asset akan membuka alamat ini. Isi dengan alamat app yang bisa dibuka orang lain, misalnya alamat hosting di alwaysdata.net.</p>
       <div class="lgr"><input id="pubUrl" class="pubin" maxlength="300" placeholder="https://nama-anda.alwaysdata.net/"><button class="btn sm" type="button" id="pubSave">Simpan</button></div><p class="note" id="pubWarn" style="margin:8px 0 0"></p></div></div>
     <div class="card adm"><h2>Logo kop report</h2><div class="bd"><p class="note" style="margin:0 0 12px">Logo ini dipakai di kiri atas kop semua report di PM Report Tools. Tepi kosong pada gambar dipotong otomatis.</p>
@@ -1036,7 +1042,7 @@ function renderSide(){
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin'){lgRender();pubRender()}else if(view==='tagging')renderAssets();else if(view==='asset')renderAssetPage();else if(view==='qr')renderQrPub();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin'){lgRender();pubRender();bkRender()}else if(view==='tagging')renderAssets();else if(view==='asset')renderAssetPage();else if(view==='qr')renderQrPub();else renderBoard();
 }
 
 /* ---------- routing ---------- */
@@ -1540,11 +1546,11 @@ const RPK='taskly.reports.v1';let RP=[];try{RP=JSON.parse(localStorage.getItem(R
 const rpSave=()=>{try{localStorage.setItem(RPK,JSON.stringify(RP));return 'ok'}catch(e){return 'full'}};
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
-function zipStore(files){const enc=new TextEncoder(),parts=[],cent=[];let off=0;
+function zipStore(files){const enc=new TextEncoder(),parts=[],cent=[];let off=0;const nd=new Date(),dt=(nd.getHours()<<11)|(nd.getMinutes()<<5)|(nd.getSeconds()>>1),dd=((nd.getFullYear()-1980)<<9)|((nd.getMonth()+1)<<5)|nd.getDate();
  for(const f of files){const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
-  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
   parts.push(new Uint8Array(h.buffer),name,data);
-  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
   cent.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length}
  const cs=cent.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
  return new Blob([...parts,...cent,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
@@ -1604,6 +1610,39 @@ $('#rpRows').addEventListener('click',e=>{const b=e.target.closest('[data-ra]');
   toast(`Dokumen ${r.data.docNo||''} dibuka`,()=>{TK=prevT;G=JSON.parse(keep);gSaveNow();renderGr()})}
  else askConfirm('Hapus dokumen?',`Dokumen ${r.data.docNo||'tanpa nomor'} akan dihapus dari daftar Dokumen tersimpan.`).then(yes=>{if(!yes)return;const i=RP.indexOf(r);if(i<0)return;RP.splice(i,1);rpSave();renderRp();toast('Dokumen dihapus dari daftar',()=>{RP.splice(i,0,r);rpSave();renderRp()})})});
 
+
+/* ---------- Backup & restore ---------- */
+const BKX='taskly.lastbackup.v1';let BKBUSY=false;
+const bkFlush=()=>{if(BKBUSY)return;try{saveMeta();save();savePm();saveNotes();gSaveNow()}catch(e){}};
+const bkKeys=()=>{const K=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('taskly.')&&k!==BKX)K.push(k)}return K.sort()};
+function bkRender(){bkFlush();const n=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?0:f(v)}catch(e){return 0}},arr=v=>Array.isArray(v)?v.length:0;
+ const rows=[['Tugas general',n('taskly.tasks.v1',arr)],['Sub tugas',n('taskly.tasks.v1',v=>Array.isArray(v)?v.reduce((a,t)=>a+(t.subs||[]).length,0):0)],['Tugas PM Regular',n('taskly.pm.v1',arr)],['Note',n('taskly.notes.v1',arr)],
+  ['Informasi pengecekan tersimpan',n('taskly.infosets.v1',arr)],['Desain mapping area',n('taskly.mapdesigns.v1',arr)],['Dokumen tersimpan',n('taskly.reports.v1',arr)],['Asset Digital Tagging',n('taskly.assets.v1',arr)],['Record inspection',n('taskly.assets.v1',v=>Array.isArray(v)?v.reduce((a,x)=>a+(x.insp||[]).length,0):0)]];
+ $('#bkList').innerHTML=rows.map(([l,c])=>`<li><span>${l}</span><b>${c}</b></li>`).join('');
+ let last='';try{last=localStorage.getItem(BKX)||''}catch(e){}$('#bkLast').textContent=last?`Backup terakhir dari browser ini: ${new Date(+last).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}`:'Belum pernah backup dari browser ini.'}
+$('#bkDo').onclick=async()=>{bkFlush();const K=bkKeys(),now=new Date(),files=[{name:'backup-info.json',data:JSON.stringify({app:'Taskly',format:1,created:now.toISOString(),keys:K},null,2)}];
+ for(const k of K)files.push({name:`data/${k}.json`,data:localStorage.getItem(k)||''});
+ const name=`taskly-backup-${iso(now)}-${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}.zip`,blob=zipStore(files);
+ if(await saveBlob(name,new Blob([blob],{type:'application/zip'}))){try{localStorage.setItem(BKX,String(Date.now()))}catch(e){}bkRender();toast(`Backup diunduh (${fSize(blob.size)})`)}};
+async function unzipFiles(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error('bukan file zip');const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+ for(let k=0;k<cnt;k++){if(dv.getUint32(p,true)!==0x02014b50)throw new Error('zip rusak');const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+el+cl;if(name.endsWith('/'))continue;
+  const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),raw=u.slice(ds,ds+cs);let data;
+  if(m===0)data=raw;else if(m===8){if(typeof DecompressionStream!=='function')throw new Error('browser tidak mendukung zip terkompresi');data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}else throw new Error('metode kompresi tidak didukung');
+  out[name.replace(/^.*?(?=backup-info\.json$|data\/)/,'')]=dec.decode(data)}return out}
+$('#bkUp').onclick=()=>$('#bkFile').click();
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let map={};
+ try{const buf=await f.arrayBuffer();if(/\.json$/i.test(f.name)){const o=JSON.parse(new TextDecoder().decode(buf));map=o.data||{}}
+  else{const F=await unzipFiles(buf);if(!F['backup-info.json'])throw new Error('bukan file backup Taskly');for(const [n,v] of Object.entries(F)){const m=n.match(/^data\/(taskly\..+)\.json$/);if(m)map[m[1]]=v}}}
+ catch(err){return toast('File tidak bisa dibaca: '+(err.message||'format salah'))}
+ const keys=Object.keys(map).filter(k=>k.startsWith('taskly.'));if(!keys.length)return toast('File backup tidak berisi data Taskly');
+ for(const k of keys){try{JSON.parse(map[k])}catch(_){if(!/^taskly\.(tpl\.cur|photoq\.v1|puburl\.v1|logo\.v1|subseed\.v1)$/.test(k))return toast('Isi file backup rusak: '+k)}}
+ if(!await askConfirm('Restore data dari backup?',`Semua data app di browser ini akan diganti dengan isi file “${f.name}” (${keys.length} bagian data). Data saat ini akan hilang kecuali sudah di-backup.`,'Restore'))return;
+ BKBUSY=true;const old={};for(const k of bkKeys())old[k]=localStorage.getItem(k);
+ try{for(const k of Object.keys(old))localStorage.removeItem(k);for(const k of keys)localStorage.setItem(k,map[k])}
+ catch(err){for(const k of bkKeys())localStorage.removeItem(k);for(const [k,v] of Object.entries(old))try{localStorage.setItem(k,v)}catch(_){}BKBUSY=false;return toast('Memori browser tidak cukup: restore dibatalkan, data lama dikembalikan')}
+ BKBUSY=true;toast('Restore berhasil, memuat ulang…');setTimeout(()=>location.reload(),700)});
 /* ---------- Konfirmasi ---------- */
 function askConfirm(title,msg,ok='Hapus'){return new Promise(res=>{const d=$('#cfmd');$('#cfmT').textContent=title;$('#cfmM').textContent=msg;$('#cfmOk').textContent=ok;d.returnValue='';
  const done=()=>{d.removeEventListener('close',done);res(d.returnValue==='yes')};d.addEventListener('close',done);d.showModal();d.querySelector('[value=no]').focus()})}
