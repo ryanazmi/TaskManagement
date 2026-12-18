@@ -1346,10 +1346,11 @@ const msnap=v=>Math.round(v/5)*5;
 function lnD(e){if(e.t==='line')return `M${e.x1} ${e.y1}L${e.x2} ${e.y2}`;const a=mEl(e.a),b=mEl(e.b);if(!a||!b)return '';const [ax,ay]=ctr(a),[bx,by]=ctr(b);
  return e.style==='vh'?`M${ax} ${ay}V${by}H${bx}`:e.style==='hv'?`M${ax} ${ay}H${bx}V${by}`:`M${ax} ${ay}L${bx} ${by}`}
 function txSvg(t,cx,cy,fs,col,vert,bold){if(t==null||t==='')return '';const L=String(t).split('\n'),lh=fs*1.15;
- return `<text x="${cx}" y="${cy}" font-size="${fs}" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif"${bold?' font-weight="bold"':''}${vert?` transform="rotate(-90 ${cx} ${cy})"`:''}>${L.map((l,i)=>`<tspan x="${cx}" dy="${i?lh:-(L.length-1)*lh/2}">${esc(l)}</tspan>`).join('')}</text>`}
+ return `<text x="${cx}" y="${cy}" font-size="${fs}" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif"${bold?' font-weight="bold"':''}${vert?` transform="rotate(-90 ${cx} ${cy})"`:''}>${L.map((l,i)=>`<tspan x="${cx}" dy="${i?lh:-(L.length-1)*lh/2}">${esc(l).replace('\u0001',`<tspan fill="#d11a2a" font-weight="bold" font-size="${fs*1.25}">✖</tspan>`)}</tspan>`).join('')}</text>`}
 function shSvg(e,ed){const [cx,cy]=ctr(e);let s='';
  if(e.t==='box'){const p=e.pid&&ptOf(e.pid);let tx=e.text,col=e.color,bold=false;
   if(p){const v=String(p.val||'').trim();if(!v&&(p.pre==='NA'||p.pre==='X'))tx=p.pre;else if(!v){tx=ed?`${p.pre?p.pre+' · ':''}T${G.pts.indexOf(p)+1}`:'';col='#b3abc9'}else{tx=ptTxt(p);if(gRes(p)===false){col='#c1121f';bold=true}}}
+  if(p&&p.pre==='X'&&/^X/.test(tx))tx='\u0001'+tx.slice(1);
   s=`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${e.fill}" stroke="#222" stroke-width="1.2"/>`+txSvg(tx,cx,cy,e.fs,col,e.h>e.w*1.4,bold)}
  else if(e.t==='circ')s=`<ellipse cx="${cx}" cy="${cy}" rx="${e.w/2}" ry="${e.h/2}" fill="${e.fill}" stroke="#333" stroke-width="1.2"/>`+txSvg(e.text,cx,cy,e.fs,e.color,false,false);
  else if(e.t==='text')s=(ed?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="transparent"/>`:'')+txSvg(e.text,cx,cy,e.fs,e.color,false,e.bold);
@@ -1397,7 +1398,7 @@ function mProp(){const P=$('#mpProp');if(!P||!isMap())return;const L=[...MS].map
  const e=L[0],p=e.pid&&ptOf(e.pid);let h='';
  if(p){const i=G.pts.indexOf(p);
   h+=`<p class="mph"><b>Titik ${i+1}</b> · terhubung ke tabel titik pengukuran</p><label>No. titik<span class="r2"><input data-mk="no" type="number" min="1" max="${G.pts.length}" value="${i+1}" inputmode="numeric" aria-label="Nomor titik"><small class="mph" style="align-self:center;white-space:nowrap">dari ${G.pts.length}</small></span></label><label>Titik pengukuran<input data-mk="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. LC1 atas kiri"></label>
-  <label>Keterangan di depan nilai<select data-mk="pre">${PRE.map(o=>`<option value="${o}"${o===(p.pre||'')?' selected':''}>${o?`${o} — tampil “${o} : nilai”`:'Tanpa keterangan'}</option>`).join('')}</select></label>
+  <label>Keterangan di depan nilai<select data-mk="pre">${PRE.map(o=>`<option value="${o}"${o===(p.pre||'')?' selected':''}>${o==='X'?'X — ikon ✖ merah':o?`${o} — tampil “${o} : nilai”`:'Tanpa keterangan'}</option>`).join('')}</select></label>
   <label>Nilai (Ω)<span class="r2"><input data-mk="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"><button class="btn gh sm" data-ma="na" type="button">NA</button></span></label>
   <div class="ph">${p.photo?`<span class="thb"><img src="${p.photo}" alt="Foto titik ${i+1}" data-ma="ph"></span><small class="mph">Ketuk foto untuk mengganti</small>`:`<button class="cam" type="button" data-ma="ph" aria-label="Ambil foto nilai titik ${i+1}"><i class="ri-camera-line"></i></button><small class="mph">Foto nilai</small>`}</div>`}
  else if(!LN(e)&&e.t!=='gnd')h+=`<label>Teks<textarea data-mk="text" rows="2">${esc(e.text||'')}</textarea></label>`;
