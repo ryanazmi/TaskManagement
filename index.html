@@ -79,7 +79,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .fg label.w{grid-column:1/-1}
 .fg input,.fg select,.fg textarea,.ptr input,.ptr select{height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff;color:var(--ink);width:100%}
 .fg textarea{height:auto;min-height:84px;padding:10px;font:inherit;font-size:15px;resize:vertical}
-.pth,.ptr{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1.1fr) 76px 70px 96px 64px minmax(0,1fr) 76px;gap:8px;align-items:center}
+.pth,.ptr{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1.1fr) 64px 76px 70px 96px 64px minmax(0,1fr) 76px;gap:8px;align-items:center}
 .pth{font-size:12px;font-weight:600;color:var(--mut);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .ptr{padding:8px 0;border-bottom:1px solid var(--line)}
 .ptr .no{font-weight:600;color:var(--mut);text-align:center}
@@ -94,14 +94,14 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
  .ptr .no{grid-row:span 3;align-self:start;padding-top:22px}
  .ptr label{display:grid;gap:3px}.ptr .ml{display:block;font-size:12px;color:var(--mut)}
  .ptr label:nth-of-type(1){grid-column:2/-1}
- .ptr label:nth-of-type(5){grid-column:2/4}
+ .ptr label:nth-of-type(6){grid-column:2/4}
  .ptr .res{align-self:end;padding:11px 4px}.ptr .pa{align-self:end;justify-content:flex-end}
  .ptr .ph{align-self:end}
 }
 @container (max-width:460px){
  .ptr{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}
  .ptr .no{grid-row:span 5}
- .ptr label:nth-of-type(5){grid-column:2/-1}
+ .ptr label:nth-of-type(6){grid-column:2/-1}
  .ptr .pa{grid-column:2/-1}
  .ptr .ph{grid-column:2/-1}
  .ptr input,.ptr select{font-size:16px}
@@ -574,7 +574,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <div class="mpb"><div class="mpw" id="mpW" tabindex="0"><svg id="mpSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600"></svg></div><div class="mpp" id="mpProp"></div></div>
         </div></div>
         <div class="card" style="margin-top:20px"><h2>Nilai grounding per titik <small id="grCnt"></small></h2><div class="bd">
-          <div class="pth"><span>No</span><span>Titik pengukuran</span><span>Jenis</span><span>Nilai (Ω)</span><span>Batas (Ω)</span><span>Hasil</span><span>Foto</span><span>Keterangan</span><span></span></div>
+          <div class="pth"><span>No</span><span>Titik pengukuran</span><span>Jenis</span><span>Ket.</span><span>Nilai (Ω)</span><span>Batas (Ω)</span><span>Hasil</span><span>Foto</span><span>Keterangan</span><span></span></div>
           <div id="grPts"></div>
           <button class="btn gh sm" id="grAdd" type="button" style="margin-top:12px"><i class="ri-add-line"></i>Tambah titik</button>
         </div></div>
@@ -1146,13 +1146,15 @@ $('#dAddP').onclick=()=>openPm(null,selDay);
 /* ---------- Mapping area (editor gambar) ---------- */
 const MW=1000,PHC=new Map();
 let MS=new Set(),mTool='sel',mFrom=null,mDrag=null,mZ=1,UND=[],RED=[],mFoc=false;
+const PRE=['','LC','T'];
+function ptTxt(p,unit=true){const v=String(p.val||'').trim();if(!v)return '';return (p.pre?p.pre+' : ':'')+v+(unit&&num(v)!=null?' Ω':'')}
 function mid(){return 'm'+Math.random().toString(36).slice(2,9)}
 function wbLayout(n=6,sample=false){
  const E=[],P=[],C=[];let k=0;
  const VA=['0,012','0,010','0,015','0,021','0,018','0,009','0,024','0,033','0,016','0,011','0,014','0,020'];
  const V=()=>sample?VA[(k++)%VA.length]:'';
  const box=(cx,cy,w,h,o={})=>{const e={id:mid(),t:'box',x:cx-w/2,y:cy-h/2,w,h,text:'',fill:'#ffffff',color:'#111111',fs:11,...o};E.push(e);return e};
- const pt=(cx,cy,w,h,loc,type,val)=>{const p={id:mid(),loc,type,val:val??V(),max:'',note:''};P.push(p);return box(cx,cy,w,h,{pid:p.id})};
+ const pt=(cx,cy,w,h,loc,type,val,pre='')=>{const p={id:mid(),loc,type,pre,val:val??V(),max:'',note:''};P.push(p);return box(cx,cy,w,h,{pid:p.id})};
  const lbl=(cx,cy,w,text)=>box(cx,cy,w,22,{text,fill:'#8a8f98',color:'#ffffff'});
  const circ=(cx,cy)=>{const e={id:mid(),t:'circ',x:cx-11,y:cy-11,w:22,h:22,text:'',fill:'#9aa0a6',color:'#111111',fs:10};E.push(e);return e};
  const gnd=(cx,cy,flip)=>{const e={id:mid(),t:'gnd',x:cx-10,y:cy-9,w:20,h:18,color:'#111111',flip:!!flip};E.push(e);return e};
@@ -1162,8 +1164,8 @@ function wbLayout(n=6,sample=false){
  for(let i=0;i<n;i++){const x=X(i);
   lbl(x,40,44,'LC'+(i+1));lbl(x,500,44,'LC'+(i+1));nt[i]=circ(x,180);nb[i]=circ(x,360);
   for(const [s,d] of [[-1,'kiri'],[1,'kanan']]){
-   cn(pt(x+s*17,110,26,80,`LC${i+1} atas ${d}`,'Load cell'),nt[i],'vh');
-   cn(pt(x+s*17,430,26,80,`LC${i+1} bawah ${d}`,'Load cell'),nb[i],'vh')}
+   const pf=s<0?'LC':'T';cn(pt(x+s*17,110,26,80,`LC${i+1} atas ${d}`,'Load cell',undefined,pf),nt[i],'vh');
+   cn(pt(x+s*17,430,26,80,`LC${i+1} bawah ${d}`,'Load cell',undefined,pf),nb[i],'vh')}
   const v=pt(x,270,26,80,`LC${i+1} atas–bawah`,'Top baseplate');cn(nt[i],v);cn(v,nb[i])}
  for(let i=0;i<n-1;i++){const x=(X(i)+X(i+1))/2;
   const a=pt(x,180,70,24,`LC${i+1}–LC${i+2} atas`,'Antar load cell');cn(nt[i],a);cn(a,nt[i+1]);
@@ -1256,13 +1258,13 @@ ${(()=>{const X=T().extra.filter(f=>!f.noDoc&&!f.mapOnly);let r='';for(let i=0;i
 <tr><td>Alat ukur</td><td>${e('tool')}</td><td>No. seri alat</td><td>${e('serial')}</td></tr>
 <tr><td>Kondisi cuaca / tanah</td><td>${e('weather')}</td><td>Standar acuan</td><td>${e('stdRef')} (maks. ${fmtO(G.std)} Ω)</td></tr></table>
 <table><thead><tr><th class="c" style="width:34px">No</th><th>Titik pengukuran</th><th>Jenis grounding</th><th class="n">Nilai terukur (Ω)</th><th class="n">Batas maks. (Ω)</th><th class="c">Hasil</th><th>Keterangan</th></tr></thead><tbody>
-${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p.loc)||'–'}</td><td>${esc(p.type)}</td><td class="n">${fmtO(p.val)}</td><td class="n">${fmtO(gMax(p))}</td><td class="c ${r===true?'ok':r===false?'ng':''}">${r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}</td><td>${esc(p.note)}</td></tr>`}).join('')}
+${P.map((p,i)=>{const r=gRes(p);return `<tr><td class="c">${i+1}</td><td>${esc(p.loc)||'–'}</td><td>${esc(p.type)}</td><td class="n">${p.pre&&String(p.val||'').trim()?esc(p.pre)+' : ':''}${fmtO(p.val)}</td><td class="n">${fmtO(gMax(p))}</td><td class="c ${r===true?'ok':r===false?'ng':''}">${r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}</td><td>${esc(p.note)}</td></tr>`}).join('')}
 </tbody></table>
 <p class="sum">Jumlah titik: <b>${P.length}</b> · Memenuhi: <b class="ok">${ok}</b> · Tidak memenuhi: <b class="ng">${ng}</b>${P.length-ok-ng?` · Belum diisi: <b>${P.length-ok-ng}</b>`:''}</p>
 <h3>Kesimpulan</h3><div class="tx">${esc(G.concl)}</div>
 <h3>Rekomendasi</h3><div class="tx">${esc(G.reco)}</div>
 <div class="sg"><div>Diperiksa oleh,<div class="ln">${e('insp')}</div>${esc(G.inspRole)}</div><div>Disetujui oleh,<div class="ln">${e('appr')}</div>${esc(G.apprRole)}</div></div>
-${(()=>{const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`Titik ${i+1} · ${esc(p.loc)||'–'} · ${fmtO(p.val)} Ω`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi rekomendasi ${j+1}`}))];
+${(()=>{const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`Titik ${i+1} · ${esc(p.loc)||'–'} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi rekomendasi ${j+1}`}))];
   return A.length?`<div class="att"><h3>Lampiran dokumentasi</h3><div class="ag">${A.map(a=>`<figure><img src="${a.src}" alt=""><figcaption>${a.cap}</figcaption></figure>`).join('')}</div></div>`:''})()}
 <div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
 function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
@@ -1273,6 +1275,7 @@ function grRenderDoc(){$('#grDoc').innerHTML=docHtml();requestAnimationFrame(grF
 function grRenderPts(){G.pts.forEach(p=>{if(!p.id)p.id=mid()});ensureLink();$('#grPts').innerHTML=G.pts.map((p,i)=>`<div class="ptr" data-i="${i}"><span class="no">${i+1}</span>
   <label><span class="ml">Titik pengukuran</span><input data-p="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. Panel MDP lt. 1"></label>
   <label><span class="ml">Jenis</span><select data-p="type">${[...new Set([...T().types,p.type])].map(t=>`<option${t===p.type?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  <label><span class="ml">Ket.</span><select data-p="pre" aria-label="Keterangan nilai">${PRE.map(o=>`<option value="${o}"${o===(p.pre||'')?' selected':''}>${o||'–'}</option>`).join('')}</select></label>
   <label><span class="ml">Nilai (Ω)</span><input data-p="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"></label>
   <label><span class="ml">Batas (Ω)</span><input data-p="max" value="${esc(p.max)}" inputmode="decimal" maxlength="8" placeholder="${esc(G.std||'5')}"></label>
   <span class="res"></span>
@@ -1346,7 +1349,7 @@ function txSvg(t,cx,cy,fs,col,vert,bold){if(t==null||t==='')return '';const L=St
  return `<text x="${cx}" y="${cy}" font-size="${fs}" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Arial,Helvetica,sans-serif"${bold?' font-weight="bold"':''}${vert?` transform="rotate(-90 ${cx} ${cy})"`:''}>${L.map((l,i)=>`<tspan x="${cx}" dy="${i?lh:-(L.length-1)*lh/2}">${esc(l)}</tspan>`).join('')}</text>`}
 function shSvg(e,ed){const [cx,cy]=ctr(e);let s='';
  if(e.t==='box'){const p=e.pid&&ptOf(e.pid);let tx=e.text,col=e.color,bold=false;
-  if(p){const v=String(p.val||'').trim();if(!v){tx=ed?`T${G.pts.indexOf(p)+1}`:'';col='#b3abc9'}else{tx=num(v)!=null?v+' Ω':v;if(gRes(p)===false){col='#c1121f';bold=true}}}
+  if(p){const v=String(p.val||'').trim();if(!v){tx=ed?`${p.pre?p.pre+' · ':''}T${G.pts.indexOf(p)+1}`:'';col='#b3abc9'}else{tx=ptTxt(p);if(gRes(p)===false){col='#c1121f';bold=true}}}
   s=`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${e.fill}" stroke="#222" stroke-width="1.2"/>`+txSvg(tx,cx,cy,e.fs,col,e.h>e.w*1.4,bold)}
  else if(e.t==='circ')s=`<ellipse cx="${cx}" cy="${cy}" rx="${e.w/2}" ry="${e.h/2}" fill="${e.fill}" stroke="#333" stroke-width="1.2"/>`+txSvg(e.text,cx,cy,e.fs,e.color,false,false);
  else if(e.t==='text')s=(ed?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="transparent"/>`:'')+txSvg(e.text,cx,cy,e.fs,e.color,false,e.bold);
@@ -1394,6 +1397,7 @@ function mProp(){const P=$('#mpProp');if(!P||!isMap())return;const L=[...MS].map
  const e=L[0],p=e.pid&&ptOf(e.pid);let h='';
  if(p){const i=G.pts.indexOf(p);
   h+=`<p class="mph"><b>Titik ${i+1}</b> · terhubung ke tabel titik pengukuran</p><label>No. titik<span class="r2"><input data-mk="no" type="number" min="1" max="${G.pts.length}" value="${i+1}" inputmode="numeric" aria-label="Nomor titik"><small class="mph" style="align-self:center;white-space:nowrap">dari ${G.pts.length}</small></span></label><label>Titik pengukuran<input data-mk="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. LC1 atas kiri"></label>
+  <label>Keterangan di depan nilai<select data-mk="pre">${PRE.map(o=>`<option value="${o}"${o===(p.pre||'')?' selected':''}>${o?`${o} — tampil “${o} : nilai”`:'Tanpa keterangan'}</option>`).join('')}</select></label>
   <label>Nilai (Ω)<span class="r2"><input data-mk="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"><button class="btn gh sm" data-ma="na" type="button">NA</button></span></label>
   <div class="ph">${p.photo?`<span class="thb"><img src="${p.photo}" alt="Foto titik ${i+1}" data-ma="ph"></span><small class="mph">Ketuk foto untuk mengganti</small>`:`<button class="cam" type="button" data-ma="ph" aria-label="Ambil foto nilai titik ${i+1}"><i class="ri-camera-line"></i></button><small class="mph">Foto nilai</small>`}</div>`}
  else if(!LN(e)&&e.t!=='gnd')h+=`<label>Teks<textarea data-mk="text" rows="2">${esc(e.text||'')}</textarea></label>`;
@@ -1419,7 +1423,7 @@ function mDel(){if(!MS.size)return;const pre=snapStr();mSnap(pre);const n=MS.siz
 function mDup(){const L=[...MS].map(mEl).filter(Boolean);if(!L.length)return;mSnap();const map={},N=[];
  for(const e of L){if(e.t==='conn')continue;const c={...e,id:mid()};map[e.id]=c.id;
   if(e.t==='line'){c.x1+=15;c.y1+=15;c.x2+=15;c.y2+=15}else{c.x+=15;c.y+=15}
-  if(e.pid){const p=ptOf(e.pid);const q={id:mid(),loc:(p?.loc||'Titik')+' (salinan)',type:p?.type||T().types[0],val:'',max:p?.max||'',note:''};G.pts.push(q);c.pid=q.id}
+  if(e.pid){const p=ptOf(e.pid);const q={id:mid(),loc:(p?.loc||'Titik')+' (salinan)',type:p?.type||T().types[0],pre:p?.pre||'',val:'',max:p?.max||'',note:''};G.pts.push(q);c.pid=q.id}
   G.map.els.push(c);N.push(c.id)}
  for(const e of L)if(e.t==='conn'&&map[e.a]&&map[e.b]){const c={...e,id:mid(),a:map[e.a],b:map[e.b]};G.map.els.push(c);N.push(c.id)}
  MS=new Set(N);mAfter()}
@@ -1479,7 +1483,7 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
  P.addEventListener('input',e=>{const t=e.target,k=t.dataset.mk;if(!k||k==='no')return;
   if(k==='h'){G.map.h=+t.value;mRender();grDocLater();gSave();return}
   for(const el of [...MS].map(mEl).filter(Boolean)){const p=el.pid&&ptOf(el.pid);
-   if(k==='loc'||k==='val'){if(p){p[k]=t.value;const r=document.querySelector(`#grPts [data-i="${G.pts.indexOf(p)}"] [data-p=${k}]`);if(r)r.value=t.value}}
+   if(k==='loc'||k==='val'||k==='pre'){if(p){p[k]=t.value;const r=document.querySelector(`#grPts [data-i="${G.pts.indexOf(p)}"] [data-p=${k}]`);if(r)r.value=t.value}}
    else if(k==='ew'){if(+t.value>=6)el.w=+t.value}else if(k==='eh'){if(+t.value>=6)el.h=+t.value}
    else if(k==='fs'||k==='sw'){if(+t.value>0)el[k]=+t.value}
    else if(k==='dash'||k==='bold'||k==='flip')el[k]=!!t.value;
@@ -1504,7 +1508,7 @@ function mdRender(){if(!$('#mdSel'))return;const cur=MD.find(d=>d.id===G.mapDesi
  $('#mdSel').innerHTML=`<option value="">— Desain baru (belum disimpan) —</option>`+[...MD].sort((a,b)=>a.name.localeCompare(b.name,'id')).map(d=>`<option value="${d.id}"${d.id===G.mapDesign?' selected':''}>${esc(d.name)} · ${d.pts.length} titik</option>`).join('');
  if(document.activeElement!==$('#mdName'))$('#mdName').value=cur?cur.name:(G.mapDesignName||'');
  document.querySelector('[data-md=del]').disabled=!cur;document.querySelector('[data-md=save]').innerHTML=`<i class="ri-save-3-line"></i>${cur?'Simpan perubahan':'Simpan'}`}
-const mdSnap=()=>({h:G.map.h||600,els:JSON.parse(JSON.stringify(G.map.els)),pts:G.pts.map(p=>({id:p.id,loc:p.loc,type:p.type,max:p.max||''}))});
+const mdSnap=()=>({h:G.map.h||600,els:JSON.parse(JSON.stringify(G.map.els)),pts:G.pts.map(p=>({id:p.id,loc:p.loc,type:p.type,pre:p.pre||'',max:p.max||''}))});
 $('#mdName').addEventListener('input',e=>{G.mapDesignName=e.target.value;gSave()});
 $('#mpDs').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const m=b.dataset.md,name=$('#mdName').value.trim(),cur=MD.find(d=>d.id===G.mapDesign);
  if(m==='del'){if(!cur)return;const i=MD.indexOf(cur);MD.splice(i,1);mdSave();G.mapDesign=null;G.mapDesignName='';mdRender();gSave();
@@ -1520,12 +1524,12 @@ $('#mdSel').addEventListener('change',e=>{const id=e.target.value,prevD=G.mapDes
  const d=MD.find(x=>x.id===id);if(!d)return;const pre=snapStr();mSnap(pre);
  const old=new Map(G.pts.map(p=>[p.loc,p]));
  G.map.els=JSON.parse(JSON.stringify(d.els));G.map.h=d.h;
- G.pts=d.pts.map(t=>{const o=old.get(t.loc),q={id:t.id,loc:t.loc,type:t.type,max:t.max||'',val:o?.val||'',note:o?.note||''};if(o?.photo)q.photo=o.photo;return q});
+ G.pts=d.pts.map(t=>{const o=old.get(t.loc),q={id:t.id,loc:t.loc,type:t.type,pre:t.pre||'',max:t.max||'',val:o?.val||'',note:o?.note||''};if(o?.photo)q.photo=o.photo;return q});
  G.mapDesign=d.id;G.mapDesignName=d.name;MS.clear();mAfter();mdRender();
  toast(`Desain “${d.name}” dibuka`,()=>{restore(pre);G.mapDesign=prevD;G.mapDesignName=prevN;mdRender();gSave()})});
 function mapDocHtml(){const e=k=>esc(G[k]||'')||'…………',P=G.pts,ok=P.filter(p=>gRes(p)===true).length,ng=P.filter(p=>gRes(p)===false).length,na=P.filter(isNA).length;
  const meta=[[T().siteL,G.site],['Area',G.area],['Alat ukur',[G.tool,G.serial].filter(Boolean).join(' · ')],['Metode',G.method]].filter(x=>x[1]).map(x=>`${esc(x[0])}: <b>${esc(x[1])}</b>`).join(' &nbsp;·&nbsp; ');
- const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`${esc(p.loc)||'Titik '+(i+1)} · ${esc(p.val||'–')}${num(p.val)!=null?' Ω':''}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi ${j+1}`}))];
+ const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`${esc(p.loc)||'Titik '+(i+1)} · ${esc(ptTxt(p)||'–')}`}:null).filter(Boolean),...G.recPh.map((x,j)=>({src:x,cap:`Dokumentasi ${j+1}`}))];
  return `<div class="mh"><div class="mlg">${e('comp')}</div><div class="mtt">${esc(T().title)}${G.dept?`<small>${esc(G.dept)}</small>`:''}</div><div class="mno">No:<br><b>${e('docNo')}</b></div></div>
 <div class="msec"><b>${esc(G.section||'')}</b>${G.std1||G.std2?`<div class="mstd">${[G.std1,G.std2].filter(Boolean).map(esc).join('<br>')}</div>`:''}<div>Date: ${dLong(G.date)}</div>${meta?`<div class="mmeta">${meta}</div>`:''}</div>
 <div class="msvg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MW} ${G.map.h||600}">${mapSvg(false)}</svg></div>
