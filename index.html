@@ -72,6 +72,8 @@ tr.addsub td{padding-top:6px;padding-bottom:10px}
 .rmk:hover{border-color:var(--line)}.rmk:focus{outline:0;border-color:var(--pri);background:#fff}
 dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:15px/1.5 Consolas,ui-monospace,monospace;background:var(--bg);color:var(--ink);resize:vertical;min-height:80px}
 .tplsel{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+.tplr{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+#grQ{min-width:0}
 .tplsel select{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:#fff;color:var(--ink);min-width:260px}
 .gr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -528,7 +530,10 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <!-- PM REPORT TOOLS -->
   <section id="v-laporan-pm" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>PM Report Tools</h1><p>Isi data, lihat pratinjau, lalu unduh dokumen dari template.</p></div>
-      <label class="tplsel">Template dokumen<select id="grTpl"></select></label></div>
+      <div class="tplr"><label class="tplsel">Template dokumen<select id="grTpl"></select></label>
+      <label class="tplsel">Kompres foto<select id="grQ"><option value="kecil">Kecil · maks 800 px, paling hemat</option><option value="sedang">Sedang · maks 1280 px</option><option value="tinggi">Tinggi · maks 1920 px, paling tajam</option></select></label>
+      <button class="btn gh sm" id="grRe" type="button" title="Kompres ulang semua foto dengan pengaturan ini"><i class="ri-image-edit-line"></i>Kompres ulang</button></div></div>
+    <p class="note" id="grPhInfo" style="margin:-6px 0 14px"></p>
     <div class="gr" id="grG">
       <div class="grf">
         <div class="card"><h2>Informasi pengecekan <button class="btn gh sm" id="grSample" type="button">Isi contoh</button></h2><div class="bd fg" id="grInfo">
@@ -1271,7 +1276,7 @@ ${(()=>{const A=[...P.map((p,i)=>p.photo?{src:p.photo,cap:`Titik ${i+1} · ${esc
 <div class="ft">Dibuat dengan PM Report Tools · ${dLong(TD)}</div>`}
 function grFit(){const w=$('#grW'),sc=$('#grS');if(!w||!w.clientWidth)return;const d=$('#grDoc');d.style.minHeight='0';const msv=d.querySelector('.msvg svg');if(msv){msv.style.maxHeight='';const over=d.offsetHeight-120-1002;if(over>0&&over<420){const h=msv.getBoundingClientRect().height/(parseFloat(getComputedStyle($('#grS')).transform.split(',')[3])||1);msv.style.maxHeight=Math.max(240,Math.floor(h-over-6))+'px'}}const pg=Math.max(1,Math.ceil((d.offsetHeight-120)/1002));d.style.minHeight=(pg*1002+120)+'px';$('#grPg').textContent=`A4 (210 × 297 mm) · ${pg} halaman`;const k=Math.min(1,(w.clientWidth-32)/794);sc.style.transform=`scale(${k})`;sc.style.height=($('#grDoc').offsetHeight*k)+'px'}
 const grRO=new ResizeObserver(()=>grFit());grRO.observe($('#grW'));
-function grRenderDoc(){$('#grDoc').innerHTML=docHtml();requestAnimationFrame(grFit);
+function grRenderDoc(){$('#grDoc').innerHTML=docHtml();phInfo();requestAnimationFrame(grFit);
   const ok=G.pts.filter(p=>gRes(p)===true).length,ng=G.pts.filter(p=>gRes(p)===false).length,cnt=`${G.pts.length} titik · ${ok} memenuhi · ${ng} tidak memenuhi`;$('#grCnt').textContent=cnt;$('#mpCnt').textContent=cnt;
   G.pts.forEach((p,i)=>{const c=document.querySelector(`#grPts [data-i="${i}"] .res`);if(c){const r=gRes(p);c.className='res '+(r===true?'ok':r===false?'ng':'');c.textContent=r===true?'Memenuhi':r===false?'Tidak memenuhi':'–'}})}
 function grRenderPts(){G.pts.forEach(p=>{if(!p.id)p.id=mid()});ensureLink();$('#grPts').innerHTML=G.pts.map((p,i)=>`<div class="ptr" data-i="${i}"><span class="no">${i+1}</span>
@@ -1305,18 +1310,29 @@ $('#grPts').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');i
   else{if(G.pts.length<2){G.pts[0]={loc:'',type:GTYPES0(),val:'',max:'',note:''}}else{G.pts.splice(i,1);toast('Titik dihapus',()=>{G.pts.splice(i,0,p);grRenderPts();gSave()})}}
   grRenderPts();gSave()});
 let camTarget=null;
-function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
-  im.onload=()=>{const M=960,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.72))};
-  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+const QP={kecil:{m:800,q:.6},sedang:{m:1280,q:.7},tinggi:{m:1920,q:.82}};let QK='sedang';try{const q=localStorage.getItem('taskly.photoq.v1');if(QP[q])QK=q}catch(e){}
+const dBytes=d=>Math.round((d.length-d.indexOf(',')-1)*.75);
+const fSize=b=>b>=1048576?(b/1048576).toLocaleString('id-ID',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024))+' KB';
+function shrink(file){return new Promise((ok,no)=>{const u=typeof file==='string'?file:URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const {m:M,q}=QP[QK],k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);if(typeof file!=='string')URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};
+  im.onerror=()=>{if(typeof file!=='string')URL.revokeObjectURL(u);no()};im.src=u})}
+function allPh(){return [...G.pts.filter(p=>p.photo).map(p=>p.photo),...G.recPh]}
+function phInfo(){const A=allPh(),t=A.reduce((a,d)=>a+dBytes(d),0);$('#grPhInfo').textContent=A.length?`${A.length} foto · total ${fSize(t)} setelah dikompres · pengaturan: ${$('#grQ').selectedOptions[0]?.textContent.split(' ·')[0]||''}`:'Foto yang diunggah otomatis dikompres (diperkecil dan dijadikan JPEG) sebelum disimpan.'}
+$('#grQ').value=QK;
+$('#grQ').addEventListener('change',e=>{QK=e.target.value;try{localStorage.setItem('taskly.photoq.v1',QK)}catch(_){}phInfo();toast('Foto berikutnya dikompres dengan pengaturan ini. Tekan “Kompres ulang” untuk foto yang sudah ada')});
+$('#grRe').onclick=async()=>{const A=allPh();if(!A.length)return toast('Belum ada foto');const b0=A.reduce((a,d)=>a+dBytes(d),0);let b1=0;
+  try{for(const p of G.pts)if(p.photo){const d=await shrink(p.photo);if(dBytes(d)<dBytes(p.photo))p.photo=d}
+   for(let j=0;j<G.recPh.length;j++){const d=await shrink(G.recPh[j]);if(dBytes(d)<dBytes(G.recPh[j]))G.recPh[j]=d}}catch(_){return toast('Ada foto yang tidak bisa diproses')}
+  b1=allPh().reduce((a,d)=>a+dBytes(d),0);renderRecPh();grRenderPts();gSave();phInfo();toast(b1<b0?`Foto dikompres ulang: ${fSize(b0)} → ${fSize(b1)}`:'Foto sudah sekecil pengaturan ini')};
 function renderRecPh(){$('#grRecPh').innerHTML=G.recPh.map((x,j)=>`<span class="thb"><img src="${x}" alt="Dokumentasi ${j+1}"><button class="x" type="button" data-rmrec="${j}" aria-label="Hapus foto">×</button></span>`).join('')}
 document.querySelector('.recph').addEventListener('click',e=>{
   if(e.target.closest('[data-cam]')){camTarget={rec:true};$('#grCam').multiple=true;$('#grCam').click();return}
   const x=e.target.closest('[data-rmrec]');if(x){const j=+x.dataset.rmrec,ph=G.recPh.splice(j,1)[0];renderRecPh();grRenderDoc();gSave();toast('Foto dihapus',()=>{G.recPh.splice(j,0,ph);renderRecPh();grRenderDoc();gSave()})}});
 $('#grCam').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!camTarget)return;
-  try{for(const f of camTarget.rec?fs:fs.slice(0,1)){const d=await shrink(f);if(camTarget.rec)G.recPh.push(d);else G.pts[camTarget.i].photo=d}}
+  let b0=0,b1=0;try{for(const f of camTarget.rec?fs:fs.slice(0,1)){const d=await shrink(f);b0+=f.size;b1+=dBytes(d);if(camTarget.rec)G.recPh.push(d);else G.pts[camTarget.i].photo=d}}
   catch(_){return toast('Gambar tidak bisa dibaca')}
-  camTarget.rec?(renderRecPh(),grRenderDoc()):grRenderPts();gSave();toast('Foto ditambahkan ke lampiran')});
+  camTarget.rec?(renderRecPh(),grRenderDoc()):grRenderPts();gSave();phInfo();toast(`Foto dikompres: ${fSize(b0)} → ${fSize(b1)}`)});
 $('#grAdd').onclick=()=>{const l=G.pts.at(-1);if(isMap())mSnap();G.pts.push({id:mid(),loc:isMap()?`Titik ${G.pts.length+1}`:'',type:l?.type||GTYPES0(),val:'',max:'',note:''});grRenderPts();mProp();gSave();document.querySelector('#grPts .ptr:last-child [data-p=loc]').focus()};
 $('#grAuto').onclick=()=>{const P=G.pts,okL=P.filter(p=>gRes(p)===true),ngL=P.filter(p=>gRes(p)===false),em=P.length-okL.length-ngL.length-P.filter(isNA).length;
   if(!okL.length&&!ngL.length)return toast('Isi nilai grounding terlebih dahulu');
@@ -1329,11 +1345,11 @@ $('#grSample').onclick=()=>{const keep=JSON.stringify(G);G={...gBlank(),insp:PEO
 $('#grTpl').addEventListener('change',e=>{gSaveNow();TK=e.target.value;try{localStorage.setItem('taskly.tpl.cur',TK)}catch(_){}loadG();renderGr();toast(`Template: ${T().name}`)});
 $('#grReset').onclick=()=>{const keep=JSON.stringify(G);G=gBlank();MS.clear();UND=[];RED=[];renderGr();gSave();toast('Form dikosongkan',()=>{G=JSON.parse(keep);renderGr();gSave()})};
 let DL=null;
-(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}if(!DL){$('#grDl').hidden=true;$('#grNote').textContent='Draft tersimpan otomatis di browser ini. Tombol unduh hanya tersedia saat artifact dibuka di claude.ai.'}})();
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}})();
 $('#grDl').onclick=async()=>{
-  if(!DL)return toast('Unduhan tidak tersedia di tampilan ini');
   const name=`${T().file}-${(G.site||'lokasi').replace(/[^\w\-]+/g,'-')}-${G.date||TD}.html`;
   const html=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${esc(G.docNo||T().name)}</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;padding:16px 0;background:#e9e7ef}.doc{width:210mm;min-height:297mm;padding:16mm;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media print{body{padding:0;background:#fff}.doc{width:auto;min-height:0;padding:0;margin:0;box-shadow:none}}${DOCCSS}</style></head><body><div class="doc">${docHtml()}</div></body></html>`;
+  if(!DL){try{const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Dokumen diunduh — buka lalu cetak / simpan sebagai PDF')}catch(e){toast('Gagal mengunduh dokumen')}return}
   try{await DL.save({filename:name,data:html});toast('Dokumen diunduh — buka lalu cetak / simpan sebagai PDF')}
   catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka artifact di browser komputer untuk mengunduh':'Gagal mengunduh dokumen')}};
 {const st=document.createElement('style');st.textContent=DOCCSS;document.head.append(st)}
