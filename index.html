@@ -76,6 +76,12 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .lgf{grid-column:1/-1;display:grid;gap:6px}.lgl{font-size:13px;font-weight:500;color:var(--mut)}.lgl small{font-weight:400}
 .lgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgr .dl{color:#c1121f}
 .adm{max-width:720px}
+.ast td{vertical-align:middle}.ast .aph{width:64px}.ast .aph img,.ast .aph span{width:56px;height:56px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--pri2);font-size:22px;border:1px solid var(--line);cursor:pointer}
+.ast .aid{font-weight:600;color:var(--pri2);white-space:nowrap}.ast .anm{font-weight:600;min-width:160px}.ast .asp{min-width:180px;max-width:280px;white-space:pre-wrap;font-size:13px;color:var(--mut)}.ast .mono{font-family:Consolas,ui-monospace,monospace;font-size:13px;white-space:nowrap}
+.ast .aa{white-space:nowrap;text-align:right}
+.asph{grid-column:1/-1;display:flex;gap:14px;align-items:center}.asbox{width:110px;height:110px;border:1px dashed #b9a8f5;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--mut);font-size:12px;text-align:center;overflow:hidden;flex:none}
+.asbox img{width:100%;height:100%;object-fit:cover}.asbt{display:grid;gap:8px;justify-items:start}.asbt small{color:var(--mut);font-size:12px}.asbt .dl{color:#c1121f}
+@media(max-width:700px){.ast .aph{width:auto}.stack.ast td.aa{text-align:left;display:flex;gap:6px}}
 .lgb{height:72px;min-width:180px;max-width:280px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;padding:4px 8px;font-size:12px;color:var(--mut);background:#fff}
 .lgb img{max-height:60px;max-width:260px;object-fit:contain;display:block}
 #grQ{min-width:0}
@@ -451,6 +457,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <a href="#papan" data-v="papan"><i class="ri-layout-column-line"></i>Papan Kanban</a>
     <a href="#kalender" data-v="kalender"><i class="ri-calendar-2-line"></i>Kalender</a>
     <a href="#laporan-pm" data-v="laporan-pm"><i class="ri-file-chart-line"></i>PM Report Tools</a>
+    <a href="#tagging" data-v="tagging"><i class="ri-qr-code-line"></i>Digital Tagging<span class="ct" id="ctAsset"></span></a>
     <a href="#note" data-v="note"><i class="ri-sticky-note-line"></i>Note<span class="ct" id="ctNote"></span></a>
     <a href="#admin" data-v="admin"><i class="ri-settings-3-line"></i>Admin</a>
   </nav>
@@ -611,6 +618,13 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   </section>
 
   <!-- NOTE -->
+  <section id="v-tagging" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Digital Tagging</h1><p id="asSub">Monitoring asset dan data tag-nya.</p></div><button class="btn" id="asNew" type="button"><i class="ri-add-line"></i>Create asset</button></div>
+    <div class="card"><div class="bd scroll" style="padding:6px 16px">
+      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Nama asset</th><th>Type</th><th>Brand</th><th>Spec</th><th>MC</th><th>SN</th><th>PN</th><th>PR</th><th></th></tr></thead><tbody id="asRows"></tbody></table>
+      <div class="empty" id="asEmpty" hidden></div>
+    </div></div>
+  </section>
   <section id="v-admin" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Admin</h1><p>Pengaturan yang berlaku untuk seluruh aplikasi.</p></div></div>
     <div class="card adm"><h2>Logo kop report</h2><div class="bd"><p class="note" style="margin:0 0 12px">Logo ini dipakai di kiri atas kop semua report di PM Report Tools. Tepi kosong pada gambar dipotong otomatis.</p>
@@ -647,6 +661,19 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <div class="row"><button type="button" class="btn gh" id="cancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
 </form></dialog>
 
+<dialog id="adlg"><form id="afrm" method="dialog">
+  <h2 id="adlgT">Create asset</h2>
+  <div class="w asph"><span class="asbox" id="aPhBox">Belum ada foto</span><span class="asbt"><button type="button" class="btn gh sm" id="aPhBtn"><i class="ri-camera-line"></i>Upload foto barang</button><button type="button" class="btn gh sm dl" id="aPhDel" hidden>Hapus foto</button><small>Foto otomatis dikompres.</small></span><input type="file" id="aPhFile" accept="image/*" capture="environment" hidden></div>
+  <label class="w">Nama asset<input id="aName" required maxlength="120" placeholder="Mis. Indikator timbangan WB Line 7"></label>
+  <label>Type<input id="aType" maxlength="80" placeholder="Mis. Indikator digital"></label>
+  <label>Brand<input id="aBrand" maxlength="80" placeholder="Mis. Mettler Toledo"></label>
+  <label class="w">Spec<textarea id="aSpec" rows="2" maxlength="400" placeholder="Spesifikasi singkat" style="font:inherit;font-size:15px"></textarea></label>
+  <label>MC<input id="aMc" maxlength="60"></label>
+  <label>SN<input id="aSn" maxlength="60" placeholder="Serial number"></label>
+  <label>PN<input id="aPn" maxlength="60" placeholder="Part number"></label>
+  <label>PR<input id="aPr" maxlength="60"></label>
+  <div class="row"><button type="button" class="btn gh" id="aCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
+</form></dialog>
 <dialog id="pdlg"><form id="pfrm" method="dialog">
   <h2 id="pdlgT">Jadwal PM baru</h2>
   <label class="w">Nama tugas PM<input id="pTitle" required maxlength="120" placeholder="Mis. Ganti oli genset"></label>
@@ -868,19 +895,20 @@ function renderSide(){
   $('#ctAll').textContent=tot;
   if(typeof pms!=='undefined')$('#ctPm').textContent=pms.length;
   if(typeof notes!=='undefined')$('#ctNote').textContent=notes.length;
+  try{$('#ctAsset').textContent=assets.length||''}catch(e){}
   $('#projNav').innerHTML=Object.keys(PROJ).map(k=>`<div class="pj"><a href="#tugas" data-proj="${esc(k)}" class="${view==='tugas'&&F.proj===k?'on':''}"><span class="dot" style="background:${cc(k)}"></span>${esc(cn(k))}<span class="ct">${tasks.filter(t=>t.proj===k).length}</span></a><button class="ib del" data-delcat="${esc(k)}" aria-label="Hapus category ${esc(cn(k))}" title="Hapus category"><i class="ri-delete-bin-6-line"></i></button></div>`).join('');
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&!(view==='tugas'&&F.proj!=='all')));
   const late=tasks.filter(isLate).length,b=$('#lateBadge');b.hidden=!late;b.textContent=late;
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin')lgRender();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin')lgRender();else if(view==='tagging')renderAssets();else renderBoard();
 }
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender','laporan-pm','note','admin'].includes(h)?h:'dashboard';
-  $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':'Tugas baru');
+  const h=location.hash.slice(1);view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
+  $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'?'Create asset':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
   document.body.classList.remove('nav');
   $('#fab').hidden=view==='laporan-pm'||view==='admin';
@@ -991,7 +1019,7 @@ function openDlg(t,date,par){
   dlg.showModal();$('#fTitle').focus();
 }
 $('#fStart').addEventListener('change',e=>{const v=e.target.value;$('#fDue').min=v;if($('#fDue').value<v)$('#fDue').value=v});
-$('#addBtn').onclick=()=>view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
+$('#addBtn').onclick=()=>view==='tagging'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
@@ -1619,6 +1647,35 @@ ${A.length?`<div class="att"><h3>Documentation</h3><div class="ag ag6">${A.map(a
 `}
 
 
+
+/* ---------- Digital Tagging ---------- */
+const AK='taskly.assets.v1';let assets=[];try{assets=JSON.parse(localStorage.getItem(AK))||[]}catch(e){}if(!Array.isArray(assets))assets=[];
+const AF=[['name','aName'],['type','aType'],['brand','aBrand'],['spec','aSpec'],['mc','aMc'],['sn','aSn'],['pn','aPn'],['pr','aPr']];
+const saveAssets=()=>{try{localStorage.setItem(AK,JSON.stringify(assets));return true}catch(e){toast('Memori browser penuh: asset tidak tersimpan. Coba pilih kompres foto “Kecil”.');return false}};
+const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>Math.max(m,parseInt(String(a.code).slice(4))||0),0)+1).padStart(4,'0');
+let aEditing=null,aPhoto='';
+function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
+function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
+ AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');aPhRender();adlg.showModal();$('#aName').focus()}
+function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q));
+ $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q?` · ${L.length} cocok dengan pencarian`:''} · tersimpan di browser ini`;
+ const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;
+ $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" data-aa="edit">`:`<span data-aa="edit" aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
+  ${c(a.code,'aid')}${c(a.name,'anm')}${c(a.type)}${c(a.brand)}${c(a.spec,'asp')}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.pn,'mono')}${c(a.pr,'mono')}
+  <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>`).join('');
+ $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
+$('#asNew').onclick=()=>openAsset();
+$('#asRows').addEventListener('click',e=>{const b=e.target.closest('[data-aa]');if(!b)return;const a=assets.find(x=>x.id===b.closest('tr').dataset.aid);if(!a)return;
+ if(b.dataset.aa==='edit')openAsset(a);else{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();renderAssets();toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();renderAssets()})}});
+$('#aPhBtn').onclick=()=>$('#aPhFile').click();
+$('#aPhDel').onclick=()=>{aPhoto='';aPhRender()};
+$('#aPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrink(f);aPhoto=d;aPhRender();toast(`Foto dikompres: ${fSize(f.size)} → ${fSize(dBytes(d))}`)}catch(_){toast('Gambar tidak bisa dibaca')}});
+$('#aCancel').onclick=()=>adlg.close();
+adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
+$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;
+ if(aEditing){const old={...aEditing};Object.assign(aEditing,v,{upd:Date.now()});if(!saveAssets()){Object.assign(aEditing,old);return}toast(`Asset ${aEditing.code} disimpan`)}
+ else{const a={id:mid(),code:nextAid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
+ adlg.close();renderAssets()});
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
 let notes;
