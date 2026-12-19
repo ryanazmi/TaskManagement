@@ -270,11 +270,13 @@ main{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
 .search input{border:0;background:transparent;outline:0;flex:1;font-size:16px;width:100%}
 .search i{color:var(--mut)}
 .top .sp{flex:1}
+.wsempty{display:none;font-size:13px;color:var(--mut);margin:4px 14px 0}body.wsm .side .nav,body.wsm .side h3:not(:first-of-type),body.wsm .side .promo,body.wsm #bell{display:none!important}body.wsm .wsempty{display:block}
+.wsb a{text-decoration:none}.wsb .wx{font-size:12px!important;opacity:.7}
 .wsb{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;min-width:0}
-.wsb button{border:0;background:transparent;border-radius:9px;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap;cursor:pointer}
-.wsb button:hover{color:var(--ink);background:#fff}.wsb button.on{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(109,63,232,.25)}.wsb i{font-size:16px}.wsb .wsh{display:none}
-@media(max-width:700px){.wsb{flex:1;overflow-x:auto;scrollbar-width:none}.wsb::-webkit-scrollbar{display:none}.wsb button{padding:0 10px;font-size:13px;height:34px;flex:none}.wsb i{display:none}}
-@media(max-width:520px){.wsb .wl{display:none}.wsb .wsh{display:inline}.wsb button{flex:1;justify-content:center}}
+.wsb a{border:0;background:transparent;border-radius:9px;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap;cursor:pointer}
+.wsb a:hover{color:var(--ink);background:#fff}.wsb a.on{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(109,63,232,.25)}.wsb i{font-size:16px}.wsb .wsh{display:none}
+@media(max-width:700px){.wsb{flex:1;overflow-x:auto;scrollbar-width:none}.wsb::-webkit-scrollbar{display:none}.wsb a{padding:0 10px;font-size:13px;height:34px;flex:none}.wsb i{display:none}}
+@media(max-width:520px){.wsb .wl{display:none}.wsb .wsh{display:inline}.wsb a{flex:1;justify-content:center}}
 .btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--pri);color:#fff;font-weight:500;white-space:nowrap}
 .btn:hover{background:#5a2fd6}
 .btn.gh{background:var(--soft);color:var(--pri2)}
@@ -531,6 +533,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <div class="logo"><i class="ri-checkbox-circle-fill"></i>Taskly</div>
   <div class="prof"><div class="av" style="background:#6d3fe8">NY</div><div><b>Nil Yeager</b><small>Manajer proyek</small></div></div>
   <h3>Menu utama</h3>
+  <p class="wsempty">Belum ada menu.</p>
   <nav class="nav" id="nav">
     <a href="#dashboard" data-v="dashboard"><i class="ri-dashboard-fill"></i>Dashboard</a>
     <a href="#tugas" data-v="tugas"><i class="ri-list-check-3"></i>Tugas general<span class="ct" id="ctAll"></span></a>
@@ -556,7 +559,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <header class="top">
     <button class="ib menu" id="menuBtn" aria-label="Buka menu"><i class="ri-menu-2-line"></i></button>
     <label class="search" hidden style="display:none"><input id="q" type="search" placeholder="Cari tugas…" aria-label="Cari tugas"><i class="ri-search-line"></i></label>
-    <nav class="wsb" id="wsb" aria-label="Ruang kerja"><button type="button" data-ws="general"><i class="ri-list-check-3"></i><span>General</span></button><button type="button" data-ws="pm"><i class="ri-tools-line"></i><span class="wl">Preventive Maintenance</span><span class="wsh">PM</span></button><button type="button" data-ws="project"><i class="ri-folder-3-line"></i><span>Project</span></button></nav>
+    <nav class="wsb" id="wsb" aria-label="Ruang kerja"><a href="#dashboard" data-ws="general"><i class="ri-list-check-3"></i><span>General</span></a><a href="#ws=pm" target="_blank" rel="noopener" data-ws="pm" title="Buka di tab baru"><i class="ri-tools-line"></i><span class="wl">Preventive Maintenance</span><span class="wsh">PM</span><i class="ri-external-link-line wx"></i></a><a href="#ws=project" target="_blank" rel="noopener" data-ws="project" title="Buka di tab baru"><i class="ri-folder-3-line"></i><span>Project</span><i class="ri-external-link-line wx"></i></a></nav>
     <span class="sp"></span>
     <button class="ib" id="bell" aria-label="Tugas terlambat"><i class="ri-notification-3-fill"></i><span class="badge" id="lateBadge" hidden></span></button>
     <button class="btn" id="addBtn" hidden style="display:none"><i class="ri-add-line"></i>Tugas baru</button>
@@ -728,9 +731,8 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div id="apg"></div>
   </section>
   <section id="v-qr" class="view" hidden><div id="qrPub"></div></section>
-  <section id="v-project" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Project</h1><p>Ruang kerja untuk project.</p></div></div>
-    <div class="card"><div class="bd"><div class="empty" style="display:block">Halaman Project belum berisi apa-apa. Fitur untuk project akan ditambahkan di sini.</div></div></div>
+  <section id="v-ws" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1 id="wsT">Preventive Maintenance</h1><p>Halaman ini masih kosong.</p></div></div>
   </section>
   <section id="v-admin" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Admin</h1><p>Pengaturan yang berlaku untuk seluruh aplikasi.</p></div></div>
@@ -1057,12 +1059,13 @@ function render(){
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin','project'].includes(h)?h:'dashboard';
+  const h=location.hash.slice(1);WSM=null;if(h.startsWith('ws=')&&['pm','project'].includes(h.slice(3))){view='ws';WSM=h.slice(3)}else if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
   $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'||view==='asset'?'Create asset':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);document.body.classList.toggle('pub',view==='qr');
   document.body.classList.remove('nav');
-  $('#fab').hidden=view==='laporan-pm'||view==='admin'||view==='project';
-  {const W={general:['dashboard','tugas','papan','kalender','note'],pm:['pm','laporan-pm','tagging','asset'],project:['project']};document.querySelectorAll('#wsb [data-ws]').forEach(b=>b.classList.toggle('on',(W[b.dataset.ws]||[]).includes(view)))}
+  $('#fab').hidden=view==='laporan-pm'||view==='admin'||view==='ws';
+  document.body.classList.toggle('wsm',!!WSM);if(WSM){$('#wsT').textContent=WSM==='pm'?'Preventive Maintenance':'Project';document.title=(WSM==='pm'?'Preventive Maintenance':'Project')+' · Taskly'}
+  document.querySelectorAll('#wsb [data-ws]').forEach(b=>b.classList.toggle('on',b.dataset.ws===(WSM||'general')));
   render();window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -1170,7 +1173,7 @@ function openDlg(t,date,par){
   dlg.showModal();$('#fTitle').focus();
 }
 $('#fStart').addEventListener('change',e=>{const v=e.target.value;$('#fDue').min=v;if($('#fDue').value<v)$('#fDue').value=v});
-$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();$('#wsb').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(b)location.hash={general:'dashboard',pm:'pm',project:'project'}[b.dataset.ws]});document.querySelectorAll('.pgAdd').forEach(b=>b.onclick=()=>$('#addBtn').click());
+$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();{const base=location.href.split('#')[0];document.querySelectorAll('#wsb [data-ws=pm],#wsb [data-ws=project]').forEach(a=>a.href=base+'#ws='+a.dataset.ws);}document.querySelectorAll('.pgAdd').forEach(b=>b.onclick=()=>$('#addBtn').click());
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
@@ -1949,7 +1952,7 @@ function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(!q|
   <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="13" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
  $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan filter atau pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
 
-let curAsset=null,aAddNext=false;
+let curAsset=null,aAddNext=false,WSM=null;
 function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curAsset);
  if(!a){aAddNext=false;$('#apg').innerHTML=`<div class="card"><div class="bd"><div class="empty" style="display:block">Asset “${esc(curAsset||'')}” tidak ditemukan di app pada perangkat/browser ini.<br><small>Data asset tersimpan di browser tempat asset dibuat. Buka app dari browser tersebut untuk menambah inspection.</small></div></div></div>`;return}
  const dt=u=>u?new Date(u).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
