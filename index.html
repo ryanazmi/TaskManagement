@@ -270,6 +270,11 @@ main{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
 .search input{border:0;background:transparent;outline:0;flex:1;font-size:16px;width:100%}
 .search i{color:var(--mut)}
 .top .sp{flex:1}
+.wsb{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;min-width:0}
+.wsb button{border:0;background:transparent;border-radius:9px;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap;cursor:pointer}
+.wsb button:hover{color:var(--ink);background:#fff}.wsb button.on{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(109,63,232,.25)}.wsb i{font-size:16px}.wsb .wsh{display:none}
+@media(max-width:700px){.wsb{flex:1;overflow-x:auto;scrollbar-width:none}.wsb::-webkit-scrollbar{display:none}.wsb button{padding:0 10px;font-size:13px;height:34px;flex:none}.wsb i{display:none}}
+@media(max-width:520px){.wsb .wl{display:none}.wsb .wsh{display:inline}.wsb button{flex:1;justify-content:center}}
 .btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--pri);color:#fff;font-weight:500;white-space:nowrap}
 .btn:hover{background:#5a2fd6}
 .btn.gh{background:var(--soft);color:var(--pri2)}
@@ -513,7 +518,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .cal .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:30px}
  .cal .dots i{width:6px;height:6px;border-radius:50%}
  .caltop{padding:10px}.caltop h2{font-size:17px;width:100%}
- .top .sp{display:block}
+ .top .sp{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -551,6 +556,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <header class="top">
     <button class="ib menu" id="menuBtn" aria-label="Buka menu"><i class="ri-menu-2-line"></i></button>
     <label class="search" hidden style="display:none"><input id="q" type="search" placeholder="Cari tugas…" aria-label="Cari tugas"><i class="ri-search-line"></i></label>
+    <nav class="wsb" id="wsb" aria-label="Ruang kerja"><button type="button" data-ws="general"><i class="ri-list-check-3"></i><span>General</span></button><button type="button" data-ws="pm"><i class="ri-tools-line"></i><span class="wl">Preventive Maintenance</span><span class="wsh">PM</span></button><button type="button" data-ws="project"><i class="ri-folder-3-line"></i><span>Project</span></button></nav>
     <span class="sp"></span>
     <button class="ib" id="bell" aria-label="Tugas terlambat"><i class="ri-notification-3-fill"></i><span class="badge" id="lateBadge" hidden></span></button>
     <button class="btn" id="addBtn" hidden style="display:none"><i class="ri-add-line"></i>Tugas baru</button>
@@ -722,6 +728,10 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div id="apg"></div>
   </section>
   <section id="v-qr" class="view" hidden><div id="qrPub"></div></section>
+  <section id="v-project" class="view" hidden>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Project</h1><p>Ruang kerja untuk project.</p></div></div>
+    <div class="card"><div class="bd"><div class="empty" style="display:block">Halaman Project belum berisi apa-apa. Fitur untuk project akan ditambahkan di sini.</div></div></div>
+  </section>
   <section id="v-admin" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Admin</h1><p>Pengaturan yang berlaku untuk seluruh aplikasi.</p></div></div>
     <div class="card adm" style="margin-bottom:20px"><h2>Backup &amp; restore data</h2><div class="bd">
@@ -1047,11 +1057,12 @@ function render(){
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
+  const h=location.hash.slice(1);if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin','project'].includes(h)?h:'dashboard';
   $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'||view==='asset'?'Create asset':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);document.body.classList.toggle('pub',view==='qr');
   document.body.classList.remove('nav');
-  $('#fab').hidden=view==='laporan-pm'||view==='admin';
+  $('#fab').hidden=view==='laporan-pm'||view==='admin'||view==='project';
+  {const W={general:['dashboard','tugas','papan','kalender','note'],pm:['pm','laporan-pm','tagging','asset'],project:['project']};document.querySelectorAll('#wsb [data-ws]').forEach(b=>b.classList.toggle('on',(W[b.dataset.ws]||[]).includes(view)))}
   render();window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
@@ -1159,7 +1170,7 @@ function openDlg(t,date,par){
   dlg.showModal();$('#fTitle').focus();
 }
 $('#fStart').addEventListener('change',e=>{const v=e.target.value;$('#fDue').min=v;if($('#fDue').value<v)$('#fDue').value=v});
-$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();document.querySelectorAll('.pgAdd').forEach(b=>b.onclick=()=>$('#addBtn').click());
+$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();$('#wsb').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(b)location.hash={general:'dashboard',pm:'pm',project:'project'}[b.dataset.ws]});document.querySelectorAll('.pgAdd').forEach(b=>b.onclick=()=>$('#addBtn').click());
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
