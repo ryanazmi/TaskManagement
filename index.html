@@ -513,7 +513,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .cal .dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:30px}
  .cal .dots i{width:6px;height:6px;border-radius:50%}
  .caltop{padding:10px}.caltop h2{font-size:17px;width:100%}
- .top .sp{display:none}
+ .top .sp{display:block}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -550,10 +550,10 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <main>
   <header class="top">
     <button class="ib menu" id="menuBtn" aria-label="Buka menu"><i class="ri-menu-2-line"></i></button>
-    <label class="search"><input id="q" type="search" placeholder="Cari tugas…" aria-label="Cari tugas"><i class="ri-search-line"></i></label>
+    <label class="search" hidden style="display:none"><input id="q" type="search" placeholder="Cari tugas…" aria-label="Cari tugas"><i class="ri-search-line"></i></label>
     <span class="sp"></span>
     <button class="ib" id="bell" aria-label="Tugas terlambat"><i class="ri-notification-3-fill"></i><span class="badge" id="lateBadge" hidden></span></button>
-    <button class="btn" id="addBtn"><i class="ri-add-line"></i>Tugas baru</button>
+    <button class="btn" id="addBtn" hidden style="display:none"><i class="ri-add-line"></i>Tugas baru</button>
     <div class="me" id="meBtn" role="link" tabindex="0" title="Buka menu Admin" style="cursor:pointer"><div><b>Nil Yeager</b><small>ADMIN</small></div><span class="av s" style="background:#6d3fe8">NY</span></div>
   </header>
 
@@ -579,7 +579,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 
   <!-- LIST -->
   <section id="v-tugas" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Tugas general</h1><p id="listSub"></p></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Tugas general</h1><p id="listSub"></p></div><button class="btn pgAdd" type="button"><i class="ri-add-line"></i>Tugas baru</button></div>
     <div class="filters" id="filters" style="margin-bottom:16px"></div>
     <div class="card"><div class="bd scroll" id="tgBox" style="padding:6px 16px">
       <table class="stack tg" id="tgTbl"><thead><tr><th></th><th>Tugas</th><th>Penanggung jawab</th><th>Prioritas</th><th data-l="Start date"><button class="srt" data-sort="start">Start date <span></span></button></th><th data-l="End date"><button class="srt" data-sort="due">End date <span></span></button></th><th>Status</th><th></th><th>Remarks</th></tr>
@@ -590,13 +590,13 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 
   <!-- BOARD -->
   <section id="v-papan" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Papan Kanban</h1><p>Seret kartu antar kolom, atau pakai tombol panah.</p></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Papan Kanban</h1><p>Seret kartu antar kolom, atau pakai tombol panah.</p></div><button class="btn pgAdd" type="button"><i class="ri-add-line"></i>Tugas baru</button></div>
     <div class="board" id="board"></div>
   </section>
 
   <!-- PM REGULAR -->
   <section id="v-pm" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Tugas PM Regular</h1><p id="pmSub">Tugas pemeliharaan terjadwal dan berulang.</p></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Tugas PM Regular</h1><p id="pmSub">Tugas pemeliharaan terjadwal dan berulang.</p></div><button class="btn pgAdd" type="button"><i class="ri-add-line"></i>Jadwal PM</button></div>
     <div class="filters" id="pmFilters" style="margin-bottom:16px"></div>
     <div class="card"><div class="bd scroll" style="padding:6px 16px">
       <table class="stack"><thead><tr><th></th><th>Tugas PM</th><th>Penanggung jawab</th><th>Jadwal berikutnya</th><th>Ulangi</th><th>Riwayat</th><th></th></tr></thead><tbody id="pmRows"></tbody></table>
@@ -735,7 +735,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
       <div class="lgf"><div class="lgr"><span class="lgb" id="lgPrev">Belum ada logo</span><button class="btn gh sm" type="button" id="lgUp"><i class="ri-image-add-line"></i>Unggah logo</button><button class="btn gh sm dl" type="button" id="lgDel" hidden>Hapus</button></div><input type="file" id="lgFile" accept="image/*" hidden></div></div></div>
   </section>
   <section id="v-note" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Note</h1><p id="ntSub"></p></div></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Note</h1><p id="ntSub"></p></div><button class="btn pgAdd" type="button"><i class="ri-add-line"></i>File baru</button></div>
     <div class="notes" id="notes">
       <div class="card nl"><div class="hd"><b>File catatan</b><button class="btn" id="ntNew"><i class="ri-add-line"></i>File baru</button></div><div class="lst" id="ntList"></div></div>
       <div class="card ne" id="ntEd">
@@ -1159,7 +1159,7 @@ function openDlg(t,date,par){
   dlg.showModal();$('#fTitle').focus();
 }
 $('#fStart').addEventListener('change',e=>{const v=e.target.value;$('#fDue').min=v;if($('#fDue').value<v)$('#fDue').value=v});
-$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();
+$('#addBtn').onclick=()=>view==='tagging'||view==='asset'?openAsset():view==='note'?newNote():view==='pm'?openPm():openDlg(null,view==='kalender'?selDay:null);$('#fab').onclick=()=>$('#addBtn').click();document.querySelectorAll('.pgAdd').forEach(b=>b.onclick=()=>$('#addBtn').click());
 $('#cancel').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 $('#frm').addEventListener('submit',e=>{e.preventDefault();
