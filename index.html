@@ -117,6 +117,12 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .ckr .ib{width:36px;height:36px;color:#c1121f;font-size:22px;line-height:1}
 @media(max-width:700px){.itb thead{display:none}.itb tr{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}.itb td{border:0;padding:2px 0}.itb td.ia{text-align:left;display:flex;gap:6px}}
 .bkl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;font-size:13.5px}.bkl li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}.bkl b{color:var(--pri2)}
+.gated .app,.gated #scrim,.gated #fab{display:none!important}#gate{display:none}.gated #gate{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:20px;box-sizing:border-box;background:linear-gradient(160deg,#efe9ff,var(--bg) 60%)}
+.gcard{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:0 20px 50px -20px rgba(60,30,140,.35);display:grid;gap:12px;box-sizing:border-box}
+.glogo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;color:#6d3fe8}.glogo i{font-size:26px}.gcard h1{margin:6px 0 0;font-size:24px}.gsub{margin:0 0 4px;color:var(--mut);font-size:14px}
+.gcard label{display:grid;gap:5px;font-size:13px;color:var(--mut)}.gcard input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:var(--ink);width:100%;box-sizing:border-box}
+.gpw{position:relative;display:block}.gpw input{padding-right:44px}.gpw button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px}
+.gerr{margin:0;color:#c1121f;font-size:13px}.gcard .btn{height:44px;justify-content:center;font-size:15px;margin-top:4px}.gfoot{margin:4px 0 0;text-align:center;font-size:12px;color:var(--mut)}
 .sbf{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.sbf label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.sbf input{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14px;width:100%}@media(max-width:700px){.sbf{grid-template-columns:1fr}}
 .pubin{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px;flex:1;min-width:220px}
 .qrs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -547,6 +553,16 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').rows[0].cells[i];c.dataset.l=h?.dataset.l||h?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<script>try{if(!/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname)&&!/^#q[ar]=/.test(location.hash)&&!localStorage.getItem('taskly.sbsess.v1'))document.documentElement.classList.add('gated')}catch(e){}</script>
+<div id="gate"><form class="gcard" id="gateF" autocomplete="on">
+  <div class="glogo"><i class="ri-checkbox-circle-fill"></i>Taskly</div>
+  <h1>Masuk</h1><p class="gsub">Login admin untuk membuka aplikasi.</p>
+  <label>Email<input id="gEm" type="email" autocomplete="username" required></label>
+  <label>Password<span class="gpw"><input id="gPw" type="password" autocomplete="current-password" required><button type="button" id="gEye" aria-label="Tampilkan password"><i class="ri-eye-line"></i></button></span></label>
+  <p class="gerr" id="gErr" hidden></p>
+  <button class="btn" type="submit" id="gBtn">Login</button>
+  <p class="gfoot">Scan QR asset tidak perlu login.</p>
+</form></div>
 <div class="scrim" id="scrim"></div>
 <div class="app">
 <aside class="side" id="side">
@@ -1099,7 +1115,7 @@ function render(){
 function route(){
   const h=location.hash.slice(1);WSM=null;if(h.startsWith('ws=')&&['pm','project'].includes(h.slice(3))){view='ws';WSM=h.slice(3)}else if(h.startsWith('qa=')){view='qr';qrData='';qrAid=decodeURIComponent(h.slice(3))}else if(h.startsWith('qr=')){view='qr';qrData=h.slice(3);qrAid=''}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'?'insp':pp[1]==='rep'?'rep':false}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
   $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'||view==='asset'?'Create asset':'Tugas baru');
-  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);document.body.classList.toggle('pub',view==='qr');
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);document.body.classList.toggle('pub',view==='qr');gateSet();
   document.body.classList.remove('nav');
   $('#fab').hidden=view==='laporan-pm'||view==='admin'||view==='ws';
   document.body.classList.toggle('wsm',!!WSM);if(WSM){$('#wsT').textContent=WSM==='pm'?'Preventive Maintenance':'Project';document.title=(WSM==='pm'?'Preventive Maintenance':'Project')+' · Taskly'}
@@ -2003,7 +2019,7 @@ let SBSESS=null;try{SBSESS=JSON.parse(localStorage.getItem('taskly.sbsess.v1'))}
 const sbSaveSess=x=>{SBSESS=x;try{x?localStorage.setItem('taskly.sbsess.v1',JSON.stringify(x)):localStorage.removeItem('taskly.sbsess.v1')}catch(e){}};
 async function sbAuth(body,grant){const r=await fetch(SBU+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SBC.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('HTTP '+r.status));return {access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user?.email||SBSESS?.email||body.email||''}}
-async function sbTok(){if(!SBSESS)return null;if(Date.now()>SBSESS.exp-60000){try{sbSaveSess(await sbAuth({refresh_token:SBSESS.refresh_token},'refresh_token'))}catch(e){sbSaveSess(null);return null}}return SBSESS.access_token}
+async function sbTok(){if(!SBSESS)return null;if(Date.now()>SBSESS.exp-60000){try{sbSaveSess(await sbAuth({refresh_token:SBSESS.refresh_token},'refresh_token'))}catch(e){sbSaveSess(null);gateSet();return null}}return SBSESS.access_token}
 async function sbReq(path,opt={}){const t=await sbTok(),h={apikey:SBC.key,'Content-Type':'application/json',Prefer:'return=minimal'};if(t)h.Authorization='Bearer '+t;
  const r=await fetch(SBU+'/rest/v1/'+path,{...opt,headers:{...h,...(opt.prefer?{Prefer:opt.prefer}:{})}});if(!r.ok){let m='';try{const j=await r.json();m=j.message||j.hint||''}catch(_){}throw new Error(m||('HTTP '+r.status))}const tx=await r.text();return tx?JSON.parse(tx):null}
 const sbAdmin=()=>!!SBSESS;let SBMSG='';
@@ -2117,8 +2133,13 @@ function sbRender(){const el=$('#sbCard');if(!el)return;const E=esc;
  el.innerHTML=`<p class="note" style="margin:0 0 10px">Tersambung ke <b>${E(SBU.replace(/^https:\/\//,''))}</b>. Data Digital Tagging tersimpan di server dan sama di semua perangkat. Siapa pun bisa melihat asset dan mengirim Lapor kerusakan / Update Area dari QR.${SBMSG?`<br><span style="color:#c1121f">${E(SBMSG)}</span>`:''}</p>
   ${sbAdmin()?`<p style="margin:0 0 10px">Login admin: <b>${E(SBSESS.email||'')}</b></p><p class="note" style="margin:0 0 10px">${KVREADY?`Sinkron data app <b>aktif</b>: Tugas, PM Regular, Note, PM Report Tools, logo, dan pengaturan otomatis tersimpan di server dan sama di semua perangkat tempat Anda login admin.${KVLAST?` Terakhir dicek ${new Date(KVLAST).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}.`:''}`:'Sinkron data app belum aktif.'}${KVMSG?`<br><span style="color:#c1121f">${E(KVMSG)}</span>`:''}</p><div class="lgr"><button class="btn gh sm" type="button" id="sbOut">Logout</button><button class="btn gh sm" type="button" id="kvNow">${KVREADY?'Sinkronkan sekarang':'Aktifkan sinkron'}</button>${legacy?`<button class="btn sm" type="button" id="sbMig">Upload ${legacy} asset dari browser ini ke server</button>`:''}</div>`
   :`<div class="sbf"><label>Email admin<input id="sbEm" type="email" autocomplete="username"></label><label>Password<input id="sbPw" type="password" autocomplete="current-password"></label><button class="btn sm" type="button" id="sbIn">Login admin</button></div><p class="note" style="margin:8px 0 0">Login admin dibutuhkan untuk membuat, mengedit, dan menghapus asset serta record. Tanpa login, hanya bisa melihat dan mengirim Lapor kerusakan / Update Area.</p>`}`;
- if(sbAdmin()){$('#sbOut').onclick=async()=>{await kvFlush();KVREADY=false;sbSaveSess(null);sbRender();toast('Logout admin')};const mg=$('#sbMig');if(mg)mg.onclick=sbMigrate;$('#kvNow').onclick=async()=>{if(!KVREADY){KVMETA['#init']='';await kvStart()}else{await kvFlush();await kvCheck();toast('Data sudah sinkron');sbRender()}}}
- else $('#sbIn').onclick=async()=>{const em=$('#sbEm').value.trim(),pw=$('#sbPw').value;if(!em||!pw)return toast('Isi email dan password admin');try{sbSaveSess(await sbAuth({email:em,password:pw},'password'));toast('Login admin berhasil');await sbLoad();sbRender();kvStart()}catch(e){toast('Login gagal: '+e.message)}}}
+ if(sbAdmin()){$('#sbOut').onclick=async()=>{await kvFlush();KVREADY=false;sbSaveSess(null);gateSet();sbRender();toast('Logout admin')};const mg=$('#sbMig');if(mg)mg.onclick=sbMigrate;$('#kvNow').onclick=async()=>{if(!KVREADY){KVMETA['#init']='';await kvStart()}else{await kvFlush();await kvCheck();toast('Data sudah sinkron');sbRender()}}}
+ else $('#sbIn').onclick=async()=>{const em=$('#sbEm').value.trim(),pw=$('#sbPw').value;if(!em||!pw)return toast('Isi email dan password admin');try{await sbLogin(em,pw)}catch(e){toast('Login gagal: '+e.message)}}}
+function gateSet(){const g=SBON&&!sbAdmin()&&view!=='qr';document.documentElement.classList.toggle('gated',g);if(g&&!document.activeElement?.closest?.('#gate'))setTimeout(()=>{const e=$('#gEm');if(e&&!e.value)e.focus()},50)}
+async function sbLogin(em,pw){sbSaveSess(await sbAuth({email:em,password:pw},'password'));gateSet();toast('Login admin berhasil');await sbLoad();sbRender();kvStart()}
+$('#gateF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#gEm').value.trim(),pw=$('#gPw').value,er=$('#gErr'),b=$('#gBtn');if(!em||!pw)return;er.hidden=true;b.disabled=true;b.textContent='Memeriksa…';
+ try{await sbLogin(em,pw);$('#gPw').value='';render()}catch(x){er.textContent=/invalid/i.test(x.message)?'Email atau password salah.':'Login gagal: '+x.message;er.hidden=false}finally{b.disabled=false;b.textContent='Login'}});
+$('#gEye').onclick=()=>{const i=$('#gPw'),sh=i.type==='password';i.type=sh?'text':'password';$('#gEye').innerHTML=`<i class="ri-eye${sh?'-off':''}-line"></i>`};
 async function sbMigrate(){let L=[];try{L=JSON.parse(localStorage.getItem(AK))||[]}catch(e){}if(!L.length)return toast('Tidak ada data asset di browser ini');
  if(!await askConfirm('Upload data ke server?',`${L.length} asset beserta record inspection-nya dari browser ini akan dikirim ke server. Asset dengan ID yang sudah ada di server dilewati.`,'Upload'))return;
  const ids=new Set(assets.map(a=>a.id)),codes=new Set(assets.map(a=>String(a.code).toLowerCase()));let n=0,skip=0;
