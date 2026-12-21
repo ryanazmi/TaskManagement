@@ -2099,7 +2099,9 @@ $('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a
  if(!v.date||!v.by)return;a.insp=a.insp||[];
  if(iRec){const old={...iRec};Object.assign(iRec,v);if(!saveAssets()){Object.assign(iRec,old);return}toast('Record inspection disimpan')}
  else{const r={id:mid(),ts:Date.now(),...v};a.insp.push(r);if(!saveAssets()){a.insp.pop();return}toast(`Inspection ${a.code} dicatat: ${AST[v.st]}`,()=>{a.insp.splice(a.insp.indexOf(r),1);saveAssets();render()})}
- idlg.close();render()});
+ idlg.close();if(view==='qr'){qrData=qrPayload(a);history.replaceState(null,'','#qr='+qrData)}render()});
+$('#qrPub').addEventListener('click',e=>{const b=e.target.closest('[data-qadd]');if(!b)return;const a=assets.find(x=>String(x.code)===b.dataset.qc);
+ if(!a)return toast('Data asset ini tidak ada di browser ini, jadi laporan tidak bisa disimpan di sini. Buka dari browser tempat asset dibuat.');openInsp(a,null,b.dataset.qadd)});
 
 /* ---------- Digital Tagging: QR code ---------- */
 let qrData='';
@@ -2145,9 +2147,9 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  ${o.d?`<div class="card qcard"><div class="qch"><div><h2>Inspection terbaru</h2><p>${dd(o.d)} · oleh ${esc(o.by||'–')}</p></div><span class="qpill s-${st}">${esc(lbl(o.st))}</span></div>
   ${tot?`<div class="qprog"><div class="qbar"><span style="width:${pct}%"></span></div><b>${ok}/${tot} OK</b></div><ul class="qck">${o.k.map(([t,v])=>`<li class="${v?'y':'n'}"><span>${v?'✓':'✕'}</span>${esc(t)}</li>`).join('')}</ul>`:''}
   ${o.nt?`<div class="qnote"><span>Catatan</span>${esc(o.nt)}</div>`:''}</div>`:''}
- <div class="card qcard"><div class="qch"><div><h2>Maintenance dan Inspection Record</h2><p>${L.length?`${L.length} record terakhir`:'Belum ada record'}</p></div><a class="btn sm qrep" href="#asset/${encodeURIComponent(o.c)}/rep"><i class="ri-alarm-warning-line"></i>Lapor kerusakan</a></div>
+ <div class="card qcard"><div class="qch"><div><h2>Maintenance dan Inspection Record</h2><p>${L.length?`${L.length} record terakhir`:'Belum ada record'}</p></div><button type="button" class="btn sm qrep" data-qadd="rep" data-qc="${esc(o.c)}"><i class="ri-alarm-warning-line"></i>Lapor kerusakan</button></div>
   ${L.length?`<div class="qrl">${L.map(([d,by,k,nt,ct,sf,ar,rt],i)=>`<div class="qrc s-${sk(k)}"><div class="qrt1"><b>${dd(d)}${ct&&ICAT[ct]?` <span class="icat c-${ct}">${ICAT[ct]}</span>`:''}</b><span class="qpill s-${sk(k)}">${esc(lbl(k))}</span></div><div class="qrt2"><i class="ri-user-line"></i>${esc(by||'–')}${sf?` · ${esc(sf)}`:''}${ar?` · ${esc(ar)}`:''}${i===0?' <em>Terbaru</em>':''}</div><div class="qrt4"><span>Run Time</span><b>${rt!=null?rtFmt(rt):'–'}</b></div>${nt?`<div class="qrt3">${esc(nt)}</div>`:''}</div>`).join('')}</div>`:'<div class="ie">Belum ada record inspection.</div>'}</div>
- <div class="qfoot"><p class="foot">Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset</p><a class="btn sm" href="#asset/${encodeURIComponent(o.c)}/add"><i class="ri-add-line"></i>Tambah inspection</a></div></div>`}
+ <div class="qfoot"><p class="foot">Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset</p><button type="button" class="btn sm" data-qadd="insp" data-qc="${esc(o.c)}"><i class="ri-add-line"></i>Tambah inspection</button></div></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
 let notes;
