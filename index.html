@@ -117,6 +117,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .ckr .ib{width:36px;height:36px;color:#c1121f;font-size:22px;line-height:1}
 @media(max-width:700px){.itb thead{display:none}.itb tr{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}.itb td{border:0;padding:2px 0}.itb td.ia{text-align:left;display:flex;gap:6px}}
 .bkl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;font-size:13.5px}.bkl li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}.bkl b{color:var(--pri2)}
+.sbf{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.sbf label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.sbf input{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14px;width:100%}@media(max-width:700px){.sbf{grid-template-columns:1fr}}
 .pubin{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px;flex:1;min-width:220px}
 .qrs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .qrs .qim{width:150px;height:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff;image-rendering:pixelated}
@@ -759,6 +760,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   </section>
   <section id="v-admin" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Admin</h1><p>Pengaturan yang berlaku untuk seluruh aplikasi.</p></div></div>
+    <div class="card adm" style="margin-bottom:20px"><h2>Server data (Supabase)</h2><div class="bd" id="sbCard"></div></div>
     <div class="card adm" style="margin-bottom:20px"><h2>Backup &amp; restore data</h2><div class="bd">
       <p class="note" style="margin:0 0 10px">Backup menyimpan <b>semua data app di browser ini</b> ke satu file .zip (bisa dibuka dengan WinRAR): Tugas general beserta sub tugas, Tugas PM Regular, Note, category &amp; area, draft dan format form PM Report Tools, data informasi pengecekan tersimpan, desain mapping area tersimpan, dokumen tersimpan, semua data Digital Tagging (asset, foto, inspection), logo, dan pengaturan.</p>
       <ul class="bkl" id="bkList"></ul>
@@ -1088,12 +1090,12 @@ function renderSide(){
 }
 function render(){
   renderSide();
-  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin'){lgRender();pubRender();bkRender()}else if(view==='tagging')renderAssets();else if(view==='asset')renderAssetPage();else if(view==='qr')renderQrPub();else renderBoard();
+  if(view==='dashboard')renderDash();else if(view==='tugas')renderList();else if(view==='pm')renderPm();else if(view==='kalender')renderCal();else if(view==='laporan-pm')renderGr();else if(view==='note')renderNotes();else if(view==='admin'){lgRender();pubRender();bkRender();sbRender()}else if(view==='tagging')renderAssets();else if(view==='asset')renderAssetPage();else if(view==='qr')renderQrPub();else renderBoard();
 }
 
 /* ---------- routing ---------- */
 function route(){
-  const h=location.hash.slice(1);WSM=null;if(h.startsWith('ws=')&&['pm','project'].includes(h.slice(3))){view='ws';WSM=h.slice(3)}else if(h.startsWith('qr=')){view='qr';qrData=h.slice(3)}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'?'insp':pp[1]==='rep'?'rep':false}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
+  const h=location.hash.slice(1);WSM=null;if(h.startsWith('ws=')&&['pm','project'].includes(h.slice(3))){view='ws';WSM=h.slice(3)}else if(h.startsWith('qa=')){view='qr';qrData='';qrAid=decodeURIComponent(h.slice(3))}else if(h.startsWith('qr=')){view='qr';qrData=h.slice(3);qrAid=''}else if(h.startsWith('asset/')){view='asset';const pp=h.slice(6).split('/');curAsset=decodeURIComponent(pp[0]);aAddNext=pp[1]==='add'?'insp':pp[1]==='rep'?'rep':false}else view=['dashboard','tugas','papan','pm','kalender','laporan-pm','tagging','note','admin'].includes(h)?h:'dashboard';
   $('#addBtn').innerHTML='<i class="ri-add-line"></i>'+(view==='pm'?'Jadwal PM':view==='note'?'File baru':view==='tagging'||view==='asset'?'Create asset':'Tugas baru');
   document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);document.body.classList.toggle('pub',view==='qr');
   document.body.classList.remove('nav');
@@ -1991,9 +1993,21 @@ ${A.length?`<div class="att"><h3>Documentation</h3><div class="ag ag6">${A.map(a
 
 
 /* ---------- Digital Tagging ---------- */
-const AK='taskly.assets.v1';let assets=[];try{assets=JSON.parse(localStorage.getItem(AK))||[]}catch(e){}if(!Array.isArray(assets))assets=[];
+/* ---------- Server data (Supabase) untuk Digital Tagging ---------- */
+const SB_BUILTIN={url:'',key:''}; /* diisi dengan Project URL dan anon/publishable key project Supabase */
+function sbConf(){const w=window.TASKLY_SB;if(w&&w.url&&w.key)return w;if(SB_BUILTIN.url&&SB_BUILTIN.key)return SB_BUILTIN;try{const o=JSON.parse(localStorage.getItem('taskly.sbconf.v1'));if(o&&o.url&&o.key)return o}catch(e){}return null}
+const SBC=sbConf(),SBON=!!(SBC&&/^https:\/\/[^/]+/.test(SBC.url));const SBU=SBON?SBC.url.replace(/\/+$/,''):'';
+let SBSESS=null;try{SBSESS=JSON.parse(localStorage.getItem('taskly.sbsess.v1'))}catch(e){}
+const sbSaveSess=x=>{SBSESS=x;try{x?localStorage.setItem('taskly.sbsess.v1',JSON.stringify(x)):localStorage.removeItem('taskly.sbsess.v1')}catch(e){}};
+async function sbAuth(body,grant){const r=await fetch(SBU+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:SBC.key,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('HTTP '+r.status));return {access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user?.email||SBSESS?.email||body.email||''}}
+async function sbTok(){if(!SBSESS)return null;if(Date.now()>SBSESS.exp-60000){try{sbSaveSess(await sbAuth({refresh_token:SBSESS.refresh_token},'refresh_token'))}catch(e){sbSaveSess(null);return null}}return SBSESS.access_token}
+async function sbReq(path,opt={}){const t=await sbTok(),h={apikey:SBC.key,'Content-Type':'application/json',Prefer:'return=minimal'};if(t)h.Authorization='Bearer '+t;
+ const r=await fetch(SBU+'/rest/v1/'+path,{...opt,headers:h});if(!r.ok){let m='';try{const j=await r.json();m=j.message||j.hint||''}catch(_){}throw new Error(m||('HTTP '+r.status))}const tx=await r.text();return tx?JSON.parse(tx):null}
+const sbAdmin=()=>!!SBSESS;let SBMSG='';
+const AK='taskly.assets.v1',AKC=SBON?'taskly.assets.sb.v1':AK;let assets=[];try{assets=JSON.parse(localStorage.getItem(AKC))||[]}catch(e){}if(!Array.isArray(assets))assets=[];
 const AF=[['type','aType'],['brand','aBrand'],['spec','aSpec'],['mc','aMc'],['sn','aSn'],['pn','aPn'],['pr','aPr']];
-const saveAssets=()=>{try{localStorage.setItem(AK,JSON.stringify(assets));return true}catch(e){toast('Memori browser penuh: asset tidak tersimpan. Coba pilih kompres foto “Kecil”.');return false}};
+const saveAssets=()=>{try{localStorage.setItem(AKC,JSON.stringify(assets));sbQueue();return true}catch(e){toast('Memori browser penuh: asset tidak tersimpan. Coba pilih kompres foto “Kecil”.');return false}};
 const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>{const x=/^AST-(\d+)$/i.exec(a.code||'');return x?Math.max(m,+x[1]):m},0)+1).padStart(4,'0');
 let aEditing=null,aPhoto='';
 function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
@@ -2067,6 +2081,46 @@ $('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromE
 
 
 
+
+/* sinkron asset & inspection ke Supabase */
+let SBSNAP=null,SBREADY=!SBON,sbBusy=false,sbAgain=false;
+const aRow=a=>{const {insp,id,code,...d}=a;return {id,code,data:d}};
+const iRow=(a,r)=>{const {id,...d}=r;return {id,asset_id:a.id,data:d}};
+function sbSnapNow(){const A=new Map(),I=new Map();for(const a of assets){A.set(a.id,JSON.stringify(aRow(a)));for(const r of a.insp||[])I.set(r.id,JSON.stringify(iRow(a,r)))}return {A,I}}
+async function sbLoad(){if(!SBON)return;try{const [A,I]=await Promise.all([sbReq('assets?select=id,code,data'),sbReq('inspections?select=id,asset_id,data,created_at&order=created_at.asc')]);
+ const L=A.map(r=>({...(r.data||{}),id:r.id,code:r.code,insp:[]})),m=new Map(L.map(a=>[a.id,a]));for(const r of I){const a=m.get(r.asset_id);if(a)a.insp.push({...(r.data||{}),id:r.id})}
+ L.sort((x,y)=>(y.upd||0)-(x.upd||0));assets=L;SBSNAP=sbSnapNow();SBREADY=true;SBMSG='';try{localStorage.setItem(AKC,JSON.stringify(assets))}catch(e){}}
+ catch(e){SBREADY=true;SBMSG='Gagal memuat data dari server: '+e.message}
+ if(!document.querySelector('dialog[open]'))render()}
+function sbQueue(){if(!SBON||!SBSNAP)return;if(sbBusy){sbAgain=true;return}sbPush()}
+async function sbPush(){sbBusy=true;let fail=null;try{const now=sbSnapNow(),old=SBSNAP,ops=[],E=encodeURIComponent;
+ for(const [id,j] of now.A){if(!old.A.has(id))ops.push(['POST','assets',j,id,'A']);else if(old.A.get(id)!==j)ops.push(['PATCH','assets?id=eq.'+E(id),j,id,'A'])}
+ for(const [id,j] of now.I){if(!old.I.has(id))ops.push(['POST','inspections',j,id,'I']);else if(old.I.get(id)!==j)ops.push(['PATCH','inspections?id=eq.'+E(id),j,id,'I'])}
+ for(const id of old.I.keys())if(!now.I.has(id))ops.push(['DELETE','inspections?id=eq.'+E(id),null,id,'I']);
+ for(const id of old.A.keys())if(!now.A.has(id))ops.push(['DELETE','assets?id=eq.'+E(id),null,id,'A']);
+ for(const [m,p,j,id,k] of ops){let body=j;if(m==='PATCH'){const o=JSON.parse(j);delete o.id;delete o.asset_id;body=JSON.stringify(o)}
+  await sbReq(p,{method:m,body:body||undefined});const S=k==='A'?SBSNAP.A:SBSNAP.I;m==='DELETE'?S.delete(id):S.set(id,j)}}
+ catch(e){fail=e}finally{sbBusy=false}
+ if(fail){toast(sbAdmin()?'Gagal menyimpan ke server: '+fail.message:'Perubahan ini hanya bisa dilakukan admin (login di menu Admin). Data dikembalikan.');sbAgain=false;await sbLoad();return}
+ if(sbAgain){sbAgain=false;sbPush()}}
+const sbIdle=()=>SBON&&SBREADY&&!sbBusy&&!document.querySelector('dialog[open]');
+if(SBON){addEventListener('focus',()=>{if(sbIdle())sbLoad()});setInterval(()=>{if(sbIdle()&&document.visibilityState==='visible')sbLoad()},120000)}
+function sbRender(){const el=$('#sbCard');if(!el)return;const E=esc;
+ if(!SBON){el.innerHTML=`<p class="note" style="margin:0 0 10px">Belum tersambung ke server. Data Digital Tagging masih tersimpan di browser ini saja. Ikuti tutorial Supabase, lalu isi Project URL dan key di bawah untuk mencoba di browser ini.</p>
+  <div class="sbf"><label>Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label><label>Anon / publishable key<input id="sbKey" placeholder="eyJ... atau sb_publishable_..."></label><button class="btn sm" type="button" id="sbCfgSave">Sambungkan</button></div>
+  <p class="note" style="margin:8px 0 0">Supaya HP lain (yang scan QR) ikut tersambung, kedua nilai ini juga harus dipasang di file app di server.</p>`;
+  $('#sbCfgSave').onclick=()=>{const u=$('#sbUrl').value.trim(),k=$('#sbKey').value.trim();if(!/^https:\/\/.+/.test(u)||k.length<20)return toast('Isi Project URL (https://...) dan key dengan benar');try{localStorage.setItem('taskly.sbconf.v1',JSON.stringify({url:u,key:k}))}catch(e){}toast('Tersimpan, memuat ulang…');setTimeout(()=>location.reload(),600)};return}
+ const legacy=(()=>{try{return (JSON.parse(localStorage.getItem(AK))||[]).length}catch(e){return 0}})();
+ el.innerHTML=`<p class="note" style="margin:0 0 10px">Tersambung ke <b>${E(SBU.replace(/^https:\/\//,''))}</b>. Data Digital Tagging tersimpan di server dan sama di semua perangkat. Siapa pun bisa melihat asset dan mengirim Lapor kerusakan / Update Area dari QR.${SBMSG?`<br><span style="color:#c1121f">${E(SBMSG)}</span>`:''}</p>
+  ${sbAdmin()?`<p style="margin:0 0 10px">Login admin: <b>${E(SBSESS.email||'')}</b></p><div class="lgr"><button class="btn gh sm" type="button" id="sbOut">Logout</button>${legacy?`<button class="btn sm" type="button" id="sbMig">Upload ${legacy} asset dari browser ini ke server</button>`:''}</div>`
+  :`<div class="sbf"><label>Email admin<input id="sbEm" type="email" autocomplete="username"></label><label>Password<input id="sbPw" type="password" autocomplete="current-password"></label><button class="btn sm" type="button" id="sbIn">Login admin</button></div><p class="note" style="margin:8px 0 0">Login admin dibutuhkan untuk membuat, mengedit, dan menghapus asset serta record. Tanpa login, hanya bisa melihat dan mengirim Lapor kerusakan / Update Area.</p>`}`;
+ if(sbAdmin()){$('#sbOut').onclick=()=>{sbSaveSess(null);sbRender();toast('Logout admin')};const mg=$('#sbMig');if(mg)mg.onclick=sbMigrate}
+ else $('#sbIn').onclick=async()=>{const em=$('#sbEm').value.trim(),pw=$('#sbPw').value;if(!em||!pw)return toast('Isi email dan password admin');try{sbSaveSess(await sbAuth({email:em,password:pw},'password'));toast('Login admin berhasil');await sbLoad();sbRender()}catch(e){toast('Login gagal: '+e.message)}}}
+async function sbMigrate(){let L=[];try{L=JSON.parse(localStorage.getItem(AK))||[]}catch(e){}if(!L.length)return toast('Tidak ada data asset di browser ini');
+ if(!await askConfirm('Upload data ke server?',`${L.length} asset beserta record inspection-nya dari browser ini akan dikirim ke server. Asset dengan ID yang sudah ada di server dilewati.`,'Upload'))return;
+ const ids=new Set(assets.map(a=>a.id)),codes=new Set(assets.map(a=>String(a.code).toLowerCase()));let n=0,skip=0;
+ for(const a of L){if(ids.has(a.id)||codes.has(String(a.code).toLowerCase())){skip++;continue}assets.push(JSON.parse(JSON.stringify({...a,insp:a.insp||[]})));n++}
+ saveAssets();toast(`${n} asset dikirim ke server${skip?`, ${skip} dilewati (sudah ada)`:''}`)}
 /* ---------- Digital Tagging: export Excel ---------- */
 $('#asXls').onclick=async()=>{const L=ATAB==='dash'?assets:ALAST;if(!L.length)return toast('Tidak ada asset untuk diekspor');
  const ST={...AST,'':'Belum diinspeksi'},H=['Asset ID','Kategori','Type','Brand','Spec','MC','SN','PN','PR','Battery 1','Battery 2','Case / Main UPS terhubung','Area','Run Time','Run Time (menit)','Status','Inspection terakhir','Jumlah record','Dibuat'];
@@ -2152,12 +2206,12 @@ $('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a
  const prevLinks=Array.isArray(a.links)?[...a.links]:[];let prevBat=null;if(cat==='fix'){v.links=[...new Set(ILNK.map(x=>x.trim()).filter(Boolean))];v.linksPrev=iRec&&Array.isArray(iRec.linksPrev)?iRec.linksPrev:(Array.isArray(a.links)?[...a.links]:[]);if(!lnkCheck(v.links,a,a.type==='Main UPS'))return;a.links=[...v.links];if(a.type==='Main UPS'||a.type==='Case'){v.bat1=$('#iBat1').value.trim();v.bat2=a.type==='Case'?$('#iBat2').value.trim():'';prevBat=[a.battery,a.battery2];v.batPrev=iRec&&Array.isArray(iRec.batPrev)?iRec.batPrev:[a.battery||'',a.type==='Case'?(a.battery2||''):''];a.battery=v.bat1;a.battery2=v.bat2}}
  if(iRec){const old={...iRec};Object.assign(iRec,v);if(!saveAssets()){Object.assign(iRec,old);a.links=prevLinks;return}toast('Record inspection disimpan')}
  else{const r={id:mid(),ts:Date.now(),...v};a.insp.push(r);if(!saveAssets()){a.insp.pop();a.links=prevLinks;if(prevBat){a.battery=prevBat[0];a.battery2=prevBat[1]}return}toast(`Inspection ${a.code} dicatat: ${AST[v.st]}`,()=>{a.insp.splice(a.insp.indexOf(r),1);if(cat==='fix'){a.links=prevLinks;if(prevBat){a.battery=prevBat[0];a.battery2=prevBat[1]}}saveAssets();render()})}
- idlg.close();if(view==='qr'){qrData=qrPayload(a);history.replaceState(null,'','#qr='+qrData)}render()});
+ idlg.close();if(view==='qr'&&!qrAid){qrData=qrPayload(a);history.replaceState(null,'','#qr='+qrData)}render()});
 $('#qrPub').addEventListener('click',e=>{const b=e.target.closest('[data-qadd]');if(!b)return;const a=assets.find(x=>String(x.code)===b.dataset.qc);
  if(!a)return toast('Data asset ini tidak ada di browser ini, jadi laporan tidak bisa disimpan di sini. Buka dari browser tempat asset dibuat.');openInsp(a,null,b.dataset.qadd)});
 
 /* ---------- Digital Tagging: QR code ---------- */
-let qrData='';
+let qrData='',qrAid='';
 const PUBK='taskly.puburl.v1';
 const defPub=()=>/^https?:$/.test(location.protocol)&&!/claude|anthropic/i.test(location.hostname)?location.origin+location.pathname:'';
 const pubUrl=()=>{let u='';try{u=localStorage.getItem(PUBK)||''}catch(e){}return u||defPub()};
@@ -2171,7 +2225,7 @@ function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(aTitl
  if(r)Object.assign(o,{ct:catOf(r),sf:cut(r.shift,12),ar:cut(r.area,24),rt:aRt(a)?.rt??null,st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
  const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40),catOf(x),cut(x.shift,12),cut(x.area,30),x.rt??null]);if(H.length)o.h=H;
  for(const k in o)if(o[k]===''||o[k]==null)delete o[k];return b64u(JSON.stringify(o))}
-const qrUrl=a=>(pubOk(pubUrl())?pubUrl():'https://alamat-app-anda/')+'#qr='+qrPayload(a);
+const qrUrl=a=>(pubOk(pubUrl())?pubUrl():'https://alamat-app-anda/')+(SBON?'#qa='+encodeURIComponent(a.id):'#qr='+qrPayload(a));
 function qrMake(text){const q=qrcode(0,'L');q.addData(text,'Byte');q.make();return q}
 function qrCanvas(a,withText){const q=qrMake(qrUrl(a)),n=q.getModuleCount(),cell=Math.max(6,Math.floor(720/(n+8))),qs=cell*(n+8),W=Math.max(qs,600),th=withText?150:0;
  const c=document.createElement('canvas');c.width=W;c.height=qs+th;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';const ox=(W-qs)/2+cell*4,oy=cell*4;
@@ -2188,7 +2242,8 @@ async function qrDownload(a){let c;try{c=qrCanvas(a,true)}catch(e){return toast(
  const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=`QR-${a.code}${a.sn?'-SN-'+String(a.sn).replace(/[^\w\-]+/g,'-'):''}.png`;
  if(DL){try{await DL.save({filename:name,data:blob});toast('QR code diunduh')}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'Buka di browser komputer untuk mengunduh':'Gagal mengunduh QR code')}return}
  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('QR code diunduh')}
-function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
+function renderQrPub(){let o=null;if(qrAid){if(!SBREADY){$('#qrPub').innerHTML='<div class="card"><div class="bd"><div class="empty" style="display:block">Memuat data asset…</div></div></div>';return}
+ const a=assets.find(x=>x.id===qrAid||x.code===qrAid);if(a)try{o=JSON.parse(ub64u(qrPayload(a)))}catch(e){}}else try{o=JSON.parse(ub64u(qrData))}catch(e){}
  if(!o||!o.c){$('#qrPub').innerHTML='<div class="card"><div class="bd"><div class="empty" style="display:block">QR code tidak valid atau rusak.</div></div></div>';return}
  const sk=k=>AST[k]?k:'none',ic={ready:'✓',maint:'⚙',dmg:'!',none:'?'},lbl=k=>AST[k]||'Belum diinspeksi',dd=d=>d?`${fmt(d)} ${String(d).slice(0,4)}`:'–';
  const st=sk(o.st),inf=[['Type',o.t],['Brand',o.b],['Spec',o.s],['MC',o.mc],['PR',o.pr]].filter(x=>x[1]);
@@ -2202,7 +2257,7 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
   ${o.nt?`<div class="qnote"><span>Catatan</span>${esc(o.nt)}</div>`:''}</div>`:''}
  <div class="card qcard"><div class="qch"><div><h2>Maintenance dan Inspection Record</h2><p>${L.length?`${L.length} record terakhir`:'Belum ada record'}</p></div><span class="qbtns"><button type="button" class="btn sm qmove" data-qadd="move" data-qc="${esc(o.c)}"><i class="ri-map-pin-line"></i>Update Area</button><button type="button" class="btn sm qrep" data-qadd="rep" data-qc="${esc(o.c)}"><i class="ri-alarm-warning-line"></i>Lapor kerusakan</button></span></div>
   ${L.length?`<div class="qrl">${L.map(([d,by,k,nt,ct,sf,ar,rt],i)=>`<div class="qrc s-${sk(k)}"><div class="qrt1"><b>${dd(d)}${ct&&ICAT[ct]?` <span class="icat c-${ct}">${ICAT[ct]}</span>`:''}</b><span class="qpill s-${sk(k)}">${esc(lbl(k))}</span></div><div class="qrt2"><i class="ri-user-line"></i>${esc(by||'–')}${sf?` · ${esc(sf)}`:''}${ar?` · ${esc(ar)}`:''}${i===0?' <em>Terbaru</em>':''}</div><div class="qrt4"><span>Run Time</span><b>${rt!=null?rtFmt(rt):'–'}</b></div>${nt?`<div class="qrt3">${esc(nt)}</div>`:''}</div>`).join('')}</div>`:'<div class="ie">Belum ada record inspection.</div>'}</div>
- <div class="qfoot"><p class="foot">Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset</p><button type="button" class="btn sm" data-qadd="insp" data-qc="${esc(o.c)}"><i class="ri-add-line"></i>Tambah inspection</button></div></div>`}
+ <div class="qfoot"><p class="foot">${qrAid?'Data live dari server':`Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset`}</p>${SBON&&!sbAdmin()?'':`<button type="button" class="btn sm" data-qadd="insp" data-qc="${esc(o.c)}"><i class="ri-add-line"></i>Tambah inspection</button>`}</div></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
 let notes;
