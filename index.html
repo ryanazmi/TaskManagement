@@ -2004,7 +2004,7 @@ function aCatUI(){const c=$('#aCat').value,ups=c==='ups';$('#aType').hidden=ups;
 function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
  AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');$('#aCat').value=a?acat(a):(ACATS[ATAB]?ATAB:'ups');$('#aBat').value=a?(a.battery||''):'';$('#aBat2').value=a?(a.battery2||''):'';ALNK=a&&Array.isArray(a.links)?[...a.links]:[];lnkRender();
  $('#aBatOpts').innerHTML=assets.filter(x=>x!==a&&acat(x)==='ups'&&x.type==='Battery').map(x=>`<option value="${esc(x.code)}">${esc([x.brand,x.spec].filter(Boolean).join(' · ')||'Battery')}</option>`).join('');
- $('#aLnkOpts').innerHTML=assets.filter(x=>x!==a&&acat(x)==='ups').map(x=>`<option value="${esc(x.code)}">${esc(x.type||'')}</option>`).join('');
+ $('#aLnkOpts').innerHTML=assets.filter(x=>x!==a&&acat(x)==='ups'&&(x.type==='Case'||x.type==='Main UPS')).map(x=>`<option value="${esc(x.code)}">${esc(x.type||'')}</option>`).join('');
  {const sl=$('#aTypeSel');sl.querySelectorAll('option.old').forEach(o=>o.remove());const t=a?.type||'';if(t&&![...sl.options].some(o=>o.value===t)){const o=document.createElement('option');o.className='old';o.value=o.textContent=t;sl.append(o)}sl.value=t}
  $('#aCode').value=a?a.code:nextAid();aCatUI();aPhRender();adlg.showModal();$('#aCode').focus();$('#aCode').select()}
 const AFIL={};
