@@ -652,6 +652,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <label>Batas maksimum default (Ω)<input data-g="std" inputmode="decimal" maxlength="8"></label>
         </div></div>
         <div class="card mpc" id="mpCard" style="margin-top:20px" hidden><h2>Mapping area <small id="mpCnt"></small></h2><div class="bd">
+          <p class="note" id="mdCloud" hidden style="margin:0 0 8px;color:#0a7a3e"></p>
           <div class="mpds" id="mpDs">
             <label>Desain tersimpan<select id="mdSel"></select></label>
             <label>Nama desain<input id="mdName" maxlength="60" placeholder="Mis. WB Line 7 — 6 load cell"></label>
@@ -1890,7 +1891,21 @@ $('#isSel').addEventListener('change',e=>{const id=e.target.value,prevD=G.infoSe
  toast(`Data “${d.name}” dipakai`,()=>{G=JSON.parse(keep);G.infoSet=prevD;G.infoSetName=prevN;renderGr();gSave()})});
 /* ---------- Mapping area: desain tersimpan ---------- */
 const MDK='taskly.mapdesigns.v1';let MD=[];try{MD=JSON.parse(localStorage.getItem(MDK))||[]}catch(e){}if(!Array.isArray(MD))MD=[];
-const mdSave=()=>{try{localStorage.setItem(MDK,JSON.stringify(MD));return true}catch(e){toast('Gagal menyimpan desain di browser ini');return false}};
+const mdSave=()=>{try{localStorage.setItem(MDK,JSON.stringify(MD));mdSync();return true}catch(e){toast('Gagal menyimpan desain di browser ini');return false}};
+/* sinkron desain mapping ke cloud (database artifact claude.ai) */
+let MDB=null,mdKnown=new Set();
+const mdCloudSt=t=>{const e=$('#mdCloud');if(e){e.textContent=t;e.hidden=!t}};
+function mdSync(){if(!MDB)return;const ids=new Set(MD.map(d=>d.id));
+ for(const id of mdKnown)if(!ids.has(id))MDB.doc('mapdesigns/'+id).delete().catch(()=>{});
+ for(const d of MD)if(!mdKnown.has(d.id)||d._pu!==d.upd){d._pu=d.upd;d.cs=1;MDB.doc('mapdesigns/'+d.id).set({name:d.name,upd:d.upd||Date.now(),json:JSON.stringify({h:d.h,els:d.els,pts:d.pts})}).catch(()=>mdCloudSt('Gagal sinkron ke cloud'))}
+ mdKnown=ids;try{localStorage.setItem(MDK,JSON.stringify(MD))}catch(e){}mdCloudSt(`☁ ${MD.length} desain tersinkron ke cloud — muncul di browser lain yang membuka app ini di claude.ai`)}
+(async()=>{let db=null;try{db=await window.claude?.use?.('db')}catch(e){}if(!db)return;
+ try{const snap=await db.collection('mapdesigns').get();if(snap.metadata&&snap.metadata.fromCache)return;
+  const cloud=new Map(snap.docs.map(x=>[x.id,x.data()]));let ch=false;
+  for(let i=MD.length-1;i>=0;i--){const l=MD[i];if(l.cs&&!cloud.has(l.id)){MD.splice(i,1);ch=true}}
+  for(const [id,c] of cloud){let j;try{j=JSON.parse(c.json)}catch(_){continue}const l=MD.find(x=>x.id===id),v={name:c.name,upd:c.upd,_pu:c.upd,cs:1,h:j.h,els:j.els,pts:j.pts};
+   if(!l){MD.push({id,...v});ch=true}else if((c.upd||0)>(l.upd||0)){Object.assign(l,v);ch=true}}
+  MDB=db;mdKnown=new Set(cloud.keys());mdSync();if(ch&&T().map)mdRender()}catch(e){mdCloudSt('')}})();
 function mdRender(){if(!$('#mdSel'))return;const cur=MD.find(d=>d.id===G.mapDesign);if(G.mapDesign&&!cur)G.mapDesign=null;
  $('#mdSel').innerHTML=`<option value="">— Desain baru (belum disimpan) —</option>`+[...MD].sort((a,b)=>a.name.localeCompare(b.name,'id')).map(d=>`<option value="${d.id}"${d.id===G.mapDesign?' selected':''}>${esc(d.name)} · ${d.pts.length} titik</option>`).join('');
  if(document.activeElement!==$('#mdName'))$('#mdName').value=cur?cur.name:(G.mapDesignName||'');
