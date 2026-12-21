@@ -77,6 +77,16 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .lgf{grid-column:1/-1;display:grid;gap:6px}.lgl{font-size:13px;font-weight:500;color:var(--mut)}.lgl small{font-weight:400}
 .lgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgr .dl{color:#c1121f}
 .adm{max-width:720px}
+.atabs{display:flex;gap:8px;margin:-4px 0 16px;flex-wrap:wrap}
+.atabs button{border:1px solid var(--line);background:#fff;border-radius:11px;height:40px;padding:0 16px;font-size:14px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.atabs button:hover{border-color:#cfc4f5}.atabs button.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(109,63,232,.25)}
+.atabs button span{background:var(--soft);color:var(--pri2);border-radius:99px;font-size:12px;font-weight:600;padding:1px 8px}.atabs button.on span{background:rgba(255,255,255,.25);color:#fff}
+.adk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.adk .card{padding:16px 18px}.adk small{color:var(--mut);font-size:13px}.adk b{display:block;font-size:28px;font-weight:600;margin-top:2px}
+.adg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}.adc{padding:16px 18px;cursor:pointer}.adc:hover{border-color:#cfc4f5}.adc h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between}.adc h3 span{color:var(--mut);font-weight:500;font-size:14px}
+.asb{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin:12px 0 10px}.asb i{display:block;height:100%}.asl{display:grid;gap:4px;font-size:13px}.asl div{display:flex;justify-content:space-between}.asl em{font-style:normal;display:inline-flex;align-items:center;gap:6px}.asl em::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.adr{display:grid;gap:8px}.adr button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}.adr button:hover{border-color:#cfc4f5}.adr small{color:var(--mut);display:block;font-size:12.5px}
+@media(max-width:900px){.adk{grid-template-columns:repeat(2,minmax(0,1fr))}.adg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.atabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.atabs button{padding:0 6px;justify-content:center;font-size:13px;gap:5px}.atabs button span{padding:0 6px;font-size:11px}}
 .ast td{vertical-align:middle}@media(min-width:701px){.ast th,.ast td{padding-left:7px;padding-right:7px}.ast .ixb{padding:0 8px}}.ast .aph{width:64px}.ast .aph img,.ast .aph span{width:56px;height:56px;border-radius:10px;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--pri2);font-size:22px;border:1px solid var(--line);cursor:pointer}
 .ast .aid{font-weight:600;color:var(--pri2);white-space:nowrap}.ast .anm{font-weight:600;min-width:160px}.ast .asp{min-width:130px;max-width:240px;white-space:pre-wrap;font-size:13px;color:var(--mut)}.ast .mono{font-family:Consolas,ui-monospace,monospace;font-size:13px;white-space:nowrap}
 .ast .aa{white-space:nowrap;text-align:right}
@@ -713,7 +723,9 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <!-- NOTE -->
   <section id="v-tagging" class="view" hidden>
     <div class="hello" style="margin-bottom:16px"><div><h1>Digital Tagging</h1><p id="asSub">Monitoring asset dan data tag-nya.</p></div><button class="btn" id="asNew" type="button"><i class="ri-add-line"></i>Create asset</button></div>
-    <div class="card"><div class="bd scroll" style="padding:6px 16px">
+    <div class="atabs" id="aTabs"></div>
+    <div id="asDash" hidden></div>
+    <div class="card" id="asTbl"><div class="bd scroll" style="padding:6px 16px">
       <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Nama asset</th><th>Type</th><th>Brand</th><th>Spec</th><th>MC</th><th>SN</th><th>PN</th><th>PR</th><th>Run Time</th><th>Status</th><th>Inspection</th><th></th></tr>
         <tr class="flt" id="afl"><th class="rst wide"><button class="btn gh sm" type="button" id="afReset" title="Kosongkan semua filter">Reset</button></th>
           <th><span class="ml">ID</span><input data-af="code" placeholder="Filter ID" aria-label="Filter ID"></th>
@@ -786,6 +798,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <dialog id="adlg"><form id="afrm" method="dialog">
   <h2 id="adlgT">Create asset</h2>
   <div class="w asph"><span class="asbox" id="aPhBox">Belum ada foto</span><span class="asbt"><button type="button" class="btn gh sm" id="aPhBtn"><i class="ri-camera-line"></i>Upload foto barang</button><button type="button" class="btn gh sm dl" id="aPhDel" hidden>Hapus foto</button><small>Foto otomatis dikompres.</small></span><input type="file" id="aPhFile" accept="image/*" capture="environment" hidden></div>
+  <label class="w">Kategori asset<select id="aCat"><option value="ups">UPS</option><option value="printer">Printer</option><option value="ac">AC</option></select></label>
   <label class="w">Nama asset<input id="aName" required maxlength="120" placeholder="Mis. Indikator timbangan WB Line 7"></label>
   <label>Type<input id="aType" maxlength="80" placeholder="Mis. Indikator digital"></label>
   <label>Brand<input id="aBrand" maxlength="80" placeholder="Mis. Mettler Toledo"></label>
@@ -1974,12 +1987,12 @@ const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>Math.max(m,parseInt(String(
 let aEditing=null,aPhoto='';
 function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
 function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
- AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');aPhRender();adlg.showModal();$('#aName').focus()}
+ AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');$('#aCat').value=a?acat(a):(ACATS[ATAB]?ATAB:'ups');aPhRender();adlg.showModal();$('#aName').focus()}
 const AFIL={};
 function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
 function afOpts(){for(const k of ['type','brand']){const el=document.querySelector(`#afl [data-af=${k}]`),cur=AFIL[k]||'',V=[...new Set(assets.map(a=>a[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id'));if(cur&&!V.includes(cur))V.unshift(cur);
  el.innerHTML='<option value="">Semua</option>'+V.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}}
-function renderAssets(){const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
+function renderAssets(){aTabsRender();if(ATAB==='dash')renderADash();const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(ATAB==='dash'||acat(a)===ATAB)&&(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
  $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q||Object.values(AFIL).some(Boolean)?` · ${L.length} cocok dengan filter`:''} · tersimpan di browser ini`;
  const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;afOpts();
  $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
@@ -1994,7 +2007,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  const row=(l,v,m)=>`<dt>${l}</dt><dd${m?' class="mono"':''}>${esc(v||'–')}</dd>`;
  $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
   <div class="card"><div class="bd"><div class="hd2"><div><span class="code">${esc(a.code)}</span> ${stBadge(aStat(a))}<h1>${esc(a.name)}</h1></div><div class="acts"><button class="btn sm" id="apEdit" type="button"><i class="ri-pencil-line"></i>Edit</button><button class="btn gh sm dl" id="apDel" type="button"><i class="ri-delete-bin-6-line"></i>Hapus</button></div></div>
-  <dl>${row('ID',a.code,1)}${row('Nama asset',a.name)}${row('Type',a.type)}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
+  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Nama asset',a.name)}${row('Type',a.type)}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
   <div class="card ins"><h2><span>Inspection <small class="pgi">${(a.insp||[]).length} record</small></span><button class="btn sm" id="inAdd" type="button"><i class="ri-add-line"></i>Tambah inspection</button></h2><div class="bd scroll">${inspTable(a,true)}</div></div>`;
  $('#inAdd').onclick=()=>openInsp(a);
  if(aAddNext){const m=aAddNext;aAddNext=false;history.replaceState(null,'','#asset/'+encodeURIComponent(a.code));setTimeout(()=>openInsp(a,null,m),50)}
@@ -2016,11 +2029,28 @@ $('#aPhDel').onclick=()=>{aPhoto='';aPhRender()};
 $('#aPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrink(f);aPhoto=d;aPhRender();toast(`Foto dikompres: ${fSize(f.size)} → ${fSize(dBytes(d))}`)}catch(_){toast('Gambar tidak bisa dibaca')}});
 $('#aCancel').onclick=()=>adlg.close();
 adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
-$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;
+$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;v.cat=$('#aCat').value;
  if(aEditing){const old={...aEditing};Object.assign(aEditing,v,{upd:Date.now()});if(!saveAssets()){Object.assign(aEditing,old);return}toast(`Asset ${aEditing.code} disimpan`)}
  else{const a={id:mid(),code:nextAid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
  adlg.close();if(view==='asset')renderAssetPage();else renderAssets()});
 
+
+/* ---------- Digital Tagging: kategori & dashboard ---------- */
+const ACATS={ups:'UPS',printer:'Printer',ac:'AC'};const acat=a=>ACATS[a.cat]?a.cat:'ups';
+let ATAB='ups';try{const t=localStorage.getItem('taskly.atab');if(t==='dash'||ACATS[t])ATAB=t}catch(e){}
+function aTabsRender(){$('#aTabs').innerHTML=[['dash','Dashboard'],...Object.entries(ACATS)].map(([k,l])=>`<button type="button" data-at="${k}" class="${ATAB===k?'on':''}">${l}${k==='dash'?'':`<span>${assets.filter(a=>acat(a)===k).length}</span>`}</button>`).join('');
+ $('#asDash').hidden=ATAB!=='dash';$('#asTbl').hidden=ATAB==='dash'}
+$('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-at]');if(!b)return;ATAB=b.dataset.at;try{localStorage.setItem('taskly.atab',ATAB)}catch(_){}renderAssets()});
+const SCOL={ready:'#12a150',maint:'#f5a524',dmg:'#ef4444',none:'#c9c5d6'};
+function renderADash(){const all=assets,st=a=>aStat(a)||'none',cnt=(L,k)=>L.filter(a=>st(a)===k).length;
+ const kpi=[['Total asset',all.length],['Ready to use',cnt(all,'ready')],['Under maintenance',cnt(all,'maint')],['Damaged',cnt(all,'dmg')]];
+ const reps=all.flatMap(a=>(a.insp||[]).filter(r=>catOf(r)==='rep').map(r=>({a,r}))).sort((x,y)=>y.r.date.localeCompare(x.r.date)||(y.r.ts||0)-(x.r.ts||0)).slice(0,8);
+ $('#asDash').innerHTML=`<div class="adk">${kpi.map(([l,v],i)=>`<div class="card"><small>${l}</small><b style="${i?`color:${SCOL[['','ready','maint','dmg'][i]]}`:''}">${v}</b></div>`).join('')}</div>
+  <div class="adg">${Object.entries(ACATS).map(([k,l])=>{const L=all.filter(a=>acat(a)===k),n=L.length;return `<div class="card adc" data-at="${k}"><h3>${l}<span>${n} asset</span></h3>
+   <div class="asb">${n?['ready','maint','dmg','none'].map(s=>`<i style="width:${cnt(L,s)/n*100}%;background:${SCOL[s]}"></i>`).join(''):''}</div>
+   <div class="asl">${[['ready','Ready to use'],['maint','Under maintenance'],['dmg','Damaged'],['none','Belum diinspeksi']].map(([s,t])=>`<div><em style="--c:${SCOL[s]}">${t}</em><b>${cnt(L,s)}</b></div>`).join('')}</div></div>`}).join('')}</div>
+  <div class="card"><h2>Laporan kerusakan terbaru</h2><div class="bd">${reps.length?`<div class="adr">${reps.map(({a,r})=>`<button type="button" data-goto="${esc(a.code)}"><span class="icat c-rep">${ACATS[acat(a)]}</span><span><b>${esc(a.name)}</b> <small>${esc(a.code)} · ${fmt(r.date)} ${r.date.slice(0,4)} · ${esc(r.by||'–')}${r.area?' · '+esc(r.area):''}${r.note?' · '+esc(r.note):''}</small></span>${stBadge(r.st)}</button>`).join('')}</div>`:'<div class="ie">Belum ada laporan kerusakan.</div>'}</div></div>`}
+$('#asDash').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){location.hash='asset/'+encodeURIComponent(g.dataset.goto);return}const c=e.target.closest('[data-at]');if(c){ATAB=c.dataset.at;try{localStorage.setItem('taskly.atab',ATAB)}catch(_){}renderAssets()}});
 /* ---------- Digital Tagging: inspection ---------- */
 const AST={ready:'Ready to use',maint:'Under maintenance',dmg:'Damaged'};const AOPEN=new Set();
 const stBadge=k=>k?`<span class="sbd ${k}">${AST[k]}</span>`:'<span class="sbd none">Belum diinspeksi</span>';
