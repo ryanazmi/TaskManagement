@@ -654,7 +654,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <div class="mpds" id="mpDs">
             <label>Desain tersimpan<select id="mdSel"></select></label>
             <label>Nama desain<input id="mdName" maxlength="60" placeholder="Mis. WB Line 7 — 6 load cell"></label>
-            <span class="mdb"><button class="btn sm" type="button" data-md="save"><i class="ri-save-3-line"></i>Simpan</button><button class="btn gh sm" type="button" data-md="new"><i class="ri-file-add-line"></i>Simpan baru</button><button class="btn gh sm dl" type="button" data-md="del"><i class="ri-delete-bin-6-line"></i>Hapus</button></span>
+            <span class="mdb"><button class="btn sm" type="button" data-md="save"><i class="ri-save-3-line"></i>Simpan</button><button class="btn gh sm" type="button" data-md="new"><i class="ri-file-add-line"></i>Simpan baru</button><button class="btn gh sm" type="button" data-md="exp" title="Unduh desain ini sebagai file untuk dibuka di browser lain"><i class="ri-download-2-line"></i>Export</button><button class="btn gh sm" type="button" data-md="imp" title="Masukkan file desain dari browser lain"><i class="ri-upload-2-line"></i>Import</button><input type="file" id="mdFile" accept=".json,application/json" hidden><button class="btn gh sm dl" type="button" data-md="del"><i class="ri-delete-bin-6-line"></i>Hapus</button></span>
           </div>
           <div class="mptb" id="mpTb">
             <button type="button" data-mt="sel" title="Pilih & pindahkan (Esc)"><i class="ri-cursor-line"></i>Pilih</button>
@@ -1897,6 +1897,9 @@ function mdRender(){if(!$('#mdSel'))return;const cur=MD.find(d=>d.id===G.mapDesi
 const mdSnap=()=>({h:G.map.h||600,els:JSON.parse(JSON.stringify(G.map.els)),pts:G.pts.map(p=>({id:p.id,loc:p.loc,type:p.type,pre:p.pre||'',max:p.max||''}))});
 $('#mdName').addEventListener('input',e=>{G.mapDesignName=e.target.value;gSave()});
 $('#mpDs').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const m=b.dataset.md,name=$('#mdName').value.trim(),cur=MD.find(d=>d.id===G.mapDesign);
+ if(m==='imp'){$('#mdFile').click();return}
+ if(m==='exp'){const d=cur?{name:cur.name,h:cur.h,els:cur.els,pts:cur.pts}:{name:name||'Desain mapping',...mdSnap()};if(!d.els.length)return toast('Mapping area masih kosong');
+  saveBlob(`desain-mapping-${String(d.name).replace(/[^\w\-]+/g,'-')}.json`,new Blob([JSON.stringify({type:'taskly-mapdesign',v:1,design:d})],{type:'application/json'})).then(ok=>ok&&toast(`Desain “${d.name}” diekspor — buka file ini di browser lain lewat tombol Import`));return}
  if(m==='del'){if(!cur)return;const i=MD.indexOf(cur);MD.splice(i,1);mdSave();G.mapDesign=null;G.mapDesignName='';mdRender();gSave();
   toast(`Desain “${cur.name}” dihapus`,()=>{MD.splice(i,0,cur);mdSave();G.mapDesign=cur.id;mdRender();gSave()});return}
  if(!name){$('#mdName').focus();return toast('Isi nama desain terlebih dahulu')}
@@ -1905,6 +1908,10 @@ $('#mpDs').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if
  let nm=name;if(MD.some(d=>d.name.toLowerCase()===nm.toLowerCase()))nm+=' (salinan)';
  const d={id:mid(),name:nm,upd:Date.now(),...mdSnap()};MD.push(d);if(!mdSave()){MD.pop();return}
  G.mapDesign=d.id;G.mapDesignName=nm;mdRender();gSave();toast(`Desain “${nm}” disimpan`)});
+$('#mdFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){return toast('File tidak bisa dibaca')}
+ const ds=o&&o.type==='taskly-mapdesign'&&o.design?[o.design]:Array.isArray(o?.designs)?o.designs:[];const ok=ds.filter(d=>d&&Array.isArray(d.els)&&Array.isArray(d.pts));if(!ok.length)return toast('Bukan file desain mapping');
+ let last;for(const d of ok){let nm=String(d.name||'Desain impor').slice(0,60);while(MD.some(x=>x.name.toLowerCase()===nm.toLowerCase()))nm+=' (impor)';last={id:mid(),name:nm,upd:Date.now(),h:d.h||600,els:d.els,pts:d.pts};MD.push(last)}
+ if(!mdSave()){MD.splice(MD.length-ok.length);return}mdRender();$('#mdSel').value=last.id;$('#mdSel').dispatchEvent(new Event('change'));toast(`${ok.length} desain diimpor: “${last.name}”`)});
 $('#mdSel').addEventListener('change',e=>{const id=e.target.value,prevD=G.mapDesign,prevN=G.mapDesignName;
  if(!id){G.mapDesign=null;G.mapDesignName='';mdRender();gSave();toast('Mode desain baru: tekan Simpan untuk menyimpan gambar ini sebagai desain baru');return}
  const d=MD.find(x=>x.id===id);if(!d)return;const pre=snapStr();mSnap(pre);
