@@ -18,6 +18,13 @@ create table if not exists public.inspections (
 );
 create index if not exists inspections_asset_id_idx on public.inspections(asset_id);
 
+-- Data app lain (Tugas, PM Regular, Note, PM Report Tools, pengaturan) — khusus admin
+create table if not exists public.kv (
+  k          text primary key,
+  v          text not null,
+  updated_at timestamptz not null default now()
+);
+
 -- Daftar email admin (yang boleh membuat / mengedit / menghapus)
 create table if not exists public.admins (
   email text primary key
@@ -33,12 +40,13 @@ grant execute on function public.is_admin() to anon, authenticated;
 
 -- 3. Hak akses dasar (dibatasi lagi oleh RLS di bawah)
 grant usage on schema public to anon, authenticated;
-grant select, insert, update, delete on public.assets, public.inspections to anon, authenticated;
+grant select, insert, update, delete on public.assets, public.inspections, public.kv to anon, authenticated;
 revoke all on public.admins from anon, authenticated;
 
 -- 4. Row Level Security
 alter table public.assets      enable row level security;
 alter table public.inspections enable row level security;
+alter table public.kv          enable row level security;
 alter table public.admins      enable row level security;   -- tanpa policy = tidak bisa dibaca dari app
 
 drop policy if exists "assets: semua bisa lihat"   on public.assets;
@@ -46,6 +54,7 @@ drop policy if exists "assets: admin kelola"       on public.assets;
 drop policy if exists "insp: semua bisa lihat"     on public.inspections;
 drop policy if exists "insp: publik lapor"         on public.inspections;
 drop policy if exists "insp: admin kelola"         on public.inspections;
+drop policy if exists "kv: admin saja"             on public.kv;
 
 -- Siapa pun (yang scan QR) boleh melihat
 create policy "assets: semua bisa lihat" on public.assets
@@ -61,6 +70,10 @@ create policy "insp: publik lapor" on public.inspections
 create policy "assets: admin kelola" on public.assets
   for all using (public.is_admin()) with check (public.is_admin());
 create policy "insp: admin kelola" on public.inspections
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- Data app lain hanya bisa dibaca dan diubah admin
+create policy "kv: admin saja" on public.kv
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- 5. Isi email admin Anda (ganti dengan email login admin yang Anda buat di Authentication -> Users)

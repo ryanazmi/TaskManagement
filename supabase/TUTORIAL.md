@@ -25,10 +25,15 @@ cd ~/app && git pull && cp index.html ~/taskmanagement/index.html
 2. Buka app di browser yang menyimpan data asset lama, lalu tekan **Upload … asset dari browser ini ke server**.
 3. Cetak ulang QR asset. QR baru memakai format `#qa=…` dan selalu menampilkan data terbaru dari server.
 
+## Sinkron semua data app (Tugas, PM, Note, PM Report Tools)
+Jika `schema.sql` sudah pernah dijalankan sebelum fitur ini ada, jalankan sekali `supabase/update-kv.sql` di SQL Editor.
+Setelah itu, setiap browser yang login admin otomatis menyimpan dan mengambil semua data app dari server.
+Saat login pertama di komputer baru, app menanyakan apakah data browser itu boleh diganti dengan data server.
+
 ## Hak akses
 | Siapa | Bisa |
 |---|---|
 | Siapa pun yang scan QR | Melihat asset dan record, mengirim **Lapor kerusakan** dan **Update Area** |
-| Admin (login) | Semua: membuat, mengedit, dan menghapus asset maupun record |
+| Admin (login) | Semua: membuat, mengedit, dan menghapus asset maupun record, plus Tugas, PM Regular, Note, PM Report Tools tersinkron |
 
 Jangan pernah memasang atau membagikan **service_role key** / secret key.

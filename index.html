@@ -887,6 +887,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 {
+/* catat perubahan localStorage untuk sinkron server */
+let __kvMute=0;const __kvDirty=new Set();{const P=Storage.prototype,S0=P.setItem,R0=P.removeItem,mark=(st,k)=>{k=String(k);if(st===window.localStorage&&!__kvMute&&k.startsWith('taskly.')){__kvDirty.add(k);if(window.__kvPing)window.__kvPing()}};P.setItem=function(k,v){S0.call(this,k,v);mark(this,k)};P.removeItem=function(k){R0.call(this,k);mark(this,k)}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST={todo:['Belum mulai','var(--gry)','#8e8aa6'],progress:['Dikerjakan','var(--blu)','#3b8cf5'],review:['Ditinjau','var(--amb)','#f0a020'],done:['Selesai','var(--grn)','#12a06e']};
@@ -2003,7 +2005,7 @@ async function sbAuth(body,grant){const r=await fetch(SBU+'/auth/v1/token?grant_
  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('HTTP '+r.status));return {access_token:j.access_token,refresh_token:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,email:j.user?.email||SBSESS?.email||body.email||''}}
 async function sbTok(){if(!SBSESS)return null;if(Date.now()>SBSESS.exp-60000){try{sbSaveSess(await sbAuth({refresh_token:SBSESS.refresh_token},'refresh_token'))}catch(e){sbSaveSess(null);return null}}return SBSESS.access_token}
 async function sbReq(path,opt={}){const t=await sbTok(),h={apikey:SBC.key,'Content-Type':'application/json',Prefer:'return=minimal'};if(t)h.Authorization='Bearer '+t;
- const r=await fetch(SBU+'/rest/v1/'+path,{...opt,headers:h});if(!r.ok){let m='';try{const j=await r.json();m=j.message||j.hint||''}catch(_){}throw new Error(m||('HTTP '+r.status))}const tx=await r.text();return tx?JSON.parse(tx):null}
+ const r=await fetch(SBU+'/rest/v1/'+path,{...opt,headers:{...h,...(opt.prefer?{Prefer:opt.prefer}:{})}});if(!r.ok){let m='';try{const j=await r.json();m=j.message||j.hint||''}catch(_){}throw new Error(m||('HTTP '+r.status))}const tx=await r.text();return tx?JSON.parse(tx):null}
 const sbAdmin=()=>!!SBSESS;let SBMSG='';
 const AK='taskly.assets.v1',AKC=SBON?'taskly.assets.sb.v1':AK;let assets=[];try{assets=JSON.parse(localStorage.getItem(AKC))||[]}catch(e){}if(!Array.isArray(assets))assets=[];
 const AF=[['type','aType'],['brand','aBrand'],['spec','aSpec'],['mc','aMc'],['sn','aSn'],['pn','aPn'],['pr','aPr']];
@@ -2113,15 +2115,49 @@ function sbRender(){const el=$('#sbCard');if(!el)return;const E=esc;
   $('#sbCfgSave').onclick=()=>{const u=$('#sbUrl').value.trim(),k=$('#sbKey').value.trim();if(!/^https:\/\/.+/.test(u)||k.length<20)return toast('Isi Project URL (https://...) dan key dengan benar');try{localStorage.setItem('taskly.sbconf.v1',JSON.stringify({url:u,key:k}))}catch(e){}toast('Tersimpan, memuat ulang…');setTimeout(()=>location.reload(),600)};return}
  const legacy=(()=>{try{return (JSON.parse(localStorage.getItem(AK))||[]).length}catch(e){return 0}})();
  el.innerHTML=`<p class="note" style="margin:0 0 10px">Tersambung ke <b>${E(SBU.replace(/^https:\/\//,''))}</b>. Data Digital Tagging tersimpan di server dan sama di semua perangkat. Siapa pun bisa melihat asset dan mengirim Lapor kerusakan / Update Area dari QR.${SBMSG?`<br><span style="color:#c1121f">${E(SBMSG)}</span>`:''}</p>
-  ${sbAdmin()?`<p style="margin:0 0 10px">Login admin: <b>${E(SBSESS.email||'')}</b></p><div class="lgr"><button class="btn gh sm" type="button" id="sbOut">Logout</button>${legacy?`<button class="btn sm" type="button" id="sbMig">Upload ${legacy} asset dari browser ini ke server</button>`:''}</div>`
+  ${sbAdmin()?`<p style="margin:0 0 10px">Login admin: <b>${E(SBSESS.email||'')}</b></p><p class="note" style="margin:0 0 10px">${KVREADY?`Sinkron data app <b>aktif</b>: Tugas, PM Regular, Note, PM Report Tools, logo, dan pengaturan otomatis tersimpan di server dan sama di semua perangkat tempat Anda login admin.${KVLAST?` Terakhir dicek ${new Date(KVLAST).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}.`:''}`:'Sinkron data app belum aktif.'}${KVMSG?`<br><span style="color:#c1121f">${E(KVMSG)}</span>`:''}</p><div class="lgr"><button class="btn gh sm" type="button" id="sbOut">Logout</button><button class="btn gh sm" type="button" id="kvNow">${KVREADY?'Sinkronkan sekarang':'Aktifkan sinkron'}</button>${legacy?`<button class="btn sm" type="button" id="sbMig">Upload ${legacy} asset dari browser ini ke server</button>`:''}</div>`
   :`<div class="sbf"><label>Email admin<input id="sbEm" type="email" autocomplete="username"></label><label>Password<input id="sbPw" type="password" autocomplete="current-password"></label><button class="btn sm" type="button" id="sbIn">Login admin</button></div><p class="note" style="margin:8px 0 0">Login admin dibutuhkan untuk membuat, mengedit, dan menghapus asset serta record. Tanpa login, hanya bisa melihat dan mengirim Lapor kerusakan / Update Area.</p>`}`;
- if(sbAdmin()){$('#sbOut').onclick=()=>{sbSaveSess(null);sbRender();toast('Logout admin')};const mg=$('#sbMig');if(mg)mg.onclick=sbMigrate}
- else $('#sbIn').onclick=async()=>{const em=$('#sbEm').value.trim(),pw=$('#sbPw').value;if(!em||!pw)return toast('Isi email dan password admin');try{sbSaveSess(await sbAuth({email:em,password:pw},'password'));toast('Login admin berhasil');await sbLoad();sbRender()}catch(e){toast('Login gagal: '+e.message)}}}
+ if(sbAdmin()){$('#sbOut').onclick=async()=>{await kvFlush();KVREADY=false;sbSaveSess(null);sbRender();toast('Logout admin')};const mg=$('#sbMig');if(mg)mg.onclick=sbMigrate;$('#kvNow').onclick=async()=>{if(!KVREADY){KVMETA['#init']='';await kvStart()}else{await kvFlush();await kvCheck();toast('Data sudah sinkron');sbRender()}}}
+ else $('#sbIn').onclick=async()=>{const em=$('#sbEm').value.trim(),pw=$('#sbPw').value;if(!em||!pw)return toast('Isi email dan password admin');try{sbSaveSess(await sbAuth({email:em,password:pw},'password'));toast('Login admin berhasil');await sbLoad();sbRender();kvStart()}catch(e){toast('Login gagal: '+e.message)}}}
 async function sbMigrate(){let L=[];try{L=JSON.parse(localStorage.getItem(AK))||[]}catch(e){}if(!L.length)return toast('Tidak ada data asset di browser ini');
  if(!await askConfirm('Upload data ke server?',`${L.length} asset beserta record inspection-nya dari browser ini akan dikirim ke server. Asset dengan ID yang sudah ada di server dilewati.`,'Upload'))return;
  const ids=new Set(assets.map(a=>a.id)),codes=new Set(assets.map(a=>String(a.code).toLowerCase()));let n=0,skip=0;
  for(const a of L){if(ids.has(a.id)||codes.has(String(a.code).toLowerCase())){skip++;continue}assets.push(JSON.parse(JSON.stringify({...a,insp:a.insp||[]})));n++}
  saveAssets();toast(`${n} asset dikirim ke server${skip?`, ${skip} dilewati (sudah ada)`:''}`)}
+/* ---------- Sinkron semua data app (khusus admin) ---------- */
+const KVX=new Set(['taskly.sbsess.v1','taskly.sbconf.v1','taskly.assets.v1','taskly.assets.sb.v1','taskly.lastbackup.v1','taskly.atab','taskly.tpl.cur','taskly.photoq.v1','taskly.kvmeta']);
+const kvOk=k=>!!k&&k.startsWith('taskly.')&&!KVX.has(k);
+let KVMETA={};try{KVMETA=JSON.parse(localStorage.getItem('taskly.kvmeta'))||{}}catch(e){}
+const kvMetaSave=()=>{__kvMute++;try{localStorage.setItem('taskly.kvmeta',JSON.stringify(KVMETA))}catch(e){}finally{__kvMute--}};
+let KVREADY=false,kvBusy=false,kvT=0,KVMSG='',KVLAST=0;
+function kvLocal(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(kvOk(k))o[k]=localStorage.getItem(k)}return o}
+const kvIdle=()=>{const a=document.activeElement;return !document.querySelector('dialog[open]')&&!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))};
+function kvApply(rows,gone=[]){let ch=false;__kvMute++;try{for(const r of rows){if(!kvOk(r.k))continue;if(localStorage.getItem(r.k)!==r.v){localStorage.setItem(r.k,r.v);ch=true}KVMETA[r.k]=r.updated_at}
+ for(const k of gone){if(localStorage.getItem(k)!=null){localStorage.removeItem(k);ch=true}delete KVMETA[k]}}finally{__kvMute--}kvMetaSave();return ch}
+function kvReload(){let g={};try{g=JSON.parse(sessionStorage.getItem('taskly.kvrl'))||{}}catch(e){}const t=Date.now();if(t-(g.t||0)<15000&&(g.n||0)>=2){KVMSG='Data dari server berubah. Refresh halaman untuk melihatnya.';return}
+ try{sessionStorage.setItem('taskly.kvrl',JSON.stringify({t,n:t-(g.t||0)<15000?(g.n||0)+1:1}))}catch(e){}toast('Memuat data terbaru dari server…');setTimeout(()=>location.reload(),500)}
+async function kvStart(){if(!SBON||!sbAdmin()||KVREADY)return;try{const rows=await sbReq('kv?select=k,v,updated_at'),srv=new Map(rows.filter(r=>kvOk(r.k)).map(r=>[r.k,r])),loc=kvLocal();
+  if(KVMETA['#init']!==SBU&&srv.size){const diff=[...srv.values()].some(r=>loc[r.k]!==r.v);
+   if(diff&&!await askConfirm('Ambil data dari server?','Data Tugas, PM Regular, Note, PM Report Tools, dan pengaturan di browser ini akan diganti dengan data yang tersimpan di server. Data Digital Tagging tidak terpengaruh.','Ambil data')){KVMSG='Sinkron belum aktif di browser ini.';sbRender();return}}
+  for(const k of srv.keys())__kvDirty.delete(k);for(const k of Object.keys(loc))if(!srv.has(k))__kvDirty.add(k);
+  const gone=KVMETA['#init']===SBU?Object.keys(KVMETA).filter(k=>!k.startsWith('#')&&!srv.has(k)&&!__kvDirty.has(k)):[];
+  const ch=kvApply([...srv.values()],gone);KVMETA['#init']=SBU;kvMetaSave();KVREADY=true;KVMSG='';KVLAST=Date.now();
+  if(ch){await kvFlush();return kvReload()}kvFlush();sbRender()}catch(e){KVMSG='Sinkron gagal: '+e.message;sbRender()}}
+async function kvFlush(){if(!KVREADY||kvBusy||!sbAdmin())return;const keys=[...__kvDirty].filter(kvOk);__kvDirty.clear();if(!keys.length)return;kvBusy=true;const E=encodeURIComponent;
+ try{for(let i=0;i<keys.length;i++){const k=keys[i],v=localStorage.getItem(k);
+   try{if(v==null){await sbReq('kv?k=eq.'+E(k),{method:'DELETE'});delete KVMETA[k]}
+   else{const r=await sbReq('kv',{method:'POST',prefer:'resolution=merge-duplicates,return=representation',body:JSON.stringify({k,v,updated_at:new Date().toISOString()})});if(r&&r[0])KVMETA[k]=r[0].updated_at}}
+   catch(e){keys.slice(i).forEach(x=>__kvDirty.add(x));KVMSG='Gagal menyimpan ke server ('+e.message+'). Dicoba lagi otomatis.';throw e}}
+  KVMSG='';KVLAST=Date.now();kvMetaSave()}catch(e){}finally{kvBusy=false}
+ if(__kvDirty.size&&!KVMSG)kvQueue();if(view==='admin')sbRender()}
+function kvQueue(){clearTimeout(kvT);kvT=setTimeout(kvFlush,1200)}
+window.__kvPing=()=>{if(KVREADY)kvQueue()};
+async function kvCheck(){if(!KVREADY||kvBusy||!sbAdmin())return;try{if(__kvDirty.size)await kvFlush();const meta=await sbReq('kv?select=k,updated_at'),M=new Map(meta.filter(r=>kvOk(r.k)).map(r=>[r.k,r.updated_at]));
+  const want=[...M].filter(([k,t])=>KVMETA[k]!==t&&!__kvDirty.has(k)).map(([k])=>k),gone=Object.keys(KVMETA).filter(k=>!k.startsWith('#')&&!M.has(k)&&!__kvDirty.has(k));KVLAST=Date.now();
+  if(!want.length&&!gone.length)return;if(!kvIdle())return;
+  const rows=want.length?await sbReq('kv?select=k,v,updated_at&k=in.('+want.map(k=>'"'+E2(k)+'"').join(',')+')'):[];if(kvApply(rows,gone))kvReload()}catch(e){}}
+const E2=k=>encodeURIComponent(k);
+if(SBON){setTimeout(kvStart,0);addEventListener('focus',()=>kvCheck());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')kvFlush();else kvCheck()});setInterval(()=>{if(document.visibilityState==='visible')kvCheck()},60000)}
 /* ---------- Digital Tagging: export Excel ---------- */
 $('#asXls').onclick=async()=>{const L=ATAB==='dash'?assets:ALAST;if(!L.length)return toast('Tidak ada asset untuk diekspor');
  const ST={...AST,'':'Belum diinspeksi'},H=['Asset ID','Kategori','Type','Brand','Spec','MC','SN','PN','PR','Battery 1','Battery 2','Case / Main UPS terhubung','Area','Run Time','Run Time (menit)','Status','Inspection terakhir','Jumlah record','Dibuat'];
