@@ -2064,7 +2064,7 @@ const ub64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return n
 const cut=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n-1)+'…':v};
 function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(a.name,80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pr:cut(a.pr,40),g:TD};
  if(r)Object.assign(o,{ct:catOf(r),sf:cut(r.shift,12),ar:cut(r.area,24),st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
- const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40),catOf(x),cut(x.shift,12),cut(x.area,16)]);if(H.length)o.h=H;
+ const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40),catOf(x),cut(x.shift,12),cut(x.area,30)]);if(H.length)o.h=H;
  for(const k in o)if(o[k]===''||o[k]==null)delete o[k];return b64u(JSON.stringify(o))}
 const qrUrl=a=>(pubOk(pubUrl())?pubUrl():'https://alamat-app-anda/')+'#qr='+qrPayload(a);
 function qrMake(text){const q=qrcode(0,'L');q.addData(text,'Byte');q.make();return q}
@@ -2086,12 +2086,12 @@ async function qrDownload(a){let c;try{c=qrCanvas(a,true)}catch(e){return toast(
 function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  if(!o||!o.c){$('#qrPub').innerHTML='<div class="card"><div class="bd"><div class="empty" style="display:block">QR code tidak valid atau rusak.</div></div></div>';return}
  const sk=k=>AST[k]?k:'none',ic={ready:'✓',maint:'⚙',dmg:'!',none:'?'},lbl=k=>AST[k]||'Belum diinspeksi',dd=d=>d?`${fmt(d)} ${String(d).slice(0,4)}`:'–';
- const st=sk(o.st),inf=[['Type',o.t],['Brand',o.b],['Spec',o.s],['MC',o.mc],['SN',o.sn],['PR',o.pr]].filter(x=>x[1]);
+ const st=sk(o.st),inf=[['Type',o.t],['Brand',o.b],['Spec',o.s],['MC',o.mc],['PR',o.pr]].filter(x=>x[1]);
  const ok=o.k?o.k.filter(x=>x[1]).length:0,tot=o.k?o.k.length:0,pct=tot?Math.round(ok/tot*100):0;
  const L=o.d?[[o.d,o.by,o.st,o.nt||'',o.ct,o.sf,o.ar],...(o.h||[])]:[];
  $('#qrPub').innerHTML=`<div class="qp">
  <div class="qtitle"><span><i class="ri-qr-code-line"></i></span><div><h1>Inspection Card</h1><p>Kondisi dan riwayat inspection asset</p></div></div>
- <div class="qhero s-${st}"><div class="qhl"><span class="qcode">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1><span class="qst"><i>${ic[st]}</i>${esc(lbl(o.st))}</span>${o.d?`<small class="qlast">Last inspection: <b>${dd(o.d)}</b><br>Inspected by: <b>${esc(o.by||'–')}</b></small>`:''}</div>
+ <div class="qhero s-${st}"><div class="qhl"><span class="qcode">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1><span class="qst"><i>${ic[st]}</i>${esc(lbl(o.st))}</span>${o.d?`<small class="qlast">Last inspection: <b>${dd(o.d)}</b><br>Inspected by: <b>${esc(o.by||'–')}</b><br>SN: <b>${esc(o.sn||'–')}</b><br>Area: <b>${esc(o.ar||(o.h||[]).map(x=>x[6]).find(Boolean)||'–')}</b></small>`:''}</div>
   ${o.nt||inf.length?`<div class="qhc">${o.nt?`<div class="qhn"><span>Catatan</span><b>${esc(o.nt)}</b></div>`:''}${inf.length?`<div class="qhr">${inf.map(([l,v])=>`<div class="qkv"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>`:''}</div>
  ${o.d?`<div class="card qcard"><div class="qch"><div><h2>Inspection terbaru</h2><p>${dd(o.d)} · oleh ${esc(o.by||'–')}</p></div><span class="qpill s-${st}">${esc(lbl(o.st))}</span></div>
   ${tot?`<div class="qprog"><div class="qbar"><span style="width:${pct}%"></span></div><b>${ok}/${tot} OK</b></div><ul class="qck">${o.k.map(([t,v])=>`<li class="${v?'y':'n'}"><span>${v?'✓':'✕'}</span>${esc(t)}</li>`).join('')}</ul>`:''}
