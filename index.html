@@ -800,7 +800,8 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <label>Tanggal<input id="iDate" type="date" required></label>
   <label><span id="iByL">Inspected by</span><input id="iBy" list="iPeople" required maxlength="60" placeholder="Nama pemeriksa"></label>
   <label>Shift<input id="iShift" list="iShifts" maxlength="30" placeholder="Pilih atau ketik"><datalist id="iShifts"><option value="Shift 1"><option value="Shift 2"><option value="Shift 3"><option value="Non-shift"></datalist></label>
-  <label>Status<select id="iSt"><option value="ready">Ready to use</option><option value="maint">Under maintenance</option><option value="dmg">Damaged</option></select></label>
+  <label>Area<input id="iArea" list="iAreas" maxlength="60" placeholder="Pilih atau ketik"><datalist id="iAreas"></datalist></label>
+  <label class="w">Status<select id="iSt"><option value="ready">Ready to use</option><option value="maint">Under maintenance</option><option value="dmg">Damaged</option></select></label>
   <div class="w ick" id="iCkW"><span class="ickl">Checklist</span><div id="iCk"></div><button type="button" class="btn gh sm" id="iCkAdd"><i class="ri-add-line"></i>Tambah item checklist</button></div>
   <label class="w">Catatan<textarea id="iNote" rows="2" maxlength="500" placeholder="Opsional" style="font:inherit;font-size:15px"></textarea></label>
   <div class="row"><button type="button" class="btn gh" id="iCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
@@ -2022,8 +2023,8 @@ const stBadge=k=>k?`<span class="sbd ${k}">${AST[k]}</span>`:'<span class="sbd n
 const inspSorted=a=>[...(a.insp||[])].sort((x,y)=>y.date.localeCompare(x.date)||(y.ts||0)-(x.ts||0));
 const aStat=a=>inspSorted(a)[0]?.st||'';
 function inspTable(a,edit){const L=inspSorted(a);if(!L.length)return `<div class="ie">Belum ada record inspection.${edit?' Tekan “Tambah inspection” untuk membuat record pertama.':''}</div>`;
- return `<table class="itb"><thead><tr><th>Tanggal</th><th>Category</th><th>Inspected by / Nama</th><th>Shift</th><th>Status</th><th>Checklist</th><th>Catatan</th>${edit?'<th></th>':''}</tr></thead><tbody>${L.map(r=>{const ok=r.ck.filter(c=>c.ok).length;
-  return `<tr><td style="white-space:nowrap">${fmt(r.date)} ${r.date.slice(0,4)}</td><td><span class="icat c-${catOf(r)}">${ICAT[catOf(r)]}</span></td><td>${esc(r.by)}</td><td>${esc(r.shift||'')||'–'}</td><td>${stBadge(r.st)}</td>
+ return `<table class="itb"><thead><tr><th>Tanggal</th><th>Category</th><th>Inspected by / Nama</th><th>Shift</th><th>Area</th><th>Status</th><th>Checklist</th><th>Catatan</th>${edit?'<th></th>':''}</tr></thead><tbody>${L.map(r=>{const ok=r.ck.filter(c=>c.ok).length;
+  return `<tr><td style="white-space:nowrap">${fmt(r.date)} ${r.date.slice(0,4)}</td><td><span class="icat c-${catOf(r)}">${ICAT[catOf(r)]}</span></td><td>${esc(r.by)}</td><td>${esc(r.shift||'')||'–'}</td><td>${esc(r.area||'')||'–'}</td><td>${stBadge(r.st)}</td>
   <td>${r.ck.length?`<div class="ckc">${ok}/${r.ck.length} OK</div><ul class="ckl">${r.ck.map(c=>`<li><span class="${c.ok?'y':'n'}">${c.ok?'✓':'✗'}</span>${esc(c.t)}</li>`).join('')}</ul>`:'–'}</td>
   <td class="nt">${esc(r.note||'')||'–'}</td>${edit?`<td class="ia"><button class="ib" type="button" data-ia="edit" data-rid="${r.id}" aria-label="Edit record" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" type="button" data-ia="del" data-rid="${r.id}" aria-label="Hapus record" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td>`:''}</tr>`}).join('')}</tbody></table>`}
 let iAsset=null,iRec=null,ICK=[];
@@ -2034,7 +2035,8 @@ let iStPrev='ready';
 function iCatUI(){const rep=$('#iCat').value==='rep',st=$('#iSt');if(rep){if(!st.disabled)iStPrev=st.value;st.value='dmg';st.disabled=true}else if(st.disabled){st.disabled=false;st.value=iStPrev}$('#iCkW').hidden=rep;$('#iByL').textContent=rep?'Nama':'Inspected by';$('#iBy').placeholder=rep?'Nama pelapor':'Nama pemeriksa'}
 $('#iCat').addEventListener('change',iCatUI);
 function openInsp(a,r,cat0){iAsset=a;iRec=r||null;$('#idlgT').textContent=r?`Edit record · ${a.code}`:`Inspection / maintenance · ${a.code}`;
- $('#iCat').value=r?catOf(r):(ICAT[cat0]?cat0:'insp');$('#iShift').value=r?(r.shift||''):'';$('#iSt').disabled=false;
+ $('#iCat').value=r?catOf(r):(ICAT[cat0]?cat0:'insp');$('#iArea').value=r?(r.area||''):(inspSorted(a)[0]?.area||'');
+ $('#iAreas').innerHTML=[...new Set([...AREAS,...assets.flatMap(x=>(x.insp||[]).map(y=>y.area).filter(Boolean))])].map(n=>`<option value="${esc(n)}">`).join('');$('#iShift').value=r?(r.shift||''):'';$('#iSt').disabled=false;
  $('#iDate').value=r?r.date:TD;$('#iBy').value=r?r.by:'';$('#iSt').value=r?r.st:(aStat(a)||'ready');$('#iNote').value=r?(r.note||''):'';iCatUI();
  const last=inspSorted(a).find(x=>x.ck&&x.ck.length);ICK=r&&r.ck.length?r.ck.map(c=>({...c})):(last?last.ck.map(c=>({t:c.t,ok:false})):CK0.map(t=>({t,ok:false})));
  $('#iPeople').innerHTML=[...new Set([...PEOPLE,...assets.flatMap(x=>(x.insp||[]).map(y=>y.by))])].map(n=>`<option value="${esc(n)}">`).join('');ckRender();idlg.showModal();$('#iBy').focus()}
@@ -2043,7 +2045,7 @@ $('#iCk').addEventListener('change',e=>{const r=e.target.closest('.ckr');if(r&&e
 $('#iCk').addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;ICK.splice(+b.closest('.ckr').dataset.i,1);ckRender()});
 $('#iCkAdd').onclick=()=>{ICK.push({t:'',ok:false});ckRender();$('#iCk .ckr:last-child input[type=text]').focus()};
 $('#iCancel').onclick=()=>idlg.close();idlg.addEventListener('click',e=>{if(e.target===idlg)idlg.close()});
-$('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a)return;const cat=$('#iCat').value,v={cat,shift:$('#iShift').value.trim(),date:$('#iDate').value,by:$('#iBy').value.trim(),st:cat==='rep'?'dmg':$('#iSt').value,note:$('#iNote').value.trim(),ck:cat==='rep'?[]:ICK.filter(c=>c.t.trim()).map(c=>({t:c.t.trim(),ok:!!c.ok}))};
+$('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a)return;const cat=$('#iCat').value,v={cat,shift:$('#iShift').value.trim(),area:$('#iArea').value.trim(),date:$('#iDate').value,by:$('#iBy').value.trim(),st:cat==='rep'?'dmg':$('#iSt').value,note:$('#iNote').value.trim(),ck:cat==='rep'?[]:ICK.filter(c=>c.t.trim()).map(c=>({t:c.t.trim(),ok:!!c.ok}))};
  if(!v.date||!v.by)return;a.insp=a.insp||[];
  if(iRec){const old={...iRec};Object.assign(iRec,v);if(!saveAssets()){Object.assign(iRec,old);return}toast('Record inspection disimpan')}
  else{const r={id:mid(),ts:Date.now(),...v};a.insp.push(r);if(!saveAssets()){a.insp.pop();return}toast(`Inspection ${a.code} dicatat: ${AST[v.st]}`,()=>{a.insp.splice(a.insp.indexOf(r),1);saveAssets();render()})}
@@ -2061,8 +2063,8 @@ const b64u=str=>{const b=new TextEncoder().encode(str);let s='';for(const x of b
 const ub64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))};
 const cut=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n-1)+'…':v};
 function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(a.name,80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pr:cut(a.pr,40),g:TD};
- if(r)Object.assign(o,{ct:catOf(r),sf:cut(r.shift,12),st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
- const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40),catOf(x),cut(x.shift,12)]);if(H.length)o.h=H;
+ if(r)Object.assign(o,{ct:catOf(r),sf:cut(r.shift,12),ar:cut(r.area,24),st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
+ const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40),catOf(x),cut(x.shift,12),cut(x.area,16)]);if(H.length)o.h=H;
  for(const k in o)if(o[k]===''||o[k]==null)delete o[k];return b64u(JSON.stringify(o))}
 const qrUrl=a=>(pubOk(pubUrl())?pubUrl():'https://alamat-app-anda/')+'#qr='+qrPayload(a);
 function qrMake(text){const q=qrcode(0,'L');q.addData(text,'Byte');q.make();return q}
@@ -2086,7 +2088,7 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  const sk=k=>AST[k]?k:'none',ic={ready:'✓',maint:'⚙',dmg:'!',none:'?'},lbl=k=>AST[k]||'Belum diinspeksi',dd=d=>d?`${fmt(d)} ${String(d).slice(0,4)}`:'–';
  const st=sk(o.st),inf=[['Type',o.t],['Brand',o.b],['Spec',o.s],['MC',o.mc],['SN',o.sn],['PR',o.pr]].filter(x=>x[1]);
  const ok=o.k?o.k.filter(x=>x[1]).length:0,tot=o.k?o.k.length:0,pct=tot?Math.round(ok/tot*100):0;
- const L=o.d?[[o.d,o.by,o.st,o.nt||'',o.ct,o.sf],...(o.h||[])]:[];
+ const L=o.d?[[o.d,o.by,o.st,o.nt||'',o.ct,o.sf,o.ar],...(o.h||[])]:[];
  $('#qrPub').innerHTML=`<div class="qp">
  <div class="qtitle"><span><i class="ri-qr-code-line"></i></span><div><h1>Inspection Card</h1><p>Kondisi dan riwayat inspection asset</p></div></div>
  <div class="qhero s-${st}"><div class="qhl"><span class="qcode">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1><span class="qst"><i>${ic[st]}</i>${esc(lbl(o.st))}</span>${o.d?`<small class="qlast">Last inspection: <b>${dd(o.d)}</b><br>Inspected by: <b>${esc(o.by||'–')}</b></small>`:''}</div>
@@ -2095,7 +2097,7 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
   ${tot?`<div class="qprog"><div class="qbar"><span style="width:${pct}%"></span></div><b>${ok}/${tot} OK</b></div><ul class="qck">${o.k.map(([t,v])=>`<li class="${v?'y':'n'}"><span>${v?'✓':'✕'}</span>${esc(t)}</li>`).join('')}</ul>`:''}
   ${o.nt?`<div class="qnote"><span>Catatan</span>${esc(o.nt)}</div>`:''}</div>`:''}
  <div class="card qcard"><div class="qch"><div><h2>Maintenance dan Inspection Record</h2><p>${L.length?`${L.length} record terakhir`:'Belum ada record'}</p></div><a class="btn sm qrep" href="#asset/${encodeURIComponent(o.c)}/rep"><i class="ri-alarm-warning-line"></i>Lapor kerusakan</a></div>
-  ${L.length?`<div class="qrl">${L.map(([d,by,k,nt,ct,sf],i)=>`<div class="qrc s-${sk(k)}"><div class="qrt1"><b>${dd(d)}${ct&&ICAT[ct]?` <span class="icat c-${ct}">${ICAT[ct]}</span>`:''}</b><span class="qpill s-${sk(k)}">${esc(lbl(k))}</span></div><div class="qrt2"><i class="ri-user-line"></i>${esc(by||'–')}${sf?` · ${esc(sf)}`:''}${i===0?' <em>Terbaru</em>':''}</div>${nt?`<div class="qrt3">${esc(nt)}</div>`:''}</div>`).join('')}</div>`:'<div class="ie">Belum ada record inspection.</div>'}</div>
+  ${L.length?`<div class="qrl">${L.map(([d,by,k,nt,ct,sf,ar],i)=>`<div class="qrc s-${sk(k)}"><div class="qrt1"><b>${dd(d)}${ct&&ICAT[ct]?` <span class="icat c-${ct}">${ICAT[ct]}</span>`:''}</b><span class="qpill s-${sk(k)}">${esc(lbl(k))}</span></div><div class="qrt2"><i class="ri-user-line"></i>${esc(by||'–')}${sf?` · ${esc(sf)}`:''}${ar?` · ${esc(ar)}`:''}${i===0?' <em>Terbaru</em>':''}</div>${nt?`<div class="qrt3">${esc(nt)}</div>`:''}</div>`).join('')}</div>`:'<div class="ie">Belum ada record inspection.</div>'}</div>
  <p class="foot">Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset</p></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
