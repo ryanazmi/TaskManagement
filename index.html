@@ -726,7 +726,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div class="atabs" id="aTabs"></div>
     <div id="asDash" hidden></div>
     <div class="card" id="asTbl"><div class="bd scroll" style="padding:6px 16px">
-      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Nama asset</th><th>Type</th><th>Brand</th><th>Spec</th><th>MC</th><th>SN</th><th>PN</th><th>PR</th><th>Run Time</th><th>Status</th><th>Inspection</th><th></th></tr>
+      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Nama asset</th><th>Type</th><th>Brand</th><th>Spec</th><th>MC</th><th>SN</th><th>PN</th><th>PR</th><th>Area</th><th>Run Time</th><th>Status</th><th>Inspection</th><th></th></tr>
         <tr class="flt" id="afl"><th class="rst wide"><button class="btn gh sm" type="button" id="afReset" title="Kosongkan semua filter">Reset</button></th>
           <th><span class="ml">ID</span><input data-af="code" placeholder="Filter ID" aria-label="Filter ID"></th>
           <th class="wide"><span class="ml">Nama asset</span><input data-af="name" placeholder="Filter nama" aria-label="Filter nama asset"></th>
@@ -737,6 +737,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
           <th><span class="ml">SN</span><input data-af="sn" placeholder="SN" aria-label="Filter SN"></th>
           <th><span class="ml">PN</span><input data-af="pn" placeholder="PN" aria-label="Filter PN"></th>
           <th><span class="ml">PR</span><input data-af="pr" placeholder="PR" aria-label="Filter PR"></th>
+          <th><span class="ml">Area</span><input data-af="area" placeholder="Area" aria-label="Filter area"></th>
           <th></th>
           <th><span class="ml">Status</span><select data-af="st" aria-label="Filter status"><option value="">Semua</option><option value="ready">Ready to use</option><option value="maint">Under maintenance</option><option value="dmg">Damaged</option><option value="none">Belum diinspeksi</option></select></th>
           <th></th>
@@ -1994,15 +1995,15 @@ function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textConte
  {const sl=$('#aTypeSel');sl.querySelectorAll('option.old').forEach(o=>o.remove());const t=a?.type||'';if(t&&![...sl.options].some(o=>o.value===t)){const o=document.createElement('option');o.className='old';o.value=o.textContent=t;sl.append(o)}sl.value=t}
  aCatUI();aPhRender();adlg.showModal();$('#aName').focus()}
 const AFIL={};
-function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
+function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='area'){if(!aArea(a).toLowerCase().includes(v.toLowerCase()))return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
 function afOpts(){for(const k of ['type','brand']){const el=document.querySelector(`#afl [data-af=${k}]`),cur=AFIL[k]||'',V=[...new Set(assets.map(a=>a[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id'));if(cur&&!V.includes(cur))V.unshift(cur);
  el.innerHTML='<option value="">Semua</option>'+V.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}}
 function renderAssets(){aTabsRender();if(ATAB==='dash')renderADash();const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(ATAB==='dash'||acat(a)===ATAB)&&(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
  $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q||Object.values(AFIL).some(Boolean)?` · ${L.length} cocok dengan filter`:''} · tersimpan di browser ini`;
  const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;afOpts();
  $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
-  ${c(a.code,'aid')}${c(a.name,'anm')}${c(a.type)}${c(a.brand)}${c(a.spec,'asp')}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.pn,'mono')}${c(a.pr,'mono')}<td style="white-space:nowrap">${(()=>{const r=aRt(a);return r?`<b>${rtFmt(r.rt)}</b><br><small style="color:var(--mut)">${fmt(r.date)}</small>`:''})()}</td><td>${stBadge(aStat(a))}</td><td class="nol"><button class="ixb${AOPEN.has(a.id)?' on':''}" type="button" data-aa="insp" aria-expanded="${AOPEN.has(a.id)}">${(a.insp||[]).length} record <i class="ri-arrow-down-s-line"></i></button></td>
-  <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="14" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
+  ${c(a.code,'aid')}${c(a.name,'anm')}${c(a.type)}${c(a.brand)}${c(a.spec,'asp')}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.pn,'mono')}${c(a.pr,'mono')}${c(aArea(a))}<td style="white-space:nowrap">${(()=>{const r=aRt(a);return r?`<b>${rtFmt(r.rt)}</b><br><small style="color:var(--mut)">${fmt(r.date)}</small>`:''})()}</td><td>${stBadge(aStat(a))}</td><td class="nol"><button class="ixb${AOPEN.has(a.id)?' on':''}" type="button" data-aa="insp" aria-expanded="${AOPEN.has(a.id)}">${(a.insp||[]).length} record <i class="ri-arrow-down-s-line"></i></button></td>
+  <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="15" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
  $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan filter atau pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
 
 let curAsset=null,aAddNext=false,WSM=null;
@@ -2012,7 +2013,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  const row=(l,v,m)=>`<dt>${l}</dt><dd${m?' class="mono"':''}>${esc(v||'–')}</dd>`;
  $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
   <div class="card"><div class="bd"><div class="hd2"><div><span class="code">${esc(a.code)}</span> ${stBadge(aStat(a))}<h1>${esc(a.name)}</h1></div><div class="acts"><button class="btn sm" id="apEdit" type="button"><i class="ri-pencil-line"></i>Edit</button><button class="btn gh sm dl" id="apDel" type="button"><i class="ri-delete-bin-6-line"></i>Hapus</button></div></div>
-  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Nama asset',a.name)}${row('Type',a.type)}${a.battery?row(a.type==='Case'?'Battery 1':'Battery',a.battery):''}${a.battery2?row('Battery 2',a.battery2):''}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
+  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Nama asset',a.name)}${row('Type',a.type)}${a.battery?row(a.type==='Case'?'Battery 1':'Battery',a.battery):''}${a.battery2?row('Battery 2',a.battery2):''}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}${row('Area',aArea(a))}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
   <div class="card ins"><h2><span>Inspection <small class="pgi">${(a.insp||[]).length} record</small></span><button class="btn sm" id="inAdd" type="button"><i class="ri-add-line"></i>Tambah inspection</button></h2><div class="bd scroll">${inspTable(a,true)}</div></div>`;
  $('#inAdd').onclick=()=>openInsp(a);
  if(aAddNext){const m=aAddNext;aAddNext=false;history.replaceState(null,'','#asset/'+encodeURIComponent(a.code));setTimeout(()=>openInsp(a,null,m),50)}
@@ -2063,6 +2064,7 @@ const stBadge=k=>k?`<span class="sbd ${k}">${AST[k]}</span>`:'<span class="sbd n
 const inspSorted=a=>[...(a.insp||[])].sort((x,y)=>y.date.localeCompare(x.date)||(y.ts||0)-(x.ts||0));
 const aStat=a=>inspSorted(a)[0]?.st||'';
 const aRt=a=>inspSorted(a).find(r=>r.rt!=null)||null;
+const aArea=a=>inspSorted(a).find(r=>r.area)?.area||'';
 function inspTable(a,edit){const L=inspSorted(a);if(!L.length)return `<div class="ie">Belum ada record inspection.${edit?' Tekan “Tambah inspection” untuk membuat record pertama.':''}</div>`;
  return `<table class="itb"><thead><tr><th>Tanggal</th><th>Category</th><th>Inspected by / Nama</th><th>Shift</th><th>Area</th><th>Run Time</th><th>Status</th><th>Checklist</th><th>Catatan</th>${edit?'<th></th>':''}</tr></thead><tbody>${L.map(r=>{const ok=r.ck.filter(c=>c.ok).length;
   return `<tr><td style="white-space:nowrap">${fmt(r.date)} ${r.date.slice(0,4)}</td><td><span class="icat c-${catOf(r)}">${ICAT[catOf(r)]}</span></td><td>${esc(r.by)}</td><td>${esc(r.shift||'')||'–'}</td><td>${esc(r.area||'')||'–'}</td><td style="white-space:nowrap">${rtFmt(r.rt)||'–'}</td><td>${stBadge(r.st)}</td>
