@@ -726,13 +726,15 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <div class="atabs" id="aTabs"></div>
     <div id="asDash" hidden></div>
     <div class="card" id="asTbl"><div class="bd scroll" style="padding:6px 16px">
-      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Type</th><th>Brand</th><th>MC</th><th>SN</th><th>Area</th><th>Run Time</th><th>Status</th><th>Inspection</th><th></th></tr>
+      <table class="stack ast"><thead><tr><th>Foto</th><th>ID</th><th>Type</th><th>Brand</th><th>MC</th><th>SN</th><th>Battery 1</th><th>Battery 2</th><th>Area</th><th>Run Time</th><th>Status</th><th>Inspection</th><th></th></tr>
         <tr class="flt" id="afl"><th class="rst wide"><button class="btn gh sm" type="button" id="afReset" title="Kosongkan semua filter">Reset</button></th>
           <th><span class="ml">ID</span><input data-af="code" placeholder="Filter ID" aria-label="Filter ID"></th>
           <th><span class="ml">Type</span><select data-af="type" aria-label="Filter type"></select></th>
           <th><span class="ml">Brand</span><select data-af="brand" aria-label="Filter brand"></select></th>
           <th><span class="ml">MC</span><input data-af="mc" placeholder="MC" aria-label="Filter MC"></th>
           <th><span class="ml">SN</span><input data-af="sn" placeholder="SN" aria-label="Filter SN"></th>
+          <th><span class="ml">Battery 1</span><input data-af="battery" placeholder="Battery 1" aria-label="Filter battery 1"></th>
+          <th><span class="ml">Battery 2</span><input data-af="battery2" placeholder="Battery 2" aria-label="Filter battery 2"></th>
           <th><span class="ml">Area</span><input data-af="area" placeholder="Area" aria-label="Filter area"></th>
           <th></th>
           <th><span class="ml">Status</span><select data-af="st" aria-label="Filter status"><option value="">Semua</option><option value="ready">Ready to use</option><option value="maint">Under maintenance</option><option value="dmg">Damaged</option><option value="none">Belum diinspeksi</option></select></th>
@@ -1998,8 +2000,8 @@ function renderAssets(){aTabsRender();if(ATAB==='dash')renderADash();const q=F.q
  $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q||Object.values(AFIL).some(Boolean)?` · ${L.length} cocok dengan filter`:''} · tersimpan di browser ini`;
  const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;afOpts();
  $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
-  ${c(a.code,'aid')}${c(a.type)}${c(a.brand)}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(aArea(a))}<td style="white-space:nowrap">${(()=>{const r=aRt(a);return r?`<b>${rtFmt(r.rt)}</b><br><small style="color:var(--mut)">${fmt(r.date)}</small>`:''})()}</td><td>${stBadge(aStat(a))}</td><td class="nol"><button class="ixb${AOPEN.has(a.id)?' on':''}" type="button" data-aa="insp" aria-expanded="${AOPEN.has(a.id)}">${(a.insp||[]).length} record <i class="ri-arrow-down-s-line"></i></button></td>
-  <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="11" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
+  ${c(a.code,'aid')}${c(a.type)}${c(a.brand)}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.battery)}${c(a.battery2)}${c(aArea(a))}<td style="white-space:nowrap">${(()=>{const r=aRt(a);return r?`<b>${rtFmt(r.rt)}</b><br><small style="color:var(--mut)">${fmt(r.date)}</small>`:''})()}</td><td>${stBadge(aStat(a))}</td><td class="nol"><button class="ixb${AOPEN.has(a.id)?' on':''}" type="button" data-aa="insp" aria-expanded="${AOPEN.has(a.id)}">${(a.insp||[]).length} record <i class="ri-arrow-down-s-line"></i></button></td>
+  <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="13" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
  $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan filter atau pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
 
 let curAsset=null,aAddNext=false,WSM=null;
