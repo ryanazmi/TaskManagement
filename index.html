@@ -2030,11 +2030,12 @@ let iAsset=null,iRec=null,ICK=[];
 const CK0=['Kondisi fisik baik','Berfungsi normal','Bersih','Label / tag terpasang'];
 function ckRender(){$('#iCk').innerHTML=ICK.map((c,i)=>`<div class="ckr" data-i="${i}"><input type="checkbox"${c.ok?' checked':''} aria-label="Tandai OK"><input type="text" value="${esc(c.t)}" maxlength="120" placeholder="Item checklist"><button type="button" class="ib" aria-label="Hapus item" title="Hapus item">×</button></div>`).join('')||'<div class="ie">Belum ada item checklist.</div>'}
 const ICAT={insp:'Inspection',fix:'Perbaikan',rep:'Laporan'};const catOf=r=>ICAT[r.cat]?r.cat:'insp';
-function iCatUI(){const rep=$('#iCat').value==='rep';$('#iCkW').hidden=rep;$('#iByL').textContent=rep?'Nama':'Inspected by';$('#iBy').placeholder=rep?'Nama pelapor':'Nama pemeriksa'}
+let iStPrev='ready';
+function iCatUI(){const rep=$('#iCat').value==='rep',st=$('#iSt');if(rep){if(!st.disabled)iStPrev=st.value;st.value='dmg';st.disabled=true}else if(st.disabled){st.disabled=false;st.value=iStPrev}$('#iCkW').hidden=rep;$('#iByL').textContent=rep?'Nama':'Inspected by';$('#iBy').placeholder=rep?'Nama pelapor':'Nama pemeriksa'}
 $('#iCat').addEventListener('change',iCatUI);
 function openInsp(a,r){iAsset=a;iRec=r||null;$('#idlgT').textContent=r?`Edit record · ${a.code}`:`Inspection / maintenance · ${a.code}`;
- $('#iCat').value=r?catOf(r):'insp';$('#iShift').value=r?(r.shift||''):'';iCatUI();
- $('#iDate').value=r?r.date:TD;$('#iBy').value=r?r.by:'';$('#iSt').value=r?r.st:(aStat(a)||'ready');$('#iNote').value=r?(r.note||''):'';
+ $('#iCat').value=r?catOf(r):'insp';$('#iShift').value=r?(r.shift||''):'';$('#iSt').disabled=false;
+ $('#iDate').value=r?r.date:TD;$('#iBy').value=r?r.by:'';$('#iSt').value=r?r.st:(aStat(a)||'ready');$('#iNote').value=r?(r.note||''):'';iCatUI();
  const last=inspSorted(a).find(x=>x.ck&&x.ck.length);ICK=r&&r.ck.length?r.ck.map(c=>({...c})):(last?last.ck.map(c=>({t:c.t,ok:false})):CK0.map(t=>({t,ok:false})));
  $('#iPeople').innerHTML=[...new Set([...PEOPLE,...assets.flatMap(x=>(x.insp||[]).map(y=>y.by))])].map(n=>`<option value="${esc(n)}">`).join('');ckRender();idlg.showModal();$('#iBy').focus()}
 $('#iCk').addEventListener('input',e=>{const r=e.target.closest('.ckr');if(!r)return;const c=ICK[+r.dataset.i];if(e.target.type==='text')c.t=e.target.value;else c.ok=e.target.checked});
@@ -2042,7 +2043,7 @@ $('#iCk').addEventListener('change',e=>{const r=e.target.closest('.ckr');if(r&&e
 $('#iCk').addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;ICK.splice(+b.closest('.ckr').dataset.i,1);ckRender()});
 $('#iCkAdd').onclick=()=>{ICK.push({t:'',ok:false});ckRender();$('#iCk .ckr:last-child input[type=text]').focus()};
 $('#iCancel').onclick=()=>idlg.close();idlg.addEventListener('click',e=>{if(e.target===idlg)idlg.close()});
-$('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a)return;const cat=$('#iCat').value,v={cat,shift:$('#iShift').value.trim(),date:$('#iDate').value,by:$('#iBy').value.trim(),st:$('#iSt').value,note:$('#iNote').value.trim(),ck:cat==='rep'?[]:ICK.filter(c=>c.t.trim()).map(c=>({t:c.t.trim(),ok:!!c.ok}))};
+$('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a)return;const cat=$('#iCat').value,v={cat,shift:$('#iShift').value.trim(),date:$('#iDate').value,by:$('#iBy').value.trim(),st:cat==='rep'?'dmg':$('#iSt').value,note:$('#iNote').value.trim(),ck:cat==='rep'?[]:ICK.filter(c=>c.t.trim()).map(c=>({t:c.t.trim(),ok:!!c.ok}))};
  if(!v.date||!v.by)return;a.insp=a.insp||[];
  if(iRec){const old={...iRec};Object.assign(iRec,v);if(!saveAssets()){Object.assign(iRec,old);return}toast('Record inspection disimpan')}
  else{const r={id:mid(),ts:Date.now(),...v};a.insp.push(r);if(!saveAssets()){a.insp.pop();return}toast(`Inspection ${a.code} dicatat: ${AST[v.st]}`,()=>{a.insp.splice(a.insp.indexOf(r),1);saveAssets();render()})}
