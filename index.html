@@ -77,6 +77,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .lgf{grid-column:1/-1;display:grid;gap:6px}.lgl{font-size:13px;font-weight:500;color:var(--mut)}.lgl small{font-weight:400}
 .lgr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lgr .dl{color:#c1121f}
 .adm{max-width:720px}
+.ahb{display:flex;gap:8px;flex-wrap:wrap}#asXls{color:#0a7a3e}
 .atabs{display:flex;gap:8px;margin:-4px 0 16px;flex-wrap:wrap}
 .atabs button{border:1px solid var(--line);background:#fff;border-radius:11px;height:40px;padding:0 16px;font-size:14px;font-weight:500;color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 .atabs button:hover{border-color:#cfc4f5}.atabs button.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(109,63,232,.25)}
@@ -726,7 +727,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 
   <!-- NOTE -->
   <section id="v-tagging" class="view" hidden>
-    <div class="hello" style="margin-bottom:16px"><div><h1>Digital Tagging</h1><p id="asSub">Monitoring asset dan data tag-nya.</p></div><button class="btn" id="asNew" type="button"><i class="ri-add-line"></i>Create asset</button></div>
+    <div class="hello" style="margin-bottom:16px"><div><h1>Digital Tagging</h1><p id="asSub">Monitoring asset dan data tag-nya.</p></div><span class="ahb"><button class="btn gh" id="asXls" type="button" title="Unduh daftar asset sebagai file Excel"><i class="ri-file-excel-2-line"></i>Export Excel</button><button class="btn" id="asNew" type="button"><i class="ri-add-line"></i>Create asset</button></span></div>
     <div class="atabs" id="aTabs"></div>
     <div id="asDash" hidden></div>
     <div class="card" id="asTbl"><div class="bd scroll" style="padding:6px 16px">
@@ -2018,7 +2019,8 @@ const AFIL={};
 function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='area'){if(!aArea(a).toLowerCase().includes(v.toLowerCase()))return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
 function afOpts(){for(const k of ['type','brand']){const el=document.querySelector(`#afl [data-af=${k}]`),cur=AFIL[k]||'',V=[...new Set(assets.map(a=>a[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id'));if(cur&&!V.includes(cur))V.unshift(cur);
  el.innerHTML='<option value="">Semua</option>'+V.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}}
-function renderAssets(){aTabsRender();if(ATAB==='dash')renderADash();const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(ATAB==='dash'||acat(a)===ATAB)&&(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
+let ALAST=[];
+function renderAssets(){aTabsRender();if(ATAB==='dash')renderADash();const q=F.q.trim().toLowerCase(),L=ALAST=assets.filter(a=>(ATAB==='dash'||acat(a)===ATAB)&&(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
  $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q||Object.values(AFIL).some(Boolean)?` · ${L.length} cocok dengan filter`:''} · tersimpan di browser ini`;
  const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;afOpts();
  $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.code)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
@@ -2064,6 +2066,21 @@ $('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromE
  adlg.close();if(view==='asset'){if(aEditing){curAsset=aEditing.code;history.replaceState(null,'','#asset/'+encodeURIComponent(aEditing.code))}renderAssetPage()}else renderAssets()});
 
 
+
+/* ---------- Digital Tagging: export Excel ---------- */
+$('#asXls').onclick=async()=>{const L=ATAB==='dash'?assets:ALAST;if(!L.length)return toast('Tidak ada asset untuk diekspor');
+ const ST={...AST,'':'Belum diinspeksi'},H=['Asset ID','Kategori','Type','Brand','Spec','MC','SN','PN','PR','Battery 1','Battery 2','Case / Main UPS terhubung','Area','Run Time','Run Time (menit)','Status','Inspection terakhir','Jumlah record','Dibuat'];
+ const rows=[[{v:`Daftar asset Digital Tagging — ${ATAB==='dash'?'Semua kategori':ACATS[ATAB]}`,s:2}],[{v:`Diekspor ${dLong(TD)} · ${L.length} asset`,s:0}],[],H.map(h=>({v:h,s:1})),
+  ...L.map(a=>{const r=aRt(a),last=inspSorted(a)[0];return [a.code,ACATS[acat(a)],a.type||'',a.brand||'',a.spec||'',a.mc||'',a.sn||'',a.pn||'',a.pr||'',a.battery||'',a.battery2||'',(a.links||[]).join(', '),aArea(a),r?rtFmt(r.rt):'',r?{v:r.rt}:'',ST[aStat(a)]||'',last?last.date:'',(a.insp||[]).length,a.created||'']})];
+ const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+ const files=[{name:'[Content_Types].xml',data:ct},
+  {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Asset" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+  {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+  {name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEDE7FF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+  {name:'xl/worksheets/sheet1.xml',data:sheetXml(rows,[14,10,12,14,24,12,16,14,12,14,14,24,16,16,10,18,14,10,12],[],false).replace('<pageSetup paperSize="9" orientation="portrait"','<pageSetup paperSize="9" orientation="landscape"')}];
+ const name=`Digital-Tagging-${ATAB==='dash'?'Semua':ACATS[ATAB]}-${TD}.xlsx`;
+ try{if(await saveBlob(name,zipStore(files)))toast(`${L.length} asset diekspor ke Excel`)}catch(e){console.error(e);toast('Gagal membuat file Excel')}};
 /* ---------- Digital Tagging: kategori & dashboard ---------- */
 const ACATS={ups:'UPS',printer:'Printer',ac:'AC'};const acat=a=>ACATS[a.cat]?a.cat:'ups';
 const aTitle=a=>a.type||ACATS[acat(a)];
