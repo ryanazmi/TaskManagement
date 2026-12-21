@@ -799,7 +799,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <label class="w">Category<select id="iCat"><option value="insp">Inspection</option><option value="fix">Perbaikan</option><option value="rep">Laporan</option></select></label>
   <label>Tanggal<input id="iDate" type="date" required></label>
   <label><span id="iByL">Inspected by</span><input id="iBy" list="iPeople" required maxlength="60" placeholder="Nama pemeriksa"></label>
-  <label>Shift<input id="iShift" list="iShifts" maxlength="30" placeholder="Pilih atau ketik"><datalist id="iShifts"><option value="Shift 1"><option value="Shift 2"><option value="Shift 3"><option value="Non-shift"></datalist></label>
+  <label>Shift<select id="iShift"><option value="">– Pilih shift –</option><option>A</option><option>B</option><option>C</option><option>General</option></select></label>
   <label>Area<input id="iArea" list="iAreas" maxlength="60" placeholder="Pilih atau ketik"><datalist id="iAreas"></datalist></label>
   <label class="w">Status<select id="iSt"><option value="ready">Ready to use</option><option value="maint">Under maintenance</option><option value="dmg">Damaged</option></select></label>
   <div class="w ick" id="iCkW"><span class="ickl">Checklist</span><div id="iCk"></div><button type="button" class="btn gh sm" id="iCkAdd"><i class="ri-add-line"></i>Tambah item checklist</button></div>
@@ -2036,7 +2036,7 @@ function iCatUI(){const rep=$('#iCat').value==='rep',st=$('#iSt');if(rep){if(!st
 $('#iCat').addEventListener('change',iCatUI);
 function openInsp(a,r,cat0){iAsset=a;iRec=r||null;$('#idlgT').textContent=r?`Edit record · ${a.code}`:`Inspection / maintenance · ${a.code}`;
  $('#iCat').value=r?catOf(r):(ICAT[cat0]?cat0:'insp');$('#iArea').value=r?(r.area||''):(inspSorted(a)[0]?.area||'');
- $('#iAreas').innerHTML=[...new Set([...AREAS,...assets.flatMap(x=>(x.insp||[]).map(y=>y.area).filter(Boolean))])].map(n=>`<option value="${esc(n)}">`).join('');$('#iShift').value=r?(r.shift||''):'';$('#iSt').disabled=false;
+ $('#iAreas').innerHTML=[...new Set([...AREAS,...assets.flatMap(x=>(x.insp||[]).map(y=>y.area).filter(Boolean))])].map(n=>`<option value="${esc(n)}">`).join('');{const sh=$('#iShift'),v=r?(r.shift||''):'';[...sh.querySelectorAll('option.old')].forEach(o=>o.remove());if(v&&![...sh.options].some(o=>o.value===v)){const o=document.createElement('option');o.className='old';o.value=o.textContent=v;sh.append(o)}sh.value=v}$('#iSt').disabled=false;
  $('#iDate').value=r?r.date:TD;$('#iBy').value=r?r.by:'';$('#iSt').value=r?r.st:(aStat(a)||'ready');$('#iNote').value=r?(r.note||''):'';iCatUI();
  const last=inspSorted(a).find(x=>x.ck&&x.ck.length);ICK=r&&r.ck.length?r.ck.map(c=>({...c})):(last?last.ck.map(c=>({t:c.t,ok:false})):CK0.map(t=>({t,ok:false})));
  $('#iPeople').innerHTML=[...new Set([...PEOPLE,...assets.flatMap(x=>(x.insp||[]).map(y=>y.by))])].map(n=>`<option value="${esc(n)}">`).join('');ckRender();idlg.showModal();$('#iBy').focus()}
