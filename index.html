@@ -122,8 +122,9 @@ body.pub .side,body.pub header.top,body.pub .fab,body.pub .scrim{display:none!im
 .qhl{display:grid;justify-items:start;gap:8px;position:relative;z-index:1}.qcode{background:rgba(255,255,255,.22);border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:600;letter-spacing:.3px}
 .qlast{line-height:1.55}.qlast b{font-weight:600}
 .qhl h1{font-size:26px;font-weight:600;margin:0;line-height:1.15;overflow-wrap:anywhere}.qhl small{font-size:12px;opacity:.9}
-.qst{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-weight:600;font-size:14px}.qst i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;font-size:12px}
+.qst{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:7px 18px 7px 7px;font-weight:700;font-size:19px}.qst i{width:30px;height:30px;font-size:16px!important;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;font-size:12px}
 .s-ready .qst{color:var(--g2)}.s-ready .qst i{background:var(--g1)}.s-maint .qst{color:var(--o2)}.s-maint .qst i{background:var(--o1)}.s-dmg .qst{color:var(--r2)}.s-dmg .qst i{background:var(--r1)}.s-none .qst{color:var(--n2)}.s-none .qst i{background:var(--n1)}
+.qhc{display:grid;gap:10px;position:relative;z-index:1}.qhn{background:rgba(255,255,255,.95);color:var(--ink);border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}.qhn span{display:block;font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}.qhn b{font-size:17px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}
 .qhr{background:rgba(255,255,255,.16);border-radius:14px;padding:6px 14px;position:relative;z-index:1;backdrop-filter:blur(2px)}
 .qkv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:13px}.qkv:last-child{border-bottom:0}.qkv span{opacity:.85}.qkv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .qcard{border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(20,10,40,.06)}
@@ -2062,7 +2063,7 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
  $('#qrPub').innerHTML=`<div class="qp">
  <div class="qtitle"><span><i class="ri-qr-code-line"></i></span><div><h1>Inspection Card</h1><p>Kondisi dan riwayat inspection asset</p></div></div>
  <div class="qhero s-${st}"><div class="qhl"><span class="qcode">${esc(o.c)}</span><h1>${esc(o.n||'')}</h1><span class="qst"><i>${ic[st]}</i>${esc(lbl(o.st))}</span>${o.d?`<small class="qlast">Last inspection: <b>${dd(o.d)}</b><br>Inspected by: <b>${esc(o.by||'–')}</b></small>`:''}</div>
-  ${inf.length?`<div class="qhr">${inf.map(([l,v])=>`<div class="qkv"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>
+  ${o.nt||inf.length?`<div class="qhc">${o.nt?`<div class="qhn"><span>Catatan</span><b>${esc(o.nt)}</b></div>`:''}${inf.length?`<div class="qhr">${inf.map(([l,v])=>`<div class="qkv"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>`:''}</div>
  ${o.d?`<div class="card qcard"><div class="qch"><div><h2>Inspection terbaru</h2><p>${dd(o.d)} · oleh ${esc(o.by||'–')}</p></div><span class="qpill s-${st}">${esc(lbl(o.st))}</span></div>
   ${tot?`<div class="qprog"><div class="qbar"><span style="width:${pct}%"></span></div><b>${ok}/${tot} OK</b></div><ul class="qck">${o.k.map(([t,v])=>`<li class="${v?'y':'n'}"><span>${v?'✓':'✕'}</span>${esc(t)}</li>`).join('')}</ul>`:''}
   ${o.nt?`<div class="qnote"><span>Catatan</span>${esc(o.nt)}</div>`:''}</div>`:''}
