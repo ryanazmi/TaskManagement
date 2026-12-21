@@ -1994,8 +1994,8 @@ ${A.length?`<div class="att"><h3>Documentation</h3><div class="ag ag6">${A.map(a
 
 /* ---------- Digital Tagging ---------- */
 /* ---------- Server data (Supabase) untuk Digital Tagging ---------- */
-const SB_BUILTIN={url:'',key:''}; /* diisi dengan Project URL dan anon/publishable key project Supabase */
-function sbConf(){const w=window.TASKLY_SB;if(w&&w.url&&w.key)return w;if(SB_BUILTIN.url&&SB_BUILTIN.key)return SB_BUILTIN;try{const o=JSON.parse(localStorage.getItem('taskly.sbconf.v1'));if(o&&o.url&&o.key)return o}catch(e){}return null}
+const SB_BUILTIN={url:'https://pjsgddfpofxctyklndyz.supabase.co',key:'sb_publishable_TTNCqLcjkXOOcvQ1_1vKfQ_aWn8A54y'}; /* Project URL + publishable key (aman untuk publik; hak akses diatur RLS di supabase/schema.sql) */
+function sbConf(){const w=window.TASKLY_SB;if(w&&w.url&&w.key)return w;if(SB_BUILTIN.url&&SB_BUILTIN.key&&!/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname))return SB_BUILTIN;try{const o=JSON.parse(localStorage.getItem('taskly.sbconf.v1'));if(o&&o.url&&o.key)return o}catch(e){}return null}
 const SBC=sbConf(),SBON=!!(SBC&&/^https:\/\/[^/]+/.test(SBC.url));const SBU=SBON?SBC.url.replace(/\/+$/,''):'';
 let SBSESS=null;try{SBSESS=JSON.parse(localStorage.getItem('taskly.sbsess.v1'))}catch(e){}
 const sbSaveSess=x=>{SBSESS=x;try{x?localStorage.setItem('taskly.sbsess.v1',JSON.stringify(x)):localStorage.removeItem('taskly.sbsess.v1')}catch(e){}};
@@ -2059,7 +2059,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  $('#apEdit').onclick=()=>openAsset(a);
  $('#apDel').onclick=()=>{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();location.hash='tagging';toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();location.hash='asset/'+encodeURIComponent(a.code)})};
  const im=$('#apImg');if(im)im.onclick=()=>{const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${a.photo}" alt="Foto ${esc(a.code)}"><button class="x" type="button" aria-label="Tutup">×</button>`;o.onclick=()=>o.remove();document.body.append(o)}}
-$('#asNew').onclick=()=>openAsset();
+$('#asNew').onclick=()=>{if(SBON&&!sbAdmin())return toast('Membuat asset hanya bisa oleh admin. Login dulu di menu Admin.');openAsset()};
 $('#aCat').addEventListener('change',aCatUI);$('#aTypeSel').addEventListener('change',aCatUI);
 $('#afl').addEventListener('input',e=>{const k=e.target.dataset.af;if(!k)return;AFIL[k]=e.target.value;renderAssets()});
 $('#afReset').onclick=()=>{for(const k in AFIL)delete AFIL[k];document.querySelectorAll('#afl [data-af]').forEach(x=>x.value='');renderAssets()};
@@ -2098,13 +2098,14 @@ async function sbPush(){sbBusy=true;let fail=null;try{const now=sbSnapNow(),old=
  for(const [id,j] of now.I){if(!old.I.has(id))ops.push(['POST','inspections',j,id,'I']);else if(old.I.get(id)!==j)ops.push(['PATCH','inspections?id=eq.'+E(id),j,id,'I'])}
  for(const id of old.I.keys())if(!now.I.has(id))ops.push(['DELETE','inspections?id=eq.'+E(id),null,id,'I']);
  for(const id of old.A.keys())if(!now.A.has(id))ops.push(['DELETE','assets?id=eq.'+E(id),null,id,'A']);
+ if(!sbAdmin()&&ops.some(([m,,j,,k])=>!(m==='POST'&&k==='I'&&['rep','move'].includes(JSON.parse(j).data?.cat))))throw new Error('admin');
  for(const [m,p,j,id,k] of ops){let body=j;if(m==='PATCH'){const o=JSON.parse(j);delete o.id;delete o.asset_id;body=JSON.stringify(o)}
   await sbReq(p,{method:m,body:body||undefined});const S=k==='A'?SBSNAP.A:SBSNAP.I;m==='DELETE'?S.delete(id):S.set(id,j)}}
  catch(e){fail=e}finally{sbBusy=false}
  if(fail){toast(sbAdmin()?'Gagal menyimpan ke server: '+fail.message:'Perubahan ini hanya bisa dilakukan admin (login di menu Admin). Data dikembalikan.');sbAgain=false;await sbLoad();return}
  if(sbAgain){sbAgain=false;sbPush()}}
 const sbIdle=()=>SBON&&SBREADY&&!sbBusy&&!document.querySelector('dialog[open]');
-if(SBON){addEventListener('focus',()=>{if(sbIdle())sbLoad()});setInterval(()=>{if(sbIdle()&&document.visibilityState==='visible')sbLoad()},120000)}
+if(SBON){setTimeout(sbLoad,0);addEventListener('focus',()=>{if(sbIdle())sbLoad()});setInterval(()=>{if(sbIdle()&&document.visibilityState==='visible')sbLoad()},120000)}
 function sbRender(){const el=$('#sbCard');if(!el)return;const E=esc;
  if(!SBON){el.innerHTML=`<p class="note" style="margin:0 0 10px">Belum tersambung ke server. Data Digital Tagging masih tersimpan di browser ini saja. Ikuti tutorial Supabase, lalu isi Project URL dan key di bawah untuk mencoba di browser ini.</p>
   <div class="sbf"><label>Project URL<input id="sbUrl" placeholder="https://xxxx.supabase.co"></label><label>Anon / publishable key<input id="sbKey" placeholder="eyJ... atau sb_publishable_..."></label><button class="btn sm" type="button" id="sbCfgSave">Sambungkan</button></div>
