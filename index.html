@@ -798,7 +798,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <h2 id="adlgT">Create asset</h2>
   <div class="w asph"><span class="asbox" id="aPhBox">Belum ada foto</span><span class="asbt"><button type="button" class="btn gh sm" id="aPhBtn"><i class="ri-camera-line"></i>Upload foto barang</button><button type="button" class="btn gh sm dl" id="aPhDel" hidden>Hapus foto</button><small>Foto otomatis dikompres.</small></span><input type="file" id="aPhFile" accept="image/*" capture="environment" hidden></div>
   <label class="w">Kategori asset<select id="aCat"><option value="ups">UPS</option><option value="printer">Printer</option><option value="ac">AC</option></select></label>
-  <label class="w">Nama asset<input id="aName" required maxlength="120" placeholder="Mis. Indikator timbangan WB Line 7"></label>
+  <label class="w">Asset ID<input id="aCode" required maxlength="30" pattern="[A-Za-z0-9._\-]+" placeholder="Mis. AST-0001 atau UPS-WB7-01" title="Huruf, angka, titik, minus, atau garis bawah"></label>
   <label>Type<input id="aType" maxlength="80" placeholder="Mis. Indikator digital"><select id="aTypeSel" hidden><option value="">– Pilih type –</option><option>Main UPS</option><option>Case</option><option>Battery</option></select></label>
   <label>Brand<input id="aBrand" maxlength="80" placeholder="Mis. Mettler Toledo"></label>
   <label id="aBatW" hidden><span id="aBatL">Battery</span><input id="aBat" maxlength="120" placeholder="Mis. 12V 9Ah × 16 unit"></label>
@@ -1982,16 +1982,16 @@ ${A.length?`<div class="att"><h3>Documentation</h3><div class="ag ag6">${A.map(a
 
 /* ---------- Digital Tagging ---------- */
 const AK='taskly.assets.v1';let assets=[];try{assets=JSON.parse(localStorage.getItem(AK))||[]}catch(e){}if(!Array.isArray(assets))assets=[];
-const AF=[['name','aName'],['type','aType'],['brand','aBrand'],['spec','aSpec'],['mc','aMc'],['sn','aSn'],['pn','aPn'],['pr','aPr']];
+const AF=[['type','aType'],['brand','aBrand'],['spec','aSpec'],['mc','aMc'],['sn','aSn'],['pn','aPn'],['pr','aPr']];
 const saveAssets=()=>{try{localStorage.setItem(AK,JSON.stringify(assets));return true}catch(e){toast('Memori browser penuh: asset tidak tersimpan. Coba pilih kompres foto “Kecil”.');return false}};
-const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>Math.max(m,parseInt(String(a.code).slice(4))||0),0)+1).padStart(4,'0');
+const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>{const x=/^AST-(\d+)$/i.exec(a.code||'');return x?Math.max(m,+x[1]):m},0)+1).padStart(4,'0');
 let aEditing=null,aPhoto='';
 function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
 function aCatUI(){const c=$('#aCat').value,ups=c==='ups';$('#aType').hidden=ups;$('#aTypeSel').hidden=!ups;const ty=ups?$('#aTypeSel').value:'',main=ty==='Main UPS',cs=ty==='Case';$('#aBatW').hidden=!(main||cs);$('#aBat2W').hidden=!cs;$('#aBatW').classList.toggle('w',main);$('#aBatL').textContent=cs?'Battery 1':'Battery';if(!aEditing)$('#adlgT').textContent='Create Asset '+(ACATS[c]||'')}
 function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
  AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');$('#aCat').value=a?acat(a):(ACATS[ATAB]?ATAB:'ups');$('#aBat').value=a?(a.battery||''):'';$('#aBat2').value=a?(a.battery2||''):'';
  {const sl=$('#aTypeSel');sl.querySelectorAll('option.old').forEach(o=>o.remove());const t=a?.type||'';if(t&&![...sl.options].some(o=>o.value===t)){const o=document.createElement('option');o.className='old';o.value=o.textContent=t;sl.append(o)}sl.value=t}
- aCatUI();aPhRender();adlg.showModal();$('#aName').focus()}
+ $('#aCode').value=a?a.code:nextAid();aCatUI();aPhRender();adlg.showModal();$('#aCode').focus();$('#aCode').select()}
 const AFIL={};
 function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='area'){if(!aArea(a).toLowerCase().includes(v.toLowerCase()))return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
 function afOpts(){for(const k of ['type','brand']){const el=document.querySelector(`#afl [data-af=${k}]`),cur=AFIL[k]||'',V=[...new Set(assets.map(a=>a[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id'));if(cur&&!V.includes(cur))V.unshift(cur);
@@ -1999,7 +1999,7 @@ function afOpts(){for(const k of ['type','brand']){const el=document.querySelect
 function renderAssets(){aTabsRender();if(ATAB==='dash')renderADash();const q=F.q.trim().toLowerCase(),L=assets.filter(a=>(ATAB==='dash'||acat(a)===ATAB)&&(!q||[a.code,...AF.map(([k])=>a[k])].join(' ').toLowerCase().includes(q))&&afMatch(a));
  $('#ctAsset').textContent=assets.length||'';$('#asSub').textContent=`${assets.length} asset terdaftar${q||Object.values(AFIL).some(Boolean)?` · ${L.length} cocok dengan filter`:''} · tersimpan di browser ini`;
  const c=(v,cl='')=>`<td${cl?` class="${cl}"`:''}>${esc(v||'')}</td>`;afOpts();
- $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
+ $('#asRows').innerHTML=L.map(a=>`<tr data-aid="${a.id}"><td class="aph nol">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.code)}">`:`<span aria-label="Belum ada foto"><i class="ri-image-line"></i></span>`}</td>
   ${c(a.code,'aid')}${c(a.type)}${c(a.brand)}${c(a.mc,'mono')}${c(a.sn,'mono')}${c(a.battery)}${c(a.battery2)}${c(aArea(a))}<td style="white-space:nowrap">${(()=>{const r=aRt(a);return r?`<b>${rtFmt(r.rt)}</b><br><small style="color:var(--mut)">${fmt(r.date)}</small>`:''})()}</td><td>${stBadge(aStat(a))}</td><td class="nol"><button class="ixb${AOPEN.has(a.id)?' on':''}" type="button" data-aa="insp" aria-expanded="${AOPEN.has(a.id)}">${(a.insp||[]).length} record <i class="ri-arrow-down-s-line"></i></button></td>
   <td class="aa nol"><button class="ib" data-aa="edit" aria-label="Edit asset" title="Edit"><i class="ri-pencil-line"></i></button><button class="ib" data-aa="del" aria-label="Hapus asset" title="Hapus"><i class="ri-delete-bin-6-line"></i></button></td></tr>${AOPEN.has(a.id)?`<tr class="asx"><td colspan="13" class="nol">${inspTable(a,false)}</td></tr>`:''}`).join('');
  $('#asEmpty').hidden=!!L.length;$('#asEmpty').textContent=assets.length?'Tidak ada asset yang cocok dengan filter atau pencarian.':'Belum ada asset. Tekan “Create asset” untuk menambahkan.'}
@@ -2009,9 +2009,9 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  if(!a){aAddNext=false;$('#apg').innerHTML=`<div class="card"><div class="bd"><div class="empty" style="display:block">Asset “${esc(curAsset||'')}” tidak ditemukan di app pada perangkat/browser ini.<br><small>Data asset tersimpan di browser tempat asset dibuat. Buka app dari browser tersebut untuk menambah inspection.</small></div></div></div>`;return}
  const dt=u=>u?new Date(u).toLocaleString('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
  const row=(l,v,m)=>`<dt>${l}</dt><dd${m?' class="mono"':''}>${esc(v||'–')}</dd>`;
- $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
-  <div class="card"><div class="bd"><div class="hd2"><div><span class="code">${esc(a.code)}</span> ${stBadge(aStat(a))}<h1>${esc(a.name)}</h1></div><div class="acts"><button class="btn sm" id="apEdit" type="button"><i class="ri-pencil-line"></i>Edit</button><button class="btn gh sm dl" id="apDel" type="button"><i class="ri-delete-bin-6-line"></i>Hapus</button></div></div>
-  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Nama asset',a.name)}${row('Type',a.type)}${a.battery?row(a.type==='Case'?'Battery 1':'Battery',a.battery):''}${a.battery2?row('Battery 2',a.battery2):''}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}${row('Area',aArea(a))}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
+ $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.code)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
+  <div class="card"><div class="bd"><div class="hd2"><div><span class="code">${esc(a.code)}</span> ${stBadge(aStat(a))}<h1>${esc(aTitle(a))}</h1></div><div class="acts"><button class="btn sm" id="apEdit" type="button"><i class="ri-pencil-line"></i>Edit</button><button class="btn gh sm dl" id="apDel" type="button"><i class="ri-delete-bin-6-line"></i>Hapus</button></div></div>
+  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Type',a.type)}${a.battery?row(a.type==='Case'?'Battery 1':'Battery',a.battery):''}${a.battery2?row('Battery 2',a.battery2):''}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}${row('Area',aArea(a))}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
   <div class="card ins"><h2><span>Inspection <small class="pgi">${(a.insp||[]).length} record</small></span><button class="btn sm" id="inAdd" type="button"><i class="ri-add-line"></i>Tambah inspection</button></h2><div class="bd scroll">${inspTable(a,true)}</div></div>`;
  $('#inAdd').onclick=()=>openInsp(a);
  if(aAddNext){const m=aAddNext;aAddNext=false;history.replaceState(null,'','#asset/'+encodeURIComponent(a.code));setTimeout(()=>openInsp(a,null,m),50)}
@@ -2020,7 +2020,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
   if(b.dataset.ia==='edit')openInsp(a,r);else{const i=a.insp.indexOf(r);a.insp.splice(i,1);saveAssets();renderAssetPage();toast('Record inspection dihapus',()=>{a.insp.splice(i,0,r);saveAssets();renderAssetPage()})}});
  $('#apEdit').onclick=()=>openAsset(a);
  $('#apDel').onclick=()=>{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();location.hash='tagging';toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();location.hash='asset/'+encodeURIComponent(a.code)})};
- const im=$('#apImg');if(im)im.onclick=()=>{const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${a.photo}" alt="Foto ${esc(a.name)}"><button class="x" type="button" aria-label="Tutup">×</button>`;o.onclick=()=>o.remove();document.body.append(o)}}
+ const im=$('#apImg');if(im)im.onclick=()=>{const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${a.photo}" alt="Foto ${esc(a.code)}"><button class="x" type="button" aria-label="Tutup">×</button>`;o.onclick=()=>o.remove();document.body.append(o)}}
 $('#asNew').onclick=()=>openAsset();
 $('#aCat').addEventListener('change',aCatUI);$('#aTypeSel').addEventListener('change',aCatUI);
 $('#afl').addEventListener('input',e=>{const k=e.target.dataset.af;if(!k)return;AFIL[k]=e.target.value;renderAssets()});
@@ -2034,14 +2034,17 @@ $('#aPhDel').onclick=()=>{aPhoto='';aPhRender()};
 $('#aPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrink(f);aPhoto=d;aPhRender();toast(`Foto dikompres: ${fSize(f.size)} → ${fSize(dBytes(d))}`)}catch(_){toast('Gambar tidak bisa dibaca')}});
 $('#aCancel').onclick=()=>adlg.close();
 adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
-$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;v.cat=$('#aCat').value;if(v.cat==='ups')v.type=$('#aTypeSel').value;{const ty=v.cat==='ups'?v.type:'';v.battery=ty==='Main UPS'||ty==='Case'?$('#aBat').value.trim():'';v.battery2=ty==='Case'?$('#aBat2').value.trim():''}
+$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));const code=$('#aCode').value.trim();if(!/^[A-Za-z0-9._-]{1,30}$/.test(code)){toast('Asset ID hanya boleh huruf, angka, titik, minus, atau garis bawah');$('#aCode').focus();return}
+ if(assets.some(x=>x!==aEditing&&String(x.code).toLowerCase()===code.toLowerCase())){toast(`Asset ID ${code} sudah dipakai asset lain`);$('#aCode').focus();return}
+ v.code=code;v.photo=aPhoto;v.cat=$('#aCat').value;if(v.cat==='ups')v.type=$('#aTypeSel').value;{const ty=v.cat==='ups'?v.type:'';v.battery=ty==='Main UPS'||ty==='Case'?$('#aBat').value.trim():'';v.battery2=ty==='Case'?$('#aBat2').value.trim():''}
  if(aEditing){const old={...aEditing};Object.assign(aEditing,v,{upd:Date.now()});if(!saveAssets()){Object.assign(aEditing,old);return}toast(`Asset ${aEditing.code} disimpan`)}
- else{const a={id:mid(),code:nextAid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
- adlg.close();if(view==='asset')renderAssetPage();else renderAssets()});
+ else{const a={id:mid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
+ adlg.close();if(view==='asset'){if(aEditing){curAsset=aEditing.code;history.replaceState(null,'','#asset/'+encodeURIComponent(aEditing.code))}renderAssetPage()}else renderAssets()});
 
 
 /* ---------- Digital Tagging: kategori & dashboard ---------- */
 const ACATS={ups:'UPS',printer:'Printer',ac:'AC'};const acat=a=>ACATS[a.cat]?a.cat:'ups';
+const aTitle=a=>a.type||ACATS[acat(a)];
 let ATAB='ups';try{const t=localStorage.getItem('taskly.atab');if(t==='dash'||ACATS[t])ATAB=t}catch(e){}
 function aTabsRender(){$('#aTabs').innerHTML=[['dash','Dashboard'],...Object.entries(ACATS)].map(([k,l])=>`<button type="button" data-at="${k}" class="${ATAB===k?'on':''}">${l}${k==='dash'?'':`<span>${assets.filter(a=>acat(a)===k).length}</span>`}</button>`).join('');
  $('#asDash').hidden=ATAB!=='dash';$('#asTbl').hidden=ATAB==='dash'}
@@ -2054,7 +2057,7 @@ function renderADash(){const all=assets,st=a=>aStat(a)||'none',cnt=(L,k)=>L.filt
   <div class="adg">${Object.entries(ACATS).map(([k,l])=>{const L=all.filter(a=>acat(a)===k),n=L.length;return `<div class="card adc" data-at="${k}"><h3>${l}<span>${n} asset</span></h3>
    <div class="asb">${n?['ready','maint','dmg','none'].map(s=>`<i style="width:${cnt(L,s)/n*100}%;background:${SCOL[s]}"></i>`).join(''):''}</div>
    <div class="asl">${[['ready','Ready to use'],['maint','Under maintenance'],['dmg','Damaged'],['none','Belum diinspeksi']].map(([s,t])=>`<div><em style="--c:${SCOL[s]}">${t}</em><b>${cnt(L,s)}</b></div>`).join('')}</div></div>`}).join('')}</div>
-  <div class="card"><h2>Laporan kerusakan terbaru</h2><div class="bd">${reps.length?`<div class="adr">${reps.map(({a,r})=>`<button type="button" data-goto="${esc(a.code)}"><span class="icat c-rep">${ACATS[acat(a)]}</span><span><b>${esc(a.name)}</b> <small>${esc(a.code)} · ${fmt(r.date)} ${r.date.slice(0,4)} · ${esc(r.by||'–')}${r.area?' · '+esc(r.area):''}${r.note?' · '+esc(r.note):''}</small></span>${stBadge(r.st)}</button>`).join('')}</div>`:'<div class="ie">Belum ada laporan kerusakan.</div>'}</div></div>`}
+  <div class="card"><h2>Laporan kerusakan terbaru</h2><div class="bd">${reps.length?`<div class="adr">${reps.map(({a,r})=>`<button type="button" data-goto="${esc(a.code)}"><span class="icat c-rep">${ACATS[acat(a)]}</span><span><b>${esc(aTitle(a))}</b> <small>${esc(a.code)} · ${fmt(r.date)} ${r.date.slice(0,4)} · ${esc(r.by||'–')}${r.area?' · '+esc(r.area):''}${r.note?' · '+esc(r.note):''}</small></span>${stBadge(r.st)}</button>`).join('')}</div>`:'<div class="ie">Belum ada laporan kerusakan.</div>'}</div></div>`}
 $('#asDash').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){location.hash='asset/'+encodeURIComponent(g.dataset.goto);return}const c=e.target.closest('[data-at]');if(c){ATAB=c.dataset.at;try{localStorage.setItem('taskly.atab',ATAB)}catch(_){}renderAssets()}});
 /* ---------- Digital Tagging: inspection ---------- */
 const AST={ready:'Ready to use',maint:'Under maintenance',dmg:'Damaged'};const AOPEN=new Set();
@@ -2109,7 +2112,7 @@ $('#pubSave').onclick=()=>{let u=$('#pubUrl').value.trim();if(u&&!/^https?:\/\//
 const b64u=str=>{const b=new TextEncoder().encode(str);let s='';for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64u=str=>{const s=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))};
 const cut=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n-1)+'…':v};
-function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(a.name,80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pr:cut(a.pr,40),g:TD};
+function qrPayload(a){const r=inspSorted(a)[0];const o={v:1,c:a.code,n:cut(aTitle(a),80),t:cut(a.type,60),b:cut(a.brand,60),s:cut(a.spec,160),mc:cut(a.mc,40),sn:cut(a.sn,40),pr:cut(a.pr,40),g:TD};
  if(r)Object.assign(o,{ct:catOf(r),sf:cut(r.shift,12),ar:cut(r.area,24),rt:r.rt??null,st:r.st,d:r.date,by:cut(r.by,40),k:r.ck.slice(0,15).map(c=>[cut(c.t,50),c.ok?1:0]),nt:cut(r.note,120)});
  const H=inspSorted(a).slice(1,6).map(x=>[x.date,cut(x.by,20),x.st,cut(x.note,40),catOf(x),cut(x.shift,12),cut(x.area,30),x.rt??null]);if(H.length)o.h=H;
  for(const k in o)if(o[k]===''||o[k]==null)delete o[k];return b64u(JSON.stringify(o))}
@@ -2119,7 +2122,7 @@ function qrCanvas(a,withText){const q=qrMake(qrUrl(a)),n=q.getModuleCount(),cell
  const c=document.createElement('canvas');c.width=W;c.height=qs+th;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';const ox=(W-qs)/2+cell*4,oy=cell*4;
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
  if(withText){x.textAlign='center';x.fillStyle='#111';x.font='bold 34px Arial, sans-serif';x.fillText('SN: '+(a.sn||'–'),W/2,qs+38);
-  x.font='24px Arial, sans-serif';x.fillStyle='#333';x.fillText(cut(`${a.code} · ${a.name}`,42),W/2,qs+80);x.font='18px Arial, sans-serif';x.fillStyle='#777';x.fillText('Scan untuk melihat kondisi asset',W/2,qs+118)}
+  x.font='24px Arial, sans-serif';x.fillStyle='#333';x.fillText(cut(`${a.code} · ${aTitle(a)}`,42),W/2,qs+80);x.font='18px Arial, sans-serif';x.fillStyle='#777';x.fillText('Scan untuk melihat kondisi asset',W/2,qs+118)}
  return c}
 function qrSection(a){let img='',err='';try{img=qrCanvas(a,false).toDataURL('image/png')}catch(e){err='Data terlalu panjang untuk QR code. Perpendek Spec atau checklist.'}
  const ok=pubOk(pubUrl());
