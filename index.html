@@ -1996,16 +1996,21 @@ const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>{const x=/^AST-(\d+)$/i.exe
 let aEditing=null,aPhoto='';
 function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
 
+
+/* case yang sudah di-assign ke Main UPS lain */
+function caseOwner(code,excl){code=String(code||'').trim().toLowerCase();return assets.find(m=>m!==excl&&acat(m)==='ups'&&m.type==='Main UPS'&&Array.isArray(m.links)&&m.links.some(c=>String(c).trim().toLowerCase()===code))||null}
+function lnkOptsHtml(a,isMain){return assets.filter(x=>x!==a&&acat(x)==='ups'&&(x.type==='Case'||x.type==='Main UPS')).filter(x=>!(isMain&&x.type==='Case'&&caseOwner(x.code,a))).map(x=>`<option value="${esc(x.code)}">${esc(x.type)}</option>`).join('')}
+function lnkCheck(links,a,isMain){if(!isMain)return true;for(const c of links){const t=assets.find(x=>String(x.code).toLowerCase()===String(c).toLowerCase());if(t&&t.type==='Case'){const o=caseOwner(c,a);if(o){toast(`Case ${t.code} sudah terhubung ke Main UPS ${o.code}. Lepaskan dulu dari ${o.code}.`);return false}}}return true}
 let ALNK=[];
 function lnkRender(){$('#aLnk').innerHTML=ALNK.map((v,i)=>`<div class="lnkr" data-i="${i}"><b>${i+1}</b><input value="${esc(v)}" list="aLnkOpts" maxlength="40" placeholder="Asset ID case, mis. AST-0002" aria-label="Case terhubung ${i+1}"><button type="button" class="ib" aria-label="Hapus case" title="Hapus">−</button></div>`).join('')||'<div class="ie">Belum ada case yang terhubung.</div>'}
 $('#aLnk').addEventListener('input',e=>{const r=e.target.closest('.lnkr');if(r)ALNK[+r.dataset.i]=e.target.value});
 $('#aLnk').addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;ALNK.splice(+b.closest('.lnkr').dataset.i,1);lnkRender()});
 $('#aLnkAdd').onclick=()=>{ALNK.push('');lnkRender();$('#aLnk .lnkr:last-child input').focus()};
-function aCatUI(){const c=$('#aCat').value,ups=c==='ups';$('#aType').hidden=ups;$('#aTypeSel').hidden=!ups;const ty=ups?$('#aTypeSel').value:'',main=ty==='Main UPS',cs=ty==='Case';$('#aBatW').hidden=!(main||cs);$('#aBat2W').hidden=!cs;$('#aBatW').classList.toggle('w',main);$('#aLnkW').hidden=!(main||cs);$('#aBatL').textContent=cs?'Battery 1':'Battery';if(!aEditing)$('#adlgT').textContent='Create Asset '+(ACATS[c]||'')}
+function aCatUI(){const c=$('#aCat').value,ups=c==='ups';$('#aType').hidden=ups;$('#aTypeSel').hidden=!ups;const ty=ups?$('#aTypeSel').value:'',main=ty==='Main UPS',cs=ty==='Case';$('#aBatW').hidden=!(main||cs);$('#aBat2W').hidden=!cs;$('#aBatW').classList.toggle('w',main);$('#aLnkW').hidden=!(main||cs);$('#aLnkOpts').innerHTML=lnkOptsHtml(aEditing,main);$('#aBatL').textContent=cs?'Battery 1':'Battery';if(!aEditing)$('#adlgT').textContent='Create Asset '+(ACATS[c]||'')}
 function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
  AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');$('#aCat').value=a?acat(a):(ACATS[ATAB]?ATAB:'ups');$('#aBat').value=a?(a.battery||''):'';$('#aBat2').value=a?(a.battery2||''):'';ALNK=a&&Array.isArray(a.links)?[...a.links]:[];lnkRender();
  $('#aBatOpts').innerHTML=assets.filter(x=>x!==a&&acat(x)==='ups'&&x.type==='Battery').map(x=>`<option value="${esc(x.code)}">${esc([x.brand,x.spec].filter(Boolean).join(' · ')||'Battery')}</option>`).join('');
- $('#aLnkOpts').innerHTML=assets.filter(x=>x!==a&&acat(x)==='ups'&&(x.type==='Case'||x.type==='Main UPS')).map(x=>`<option value="${esc(x.code)}">${esc(x.type||'')}</option>`).join('');
+ 
  {const sl=$('#aTypeSel');sl.querySelectorAll('option.old').forEach(o=>o.remove());const t=a?.type||'';if(t&&![...sl.options].some(o=>o.value===t)){const o=document.createElement('option');o.className='old';o.value=o.textContent=t;sl.append(o)}sl.value=t}
  $('#aCode').value=a?a.code:nextAid();aCatUI();aPhRender();adlg.showModal();$('#aCode').focus();$('#aCode').select()}
 const AFIL={};
@@ -2052,7 +2057,7 @@ $('#aCancel').onclick=()=>adlg.close();
 adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
 $('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));const code=$('#aCode').value.trim();if(!/^[A-Za-z0-9._-]{1,30}$/.test(code)){toast('Asset ID hanya boleh huruf, angka, titik, minus, atau garis bawah');$('#aCode').focus();return}
  if(assets.some(x=>x!==aEditing&&String(x.code).toLowerCase()===code.toLowerCase())){toast(`Asset ID ${code} sudah dipakai asset lain`);$('#aCode').focus();return}
- v.code=code;v.photo=aPhoto;v.cat=$('#aCat').value;if(v.cat==='ups')v.type=$('#aTypeSel').value;{const ty=v.cat==='ups'?v.type:'';v.battery=ty==='Main UPS'||ty==='Case'?$('#aBat').value.trim():'';v.battery2=ty==='Case'?$('#aBat2').value.trim():'';v.links=ty==='Main UPS'||ty==='Case'?[...new Set(ALNK.map(x=>x.trim()).filter(Boolean))]:[]}
+ v.code=code;v.photo=aPhoto;v.cat=$('#aCat').value;if(v.cat==='ups')v.type=$('#aTypeSel').value;{const ty=v.cat==='ups'?v.type:'';v.battery=ty==='Main UPS'||ty==='Case'?$('#aBat').value.trim():'';v.battery2=ty==='Case'?$('#aBat2').value.trim():'';v.links=ty==='Main UPS'||ty==='Case'?[...new Set(ALNK.map(x=>x.trim()).filter(Boolean))]:[];if(!lnkCheck(v.links,aEditing,ty==='Main UPS'))return}
  if(aEditing){const old={...aEditing};Object.assign(aEditing,v,{upd:Date.now()});if(!saveAssets()){Object.assign(aEditing,old);return}toast(`Asset ${aEditing.code} disimpan`)}
  else{const a={id:mid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
  adlg.close();if(view==='asset'){if(aEditing){curAsset=aEditing.code;history.replaceState(null,'','#asset/'+encodeURIComponent(aEditing.code))}renderAssetPage()}else renderAssets()});
@@ -2111,7 +2116,7 @@ $('#iCat').addEventListener('change',iCatUI);
 function openInsp(a,r,cat0){iAsset=a;iRec=r||null;$('#idlgT').textContent=r?`Edit record · ${a.code}`:`Inspection / maintenance · ${a.code}`;
  $('#iCat').value=r?catOf(r):(ICAT[cat0]?cat0:'insp');$('#iArea').value=r?(r.area||''):aArea(a);$('#iAreaFrom').value=r&&catOf(r)==='move'?(r.areaFrom||'–'):'';
  $('#iAreas').innerHTML=[...new Set([...AREAS,...assets.flatMap(x=>(x.insp||[]).map(y=>y.area).filter(Boolean))])].map(n=>`<option value="${esc(n)}">`).join('');{const sh=$('#iShift'),v=r?(r.shift||''):'';[...sh.querySelectorAll('option.old')].forEach(o=>o.remove());if(v&&![...sh.options].some(o=>o.value===v)){const o=document.createElement('option');o.className='old';o.value=o.textContent=v;sh.append(o)}sh.value=v}$('#iSt').disabled=false;
- $('#iDate').value=r?r.date:TD;$('#iBy').value=r?r.by:'';$('#iSt').value=r?r.st:(aStat(a)||'ready');ILNK=r&&Array.isArray(r.links)?[...r.links]:Array.isArray(a.links)?[...a.links]:[];iLnkRender();$('#iLnkOpts').innerHTML=assets.filter(x=>x!==a&&acat(x)==='ups'&&(x.type==='Case'||x.type==='Main UPS')).map(x=>`<option value="${esc(x.code)}">${esc(x.type)}</option>`).join('');
+ $('#iDate').value=r?r.date:TD;$('#iBy').value=r?r.by:'';$('#iSt').value=r?r.st:(aStat(a)||'ready');ILNK=r&&Array.isArray(r.links)?[...r.links]:Array.isArray(a.links)?[...a.links]:[];iLnkRender();$('#iLnkOpts').innerHTML=lnkOptsHtml(a,a.type==='Main UPS');
  $('#iNote').value=r?(r.note||''):'';rtSet(r&&r.rt!=null?r.rt:null);iCatUI();
  const last=inspSorted(a).find(x=>x.ck&&x.ck.length);ICK=r&&r.ck.length?r.ck.map(c=>({...c})):(last?last.ck.map(c=>({t:c.t,ok:false})):CK0.map(t=>({t,ok:false})));
  $('#iPeople').innerHTML=[...new Set([...PEOPLE,...assets.flatMap(x=>(x.insp||[]).map(y=>y.by))])].map(n=>`<option value="${esc(n)}">`).join('');ckRender();idlg.showModal();$('#iBy').focus()}
@@ -2122,7 +2127,7 @@ $('#iCkAdd').onclick=()=>{ICK.push({t:'',ok:false});ckRender();$('#iCk .ckr:last
 $('#iCancel').onclick=()=>idlg.close();idlg.addEventListener('click',e=>{if(e.target===idlg)idlg.close()});
 $('#ifrm').addEventListener('submit',e=>{e.preventDefault();const a=iAsset;if(!a)return;const cat=$('#iCat').value,v={cat,shift:$('#iShift').value.trim(),area:$('#iArea').value.trim(),rt:cat==='move'?null:rtGet(),areaFrom:cat==='move'?($('#iAreaFrom').value==='–'?'':$('#iAreaFrom').value):'',date:$('#iDate').value,by:$('#iBy').value.trim(),st:cat==='rep'?'dmg':cat==='move'?(iRec?iRec.st:(aStat(a)||'')):$('#iSt').value,note:$('#iNote').value.trim(),ck:cat==='rep'||cat==='move'?[]:ICK.filter(c=>c.t.trim()).map(c=>({t:c.t.trim(),ok:!!c.ok}))};
  if(!v.date||!v.by)return;a.insp=a.insp||[];
- const prevLinks=Array.isArray(a.links)?[...a.links]:[];if(cat==='fix'){v.links=[...new Set(ILNK.map(x=>x.trim()).filter(Boolean))];a.links=[...v.links]}
+ const prevLinks=Array.isArray(a.links)?[...a.links]:[];if(cat==='fix'){v.links=[...new Set(ILNK.map(x=>x.trim()).filter(Boolean))];if(!lnkCheck(v.links,a,a.type==='Main UPS'))return;a.links=[...v.links]}
  if(iRec){const old={...iRec};Object.assign(iRec,v);if(!saveAssets()){Object.assign(iRec,old);a.links=prevLinks;return}toast('Record inspection disimpan')}
  else{const r={id:mid(),ts:Date.now(),...v};a.insp.push(r);if(!saveAssets()){a.insp.pop();a.links=prevLinks;return}toast(`Inspection ${a.code} dicatat: ${AST[v.st]}`,()=>{a.insp.splice(a.insp.indexOf(r),1);if(cat==='fix')a.links=prevLinks;saveAssets();render()})}
  idlg.close();if(view==='qr'){qrData=qrPayload(a);history.replaceState(null,'','#qr='+qrData)}render()});
