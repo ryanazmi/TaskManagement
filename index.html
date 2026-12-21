@@ -141,7 +141,7 @@ body.pub .side,body.pub header.top,body.pub .fab,body.pub .scrim{display:none!im
 .qhr{background:rgba(255,255,255,.16);border-radius:14px;padding:6px 14px;position:relative;z-index:1;backdrop-filter:blur(2px)}
 .qkv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:13px}.qkv:last-child{border-bottom:0}.qkv span{opacity:.85}.qkv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 .qcard{border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(20,10,40,.06)}
-.qch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}.qch h2{font-size:17px;font-weight:600;margin:0}.qch p{margin:3px 0 0;font-size:13px;color:var(--mut)}.qch .btn{text-decoration:none}.qch .qrep{background:#c1121f}.qch .qrep:hover{background:#a10f1a}
+.qch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}.qch h2{font-size:17px;font-weight:600;margin:0}.qch p{margin:3px 0 0;font-size:13px;color:var(--mut)}.qch .btn{text-decoration:none}.qfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.qfoot .foot{margin:0}.qfoot .btn{text-decoration:none;margin-left:auto}.qch .qrep{background:#c1121f}.qch .qrep:hover{background:#a10f1a}
 .qpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap}.qpill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .qpill.s-ready{background:#e3f6ec;color:var(--g2)}.qpill.s-maint{background:#fff1d6;color:var(--o2)}.qpill.s-dmg{background:#fde4e4;color:var(--r2)}.qpill.s-none{background:var(--soft);color:var(--n2)}
 .qprog{display:flex;align-items:center;gap:10px;margin-bottom:12px}.qbar{flex:1;height:8px;border-radius:99px;background:#fde4e4;overflow:hidden}.qbar span{display:block;height:100%;background:linear-gradient(90deg,var(--g1),#34d399);border-radius:99px}.qprog b{font-size:13px}
@@ -2147,7 +2147,7 @@ function renderQrPub(){let o=null;try{o=JSON.parse(ub64u(qrData))}catch(e){}
   ${o.nt?`<div class="qnote"><span>Catatan</span>${esc(o.nt)}</div>`:''}</div>`:''}
  <div class="card qcard"><div class="qch"><div><h2>Maintenance dan Inspection Record</h2><p>${L.length?`${L.length} record terakhir`:'Belum ada record'}</p></div><a class="btn sm qrep" href="#asset/${encodeURIComponent(o.c)}/rep"><i class="ri-alarm-warning-line"></i>Lapor kerusakan</a></div>
   ${L.length?`<div class="qrl">${L.map(([d,by,k,nt,ct,sf,ar,rt],i)=>`<div class="qrc s-${sk(k)}"><div class="qrt1"><b>${dd(d)}${ct&&ICAT[ct]?` <span class="icat c-${ct}">${ICAT[ct]}</span>`:''}</b><span class="qpill s-${sk(k)}">${esc(lbl(k))}</span></div><div class="qrt2"><i class="ri-user-line"></i>${esc(by||'–')}${sf?` · ${esc(sf)}`:''}${ar?` · ${esc(ar)}`:''}${i===0?' <em>Terbaru</em>':''}</div><div class="qrt4"><span>Run Time</span><b>${rt!=null?rtFmt(rt):'–'}</b></div>${nt?`<div class="qrt3">${esc(nt)}</div>`:''}</div>`).join('')}</div>`:'<div class="ie">Belum ada record inspection.</div>'}</div>
- <p class="foot">Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset</p></div>`}
+ <div class="qfoot"><p class="foot">Data per ${o.g?dd(o.g):'–'} · dibuat dari QR code asset</p><a class="btn sm" href="#asset/${encodeURIComponent(o.c)}/add"><i class="ri-add-line"></i>Tambah inspection</a></div></div>`}
 /* ---------- Note ---------- */
 const NKEY='taskly.notes.v1';
 let notes;
