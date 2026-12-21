@@ -800,8 +800,10 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <div class="w asph"><span class="asbox" id="aPhBox">Belum ada foto</span><span class="asbt"><button type="button" class="btn gh sm" id="aPhBtn"><i class="ri-camera-line"></i>Upload foto barang</button><button type="button" class="btn gh sm dl" id="aPhDel" hidden>Hapus foto</button><small>Foto otomatis dikompres.</small></span><input type="file" id="aPhFile" accept="image/*" capture="environment" hidden></div>
   <label class="w">Kategori asset<select id="aCat"><option value="ups">UPS</option><option value="printer">Printer</option><option value="ac">AC</option></select></label>
   <label class="w">Nama asset<input id="aName" required maxlength="120" placeholder="Mis. Indikator timbangan WB Line 7"></label>
-  <label>Type<input id="aType" maxlength="80" placeholder="Mis. Indikator digital"></label>
+  <label>Type<input id="aType" maxlength="80" placeholder="Mis. Indikator digital"><select id="aTypeSel" hidden><option value="">– Pilih type –</option><option>Main UPS</option><option>Case</option><option>Battery</option></select></label>
   <label>Brand<input id="aBrand" maxlength="80" placeholder="Mis. Mettler Toledo"></label>
+  <label id="aBatW" hidden><span id="aBatL">Battery</span><input id="aBat" maxlength="120" placeholder="Mis. 12V 9Ah × 16 unit"></label>
+  <label id="aBat2W" hidden>Battery 2<input id="aBat2" maxlength="120" placeholder="Mis. 12V 9Ah × 16 unit"></label>
   <label class="w">Spec<textarea id="aSpec" rows="2" maxlength="400" placeholder="Spesifikasi singkat" style="font:inherit;font-size:15px"></textarea></label>
   <label>MC<input id="aMc" maxlength="60"></label>
   <label>SN<input id="aSn" maxlength="60" placeholder="Serial number"></label>
@@ -1986,8 +1988,11 @@ const saveAssets=()=>{try{localStorage.setItem(AK,JSON.stringify(assets));return
 const nextAid=()=>'AST-'+String(assets.reduce((m,a)=>Math.max(m,parseInt(String(a.code).slice(4))||0),0)+1).padStart(4,'0');
 let aEditing=null,aPhoto='';
 function aPhRender(){$('#aPhBox').innerHTML=aPhoto?`<img src="${aPhoto}" alt="Foto barang">`:'Belum ada foto';$('#aPhDel').hidden=!aPhoto;$('#aPhBtn').innerHTML=`<i class="ri-camera-line"></i>${aPhoto?'Ganti foto':'Upload foto barang'}`}
+function aCatUI(){const c=$('#aCat').value,ups=c==='ups';$('#aType').hidden=ups;$('#aTypeSel').hidden=!ups;const ty=ups?$('#aTypeSel').value:'',main=ty==='Main UPS',cs=ty==='Case';$('#aBatW').hidden=!(main||cs);$('#aBat2W').hidden=!cs;$('#aBatW').classList.toggle('w',main);$('#aBatL').textContent=cs?'Battery 1':'Battery';if(!aEditing)$('#adlgT').textContent='Create Asset '+(ACATS[c]||'')}
 function openAsset(a){aEditing=a||null;aPhoto=a?.photo||'';$('#adlgT').textContent=a?`Edit asset ${a.code}`:'Create asset';
- AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');$('#aCat').value=a?acat(a):(ACATS[ATAB]?ATAB:'ups');aPhRender();adlg.showModal();$('#aName').focus()}
+ AF.forEach(([k,id])=>$('#'+id).value=a?(a[k]||''):'');$('#aCat').value=a?acat(a):(ACATS[ATAB]?ATAB:'ups');$('#aBat').value=a?(a.battery||''):'';$('#aBat2').value=a?(a.battery2||''):'';
+ {const sl=$('#aTypeSel');sl.querySelectorAll('option.old').forEach(o=>o.remove());const t=a?.type||'';if(t&&![...sl.options].some(o=>o.value===t)){const o=document.createElement('option');o.className='old';o.value=o.textContent=t;sl.append(o)}sl.value=t}
+ aCatUI();aPhRender();adlg.showModal();$('#aName').focus()}
 const AFIL={};
 function afMatch(a){for(const [k,v] of Object.entries(AFIL)){if(!v)continue;if(k==='st'){if((aStat(a)||'none')!==v)return false}else if(k==='type'||k==='brand'){if((a[k]||'')!==v)return false}else if(!String(a[k]||'').toLowerCase().includes(v.toLowerCase()))return false}return true}
 function afOpts(){for(const k of ['type','brand']){const el=document.querySelector(`#afl [data-af=${k}]`),cur=AFIL[k]||'',V=[...new Set(assets.map(a=>a[k]).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id'));if(cur&&!V.includes(cur))V.unshift(cur);
@@ -2007,7 +2012,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  const row=(l,v,m)=>`<dt>${l}</dt><dd${m?' class="mono"':''}>${esc(v||'–')}</dd>`;
  $('#apg').innerHTML=`<div class="apg"><div class="card phc">${a.photo?`<img src="${a.photo}" alt="Foto ${esc(a.name)}" id="apImg" title="Buka foto ukuran penuh">`:`<div class="nop">Belum ada foto<br><small>Tekan Edit untuk menambahkan</small></div>`}</div>
   <div class="card"><div class="bd"><div class="hd2"><div><span class="code">${esc(a.code)}</span> ${stBadge(aStat(a))}<h1>${esc(a.name)}</h1></div><div class="acts"><button class="btn sm" id="apEdit" type="button"><i class="ri-pencil-line"></i>Edit</button><button class="btn gh sm dl" id="apDel" type="button"><i class="ri-delete-bin-6-line"></i>Hapus</button></div></div>
-  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Nama asset',a.name)}${row('Type',a.type)}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
+  <dl>${row('ID',a.code,1)}${row('Kategori',ACATS[acat(a)])}${row('Nama asset',a.name)}${row('Type',a.type)}${a.battery?row(a.type==='Case'?'Battery 1':'Battery',a.battery):''}${a.battery2?row('Battery 2',a.battery2):''}${row('Brand',a.brand)}${row('Spec',a.spec)}${row('MC',a.mc,1)}${row('SN',a.sn,1)}${row('PN',a.pn,1)}${row('PR',a.pr,1)}<dt>Run Time</dt><dd>${(()=>{const r=aRt(a);return r?`${rtFmt(r.rt)} <small style="color:var(--mut);font-weight:400">· ${fmt(r.date)} ${r.date.slice(0,4)}${r.by?' · '+esc(r.by):''}</small>`:'–'})()}</dd><dt>Dibuat</dt><dd>${a.created?fmt(a.created):'–'}</dd><dt>Terakhir diubah</dt><dd>${dt(a.upd)}</dd></dl>${qrSection(a)}</div></div></div>
   <div class="card ins"><h2><span>Inspection <small class="pgi">${(a.insp||[]).length} record</small></span><button class="btn sm" id="inAdd" type="button"><i class="ri-add-line"></i>Tambah inspection</button></h2><div class="bd scroll">${inspTable(a,true)}</div></div>`;
  $('#inAdd').onclick=()=>openInsp(a);
  if(aAddNext){const m=aAddNext;aAddNext=false;history.replaceState(null,'','#asset/'+encodeURIComponent(a.code));setTimeout(()=>openInsp(a,null,m),50)}
@@ -2018,6 +2023,7 @@ function renderAssetPage(){const a=assets.find(x=>x.code===curAsset||x.id===curA
  $('#apDel').onclick=()=>{const i=assets.indexOf(a);assets.splice(i,1);saveAssets();location.hash='tagging';toast(`Asset ${a.code} dihapus`,()=>{assets.splice(i,0,a);saveAssets();location.hash='asset/'+encodeURIComponent(a.code)})};
  const im=$('#apImg');if(im)im.onclick=()=>{const o=document.createElement('div');o.className='lbx';o.innerHTML=`<img src="${a.photo}" alt="Foto ${esc(a.name)}"><button class="x" type="button" aria-label="Tutup">×</button>`;o.onclick=()=>o.remove();document.body.append(o)}}
 $('#asNew').onclick=()=>openAsset();
+$('#aCat').addEventListener('change',aCatUI);$('#aTypeSel').addEventListener('change',aCatUI);
 $('#afl').addEventListener('input',e=>{const k=e.target.dataset.af;if(!k)return;AFIL[k]=e.target.value;renderAssets()});
 $('#afReset').onclick=()=>{for(const k in AFIL)delete AFIL[k];document.querySelectorAll('#afl [data-af]').forEach(x=>x.value='');renderAssets()};
 $('#asRows').addEventListener('click',e=>{if(e.target.closest('.asx'))return;const tr=e.target.closest('tr[data-aid]');if(!tr)return;const a=assets.find(x=>x.id===tr.dataset.aid);if(!a)return;const b=e.target.closest('button[data-aa]');
@@ -2029,7 +2035,7 @@ $('#aPhDel').onclick=()=>{aPhoto='';aPhRender()};
 $('#aPhFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrink(f);aPhoto=d;aPhRender();toast(`Foto dikompres: ${fSize(f.size)} → ${fSize(dBytes(d))}`)}catch(_){toast('Gambar tidak bisa dibaca')}});
 $('#aCancel').onclick=()=>adlg.close();
 adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
-$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;v.cat=$('#aCat').value;
+$('#afrm').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(AF.map(([k,id])=>[k,$('#'+id).value.trim()]));if(!v.name)return;v.photo=aPhoto;v.cat=$('#aCat').value;if(v.cat==='ups')v.type=$('#aTypeSel').value;{const ty=v.cat==='ups'?v.type:'';v.battery=ty==='Main UPS'||ty==='Case'?$('#aBat').value.trim():'';v.battery2=ty==='Case'?$('#aBat2').value.trim():''}
  if(aEditing){const old={...aEditing};Object.assign(aEditing,v,{upd:Date.now()});if(!saveAssets()){Object.assign(aEditing,old);return}toast(`Asset ${aEditing.code} disimpan`)}
  else{const a={id:mid(),code:nextAid(),...v,created:TD,upd:Date.now()};assets.unshift(a);if(!saveAssets()){assets.shift();return}toast(`Asset ${a.code} dibuat`,()=>{assets.splice(assets.indexOf(a),1);saveAssets();renderAssets()})}
  adlg.close();if(view==='asset')renderAssetPage();else renderAssets()});
