@@ -807,9 +807,9 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <h2 id="dlgT">Tugas baru</h2>
   <label class="w">Judul tugas<input id="fTitle" required maxlength="120" placeholder="Mis. Siapkan laporan mingguan"></label>
   <div class="fld"><label for="fProj">Category</label><div class="sel"><select id="fProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button><button type="button" class="ib rm" data-delsel aria-label="Hapus category terpilih" title="Hapus category terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
-  <div class="fld"><label for="fArea">Area</label><div class="sel"><select id="fArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
+  <div class="fld"><label for="fArea">Area</label><div class="sel"><select id="fArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button><button type="button" class="ib rm" data-delarea aria-label="Hapus area terpilih" title="Hapus area terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
   <div class="addrow" hidden><input maxlength="40" aria-label="Nama baru"><button type="button" class="btn" data-addok>Tambah</button><button type="button" class="btn gh" data-addno>Batal</button></div>
-  <label>Penanggung jawab<select id="fWho"></select></label>
+  <div class="fld"><label for="fWho">Penanggung jawab</label><div class="sel"><select id="fWho" class="whos"></select><button type="button" class="ib" data-add="who" aria-label="Tambah penanggung jawab" title="Tambah penanggung jawab">+</button><button type="button" class="ib rm" data-delwho aria-label="Hapus penanggung jawab terpilih" title="Hapus penanggung jawab terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
   <label>Prioritas<select id="fPri"></select></label>
   <label>Status<select id="fSt"></select></label>
   <label>Start date<input id="fStart" type="date" required></label>
@@ -857,9 +857,9 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <h2 id="pdlgT">Jadwal PM baru</h2>
   <label class="w">Nama tugas PM<input id="pTitle" required maxlength="120" placeholder="Mis. Ganti oli genset"></label>
   <div class="fld"><label for="pProj">Category</label><div class="sel"><select id="pProj" class="cats"></select><button type="button" class="ib" data-add="cat" aria-label="Tambah category" title="Tambah category">+</button><button type="button" class="ib rm" data-delsel aria-label="Hapus category terpilih" title="Hapus category terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
-  <div class="fld"><label for="pArea">Area</label><div class="sel"><select id="pArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button></div></div>
+  <div class="fld"><label for="pArea">Area</label><div class="sel"><select id="pArea" class="areas"></select><button type="button" class="ib" data-add="area" aria-label="Tambah area" title="Tambah area">+</button><button type="button" class="ib rm" data-delarea aria-label="Hapus area terpilih" title="Hapus area terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
   <div class="addrow" hidden><input maxlength="40" aria-label="Nama baru"><button type="button" class="btn" data-addok>Tambah</button><button type="button" class="btn gh" data-addno>Batal</button></div>
-  <label>Penanggung jawab<select id="pWho"></select></label>
+  <div class="fld"><label for="pWho">Penanggung jawab</label><div class="sel"><select id="pWho" class="whos"></select><button type="button" class="ib" data-add="who" aria-label="Tambah penanggung jawab" title="Tambah penanggung jawab">+</button><button type="button" class="ib rm" data-delwho aria-label="Hapus penanggung jawab terpilih" title="Hapus penanggung jawab terpilih"><i class="ri-delete-bin-6-line"></i></button></div></div>
   <label>Ulangi<select id="pRep"></select></label>
   <label>Start date<input id="pDate" type="date" required></label>
   <label>End date<input id="pEnd" type="date" required></label>
@@ -919,7 +919,8 @@ try{AREAS=JSON.parse(localStorage.getItem(AKEY))}catch(e){}
 if(!Array.isArray(AREAS))AREAS=['Kantor pusat','Cabang Bandung','Lapangan','Remote'];
 const saveMeta=()=>{try{localStorage.setItem(CKEY,JSON.stringify(PROJ));localStorage.setItem(AKEY,JSON.stringify(AREAS))}catch(e){}};
 const cn=k=>PROJ[k]?.[0]||'',cc=k=>PROJ[k]?.[1]||'#999';
-const PEOPLE=['Nil Yeager','Dina Pratama','Raka Saputra','Sari Wulandari','Bima Nugroho'];
+const WKEY='taskly.people.v1';const PEOPLE=(()=>{try{const v=JSON.parse(localStorage.getItem(WKEY));if(Array.isArray(v)&&v.length)return v}catch(e){}return ['Nil Yeager','Dina Pratama','Raka Saputra','Sari Wulandari','Bima Nugroho']})();
+const savePeople=()=>{try{localStorage.setItem(WKEY,JSON.stringify(PEOPLE))}catch(e){}};
 const AVC=['#6d3fe8','#e5486f','#12a06e','#f0a020','#3b8cf5'];
 const HARI=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -1186,7 +1187,7 @@ const fillCats=()=>document.querySelectorAll('select.cats').forEach(x=>{const v=
 const fillAreas=()=>document.querySelectorAll('select.areas').forEach(x=>{const v=x.value;x.innerHTML=`<option value="">Tanpa area</option>`+AREAS.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');x.value=v||''});
 fillCats();fillAreas();
 let addCtx=null;
-function showAdd(form,type){addCtx={form,type};const r=form.querySelector('.addrow'),i=r.querySelector('input');r.hidden=false;i.value='';i.placeholder=type==='cat'?'Nama category baru':'Nama area baru';i.focus()}
+function showAdd(form,type){addCtx={form,type};const r=form.querySelector('.addrow'),i=r.querySelector('input');r.hidden=false;i.value='';i.placeholder=type==='cat'?'Nama category baru':type==='who'?'Nama penanggung jawab baru':'Nama area baru';i.focus()}
 function hideAdd(form){const f=form||addCtx?.form;if(f)f.querySelector('.addrow').hidden=true;addCtx=null}
 function doAdd(){
   if(!addCtx)return;const f=addCtx.form,i=f.querySelector('.addrow input');
@@ -1195,6 +1196,10 @@ function doAdd(){
     let k=Object.keys(PROJ).find(x=>cn(x).toLowerCase()===n.toLowerCase());
     if(!k){k='c'+Date.now().toString(36);PROJ[k]=[n,CCOL[Object.keys(PROJ).length%CCOL.length]];saveMeta();fillCats();renderSide();toast(`Category “${n}” ditambahkan`)}
     f.querySelector('select.cats').value=k;
+  }else if(addCtx.type==='who'){
+    let w=PEOPLE.find(x=>x.toLowerCase()===n.toLowerCase());
+    if(!w){w=n;PEOPLE.push(w);savePeople();fillPeople();render();toast(`Penanggung jawab “${n}” ditambahkan`)}
+    f.querySelector('select.whos').value=w;
   }else{
     let a=AREAS.find(x=>x.toLowerCase()===n.toLowerCase());
     if(!a){a=n;AREAS.push(a);saveMeta();fillAreas();toast(`Area “${n}” ditambahkan`)}
@@ -1207,7 +1212,21 @@ document.addEventListener('click',e=>{const f=e.target.closest('form');if(!f)ret
   if(e.target.closest('[data-addok]'))return doAdd();
   if(e.target.closest('[data-addno]'))return hideAdd(f)});
 document.addEventListener('keydown',e=>{if(!e.target.closest?.('.addrow'))return;if(e.key==='Enter'){e.preventDefault();doAdd()}if(e.key==='Escape'){e.preventDefault();hideAdd()}});
-$('#fWho').innerHTML=PEOPLE.map(p=>`<option>${p}</option>`).join('');
+function fillPeople(){document.querySelectorAll('select.whos').forEach(x=>{const v=x.value;x.innerHTML=PEOPLE.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+(v&&!PEOPLE.includes(v)?`<option value="${esc(v)}">${esc(v)}</option>`:'');if(v)x.value=v})}
+const setWho=(sel,v)=>{fillPeople();const x=$(sel);if(v&&!PEOPLE.includes(v))x.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`);x.value=v||PEOPLE[0]};
+fillPeople();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-delarea]');if(!b)return;const f=b.closest('form'),sel=f.querySelector('select.areas'),a=sel.value;
+ if(!a)return toast('Pilih area yang mau dihapus dulu');const nt=tasks.filter(t=>t.area===a).length,np=pms.filter(p=>p.area===a).length;
+ if(!await askConfirm('Hapus area?',`Area “${a}” akan dihapus dari daftar.${nt+np?` Dipakai oleh ${nt} tugas dan ${np} jadwal PM; semuanya akan menjadi “Tanpa area”.`:''}`))return;
+ const mt=tasks.filter(t=>t.area===a),mp=pms.filter(p=>p.area===a),i=AREAS.indexOf(a),fa=F.area;mt.forEach(t=>t.area='');mp.forEach(p=>p.area='');AREAS.splice(i,1);if(F.area===a)F.area='all';
+ const sync=()=>{saveMeta();save();savePm();fillAreas();render()};sync();sel.value='';
+ toast(`Area “${a}” dihapus`,()=>{AREAS.splice(i,0,a);mt.forEach(t=>t.area=a);mp.forEach(p=>p.area=a);F.area=fa;sync()})});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-delwho]');if(!b)return;const f=b.closest('form'),sel=f.querySelector('select.whos'),w=sel.value;
+ if(!PEOPLE.includes(w))return toast('Nama ini sudah tidak ada di daftar');if(PEOPLE.length<2)return toast('Minimal harus ada satu penanggung jawab');
+ const nt=tasks.filter(t=>t.who===w).length,np=pms.filter(p=>p.who===w).length;
+ if(!await askConfirm('Hapus penanggung jawab?',`“${w}” akan dihapus dari daftar pilihan.${nt+np?` ${nt} tugas dan ${np} jadwal PM yang sudah ada tetap memakai nama ini.`:''}`))return;
+ const i=PEOPLE.indexOf(w);PEOPLE.splice(i,1);savePeople();sel.value=PEOPLE[0];fillPeople();render();
+ toast(`Penanggung jawab “${w}” dihapus`,()=>{PEOPLE.splice(i,0,w);savePeople();fillPeople();render()})});
 $('#fPri').innerHTML=Object.keys(PR).map(k=>`<option value="${k}">${PR[k][0]}</option>`).join('');
 $('#fSt').innerHTML=SK.map(k=>`<option value="${k}">${ST[k][0]}</option>`).join('');
 let dlgPar=null;
@@ -1218,7 +1237,7 @@ function openDlg(t,date,par){
   hideAdd($('#frm'));
   $('#fProj').value=src&&PROJ[src.proj]?src.proj:(F.proj!=='all'?F.proj:Object.keys(PROJ)[0]);
   $('#fArea').value=src?(src.area||''):(F.area!=='all'?F.area:'');
-  $('#fWho').value=src?src.who:PEOPLE[0];
+  setWho('#fWho',src?src.who:PEOPLE[0]);
   $('#fPri').value=src?src.pri:'medium';
   $('#fSt').value=t?t.st:'todo';
   $('#fStart').value=src?(src.start||src.due):(date||TD);
@@ -1300,7 +1319,7 @@ function pmAct(p,a){
 $('#pmRows').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const p=pms.find(x=>x.id===b.closest('[data-pid]').dataset.pid);if(p)pmAct(p,b.dataset.pa)});
 $('#pmFilters').addEventListener('click',e=>{const c=e.target.closest('[data-pf]');if(c){PF=c.dataset.pf;renderPm()}});
 const pdlg=$('#pdlg');let pEditing=null;
-$('#pWho').innerHTML=PEOPLE.map(x=>`<option>${x}</option>`).join('');
+
 $('#pRep').innerHTML=Object.keys(REP).map(k=>`<option value="${k}">${REP[k]}</option>`).join('');
 function openPm(p,date){
   pEditing=p||null;hideAdd($('#pfrm'));
@@ -1308,7 +1327,7 @@ function openPm(p,date){
   $('#pTitle').value=p?p.title:'';
   $('#pProj').value=p&&PROJ[p.proj]?p.proj:(PROJ.ops?'ops':Object.keys(PROJ)[0]);
   $('#pArea').value=p?(p.area||''):'';
-  $('#pWho').value=p?p.who:PEOPLE[0];
+  setWho('#pWho',p?p.who:PEOPLE[0]);
   $('#pRep').value=p?p.rep:'month';
   $('#pDate').value=p?(p.next||p.done.slice().sort().at(-1)||TD):(date||TD);
   $('#pEnd').value=pmEnd(p||{dur:0},$('#pDate').value);$('#pEnd').min=$('#pDate').value;
