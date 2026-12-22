@@ -1066,7 +1066,7 @@ function rowHtml(t,par){
   return `<tr class="${t.st==='done'?'done ':''}${sub?'sub':''}" data-id="${esc(sub?par.id:t.id)}"${sub?` data-sid="${esc(t.id)}"`:''}>
    <td class="nol" style="width:52px"><button class="cbx" data-a="tog" aria-label="Tandai selesai"><span class="chk${t.st==='done'?' on':''}">${t.st==='done'?'<i class="ri-check-line"></i>':''}</span></button></td>
    <td class="tt nol"><div class="ttl">${sub?'':`<button class="exp${op?' on':''}" data-a="exp" aria-expanded="${op}" aria-label="Tampilkan sub tugas"><i class="ri-arrow-right-s-line"></i></button>`}<div><span>${esc(t.title)}</span>${sub?'':`<button class="subc" data-a="exp">${n?`${dn}/${n} sub`:'+ sub'}</button>`}<small>${meta(t)}</small></div></div></td>
-   <td><div class="who">${av(t.who)}${esc(t.who)}</div></td>
+   <td><div class="who">${esc(t.who)}</div></td>
    <td><span class="pill" style="margin:0;background:${PR[t.pri][1]}22;color:${PR[t.pri][1]}">${PR[t.pri][0]}</span></td>
    <td>${fmt(t.start||t.due)} <span class="note">${(t.start||t.due).slice(0,4)}</span></td>
    <td>${due(t)}</td>
