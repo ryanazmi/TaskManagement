@@ -302,6 +302,7 @@ main{display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
 .wsb{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;min-width:0}
 .wsb a{border:0;background:transparent;border-radius:9px;height:36px;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap;cursor:pointer}
 .wsb a:hover{color:var(--ink);background:#fff}.wsb a.on{background:var(--pri);color:#fff;box-shadow:0 4px 12px rgba(109,63,232,.25)}.wsb i{font-size:16px}.wsb .wsh{display:none}
+@media(min-width:521px){.wsb{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:none}.wsb a{justify-content:center;height:auto;min-height:40px;padding:4px 14px;line-height:1.2;text-align:center}.wsb .wl{white-space:normal}}
 @media(max-width:700px){.wsb{flex:1;overflow-x:auto;scrollbar-width:none}.wsb::-webkit-scrollbar{display:none}.wsb a{padding:0 10px;font-size:13px;height:34px;flex:none}.wsb i{display:none}}
 @media(max-width:520px){.wsb .wl{display:none}.wsb .wsh{display:inline}.wsb a{flex:1;justify-content:center}}
 .btn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--pri);color:#fff;font-weight:500;white-space:nowrap}
@@ -596,7 +597,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <header class="top">
     <button class="ib menu" id="menuBtn" aria-label="Buka menu"><i class="ri-menu-2-line"></i></button>
     <label class="search" hidden style="display:none"><input id="q" type="search" placeholder="Cari tugas…" aria-label="Cari tugas"><i class="ri-search-line"></i></label>
-    <nav class="wsb" id="wsb" aria-label="Ruang kerja"><a href="#dashboard" data-ws="general"><i class="ri-list-check-3"></i><span>General</span></a><a href="#ws=pm" target="_blank" rel="noopener" data-ws="pm" title="Buka di tab baru"><i class="ri-tools-line"></i><span class="wl">Preventive Maintenance</span><span class="wsh">PM</span><i class="ri-external-link-line wx"></i></a><a href="#ws=project" target="_blank" rel="noopener" data-ws="project" title="Buka di tab baru"><i class="ri-folder-3-line"></i><span>Project</span><i class="ri-external-link-line wx"></i></a></nav>
+    <nav class="wsb" id="wsb" aria-label="Ruang kerja"><a href="#dashboard" data-ws="general"><i class="ri-list-check-3"></i><span>General</span></a><a href="#ws=pm" target="_blank" rel="noopener" data-ws="pm" title="Buka di tab baru"><i class="ri-tools-line"></i><span class="wl">Preventive<br>Maintenance</span><span class="wsh">PM</span><i class="ri-external-link-line wx"></i></a><a href="#ws=project" target="_blank" rel="noopener" data-ws="project" title="Buka di tab baru"><i class="ri-folder-3-line"></i><span>Project</span><i class="ri-external-link-line wx"></i></a></nav>
     <span class="sp"></span>
     <button class="ib" id="bell" aria-label="Tugas terlambat"><i class="ri-notification-3-fill"></i><span class="badge" id="lateBadge" hidden></span></button>
     <button class="btn" id="addBtn" hidden style="display:none"><i class="ri-add-line"></i>Tugas baru</button>
