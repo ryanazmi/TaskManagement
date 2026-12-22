@@ -28,7 +28,7 @@ h1,h2,h3{margin:0;font-weight:500}
 .logo{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;letter-spacing:-.5px;padding:0 8px 14px}
 .logo i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px;background:conic-gradient(from 200deg,#6d3fe8,#e5486f,#6d3fe8)}
 .prof{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-.prof b{display:block;font-weight:600}.prof small{color:var(--mut)}
+.prof b{display:block;font-weight:600}button.prof{width:100%;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;position:relative}button.prof:hover{border-color:var(--pri)}.prof .pfe{margin-left:auto;color:var(--mut);font-size:16px;opacity:.6}button.prof:hover .pfe{opacity:1;color:var(--pri)}.prof small{color:var(--mut)}
 .side h3{font-size:14px;color:var(--mut);padding:14px 10px 6px}
 .nav a{display:flex;align-items:center;gap:14px;min-height:46px;padding:0 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:500}
 .nav a i{font-size:20px}
@@ -569,7 +569,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
 <div class="app">
 <aside class="side" id="side">
   <div class="logo"><i class="ri-checkbox-circle-fill"></i>Taskly</div>
-  <div class="prof"><div class="av" style="background:#6d3fe8">NY</div><div><b>Nil Yeager</b><small>Manajer proyek</small></div></div>
+  <button type="button" class="prof" id="profBtn" title="Ubah nama dan jabatan"><div class="av" style="background:#6d3fe8" id="profAv">NY</div><div><b id="profN">Nil Yeager</b><small id="profR">Manajer proyek</small></div><i class="ri-pencil-line pfe"></i></button>
   <h3>Menu utama</h3>
   <p class="wsempty">Belum ada menu.</p>
   <nav class="nav" id="nav">
@@ -601,7 +601,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
     <span class="sp"></span>
     <button class="ib" id="bell" aria-label="Tugas terlambat"><i class="ri-notification-3-fill"></i><span class="badge" id="lateBadge" hidden></span></button>
     <button class="btn" id="addBtn" hidden style="display:none"><i class="ri-add-line"></i>Tugas baru</button>
-    <div class="me" id="meBtn" role="link" tabindex="0" title="Buka menu Admin" style="cursor:pointer"><div><b>Nil Yeager</b><small>ADMIN</small></div><span class="av s" style="background:#6d3fe8">NY</span></div>
+    <div class="me" id="meBtn" role="link" tabindex="0" title="Buka menu Admin" style="cursor:pointer"><div><b id="meN">Nil Yeager</b><small>ADMIN</small></div><span class="av s" style="background:#6d3fe8" id="meAv">NY</span></div>
   </header>
 
   <!-- DASHBOARD -->
@@ -869,6 +869,13 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <div class="row"><button type="button" class="btn gh" id="pCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
 </form></dialog>
 
+<dialog id="pfdlg"><form id="pffrm" method="dialog">
+  <h2>Ubah profil admin</h2>
+  <label class="w">Nama<input id="pfName" maxlength="40" required></label>
+  <label class="w">Jabatan<input id="pfRole" maxlength="40" placeholder="Mis. Supervisor maintenance"></label>
+  <label class="w" style="flex-direction:row;display:flex;align-items:center;gap:8px;font-size:13px"><input type="checkbox" id="pfRen" checked style="width:auto;height:auto">Ganti juga nama lama di daftar penanggung jawab dan tugas yang sudah ada</label>
+  <div class="row"><button type="button" class="btn gh" id="pfCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
+</form></dialog>
 <dialog id="cdlg"><form id="cfrm" method="dialog">
   <h2>Hapus category</h2>
   <p class="w" id="cMsg" style="grid-column:1/-1;margin:0"></p>
@@ -937,6 +944,8 @@ const fmt=s=>{const d=parse(s);return `${d.getDate()} ${BLN[d.getMonth()]}`};
 const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const rng=(a,b)=>{if(!b||a===b)return fmt(a);const A=parse(a),B=parse(b);return A.getMonth()===B.getMonth()&&A.getFullYear()===B.getFullYear()?`${A.getDate()}–${B.getDate()} ${BLN[B.getMonth()]}`:`${fmt(a)} – ${fmt(b)}`};
 const ini=n=>n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const PFKEY='taskly.profile.v1';let PROF={name:'Nil Yeager',role:'Manajer proyek'};try{const v=JSON.parse(localStorage.getItem(PFKEY));if(v&&v.name)PROF={name:String(v.name),role:String(v.role||'')}}catch(e){}
+function profRender(){const n=PROF.name,i=ini(n.trim()||'?');document.getElementById('profN').textContent=n;document.getElementById('profR').textContent=PROF.role;document.getElementById('profAv').textContent=i;document.getElementById('meN').textContent=n;document.getElementById('meAv').textContent=i}
 const av=(n,c='s')=>`<span class="av ${c}" style="background:${AVC[Math.max(0,PEOPLE.indexOf(n))%5]}">${esc(ini(n))}</span>`;
 
 const SEED=[
@@ -1217,6 +1226,14 @@ document.addEventListener('keydown',e=>{if(!e.target.closest?.('.addrow'))return
 function fillPeople(){document.querySelectorAll('select.whos').forEach(x=>{const v=x.value;x.innerHTML=PEOPLE.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+(v&&!PEOPLE.includes(v)?`<option value="${esc(v)}">${esc(v)}</option>`:'');if(v)x.value=v})}
 const setWho=(sel,v)=>{fillPeople();const x=$(sel);if(v&&!PEOPLE.includes(v))x.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${esc(v)}</option>`);x.value=v||PEOPLE[0]};
 fillPeople();
+profRender();
+const pfdlg=$('#pfdlg');
+$('#profBtn').onclick=()=>{$('#pfName').value=PROF.name;$('#pfRole').value=PROF.role;$('#pfRen').checked=true;pfdlg.showModal();setTimeout(()=>$('#pfName').select(),30)};
+$('#pfCancel').onclick=()=>pfdlg.close();pfdlg.addEventListener('click',e=>{if(e.target===pfdlg)pfdlg.close()});
+$('#pffrm').addEventListener('submit',e=>{e.preventDefault();const n=$('#pfName').value.trim().replace(/\s+/g,' '),r=$('#pfRole').value.trim(),old=PROF.name;if(!n)return $('#pfName').focus();
+ let cnt=0;if($('#pfRen').checked&&old!==n){const i=PEOPLE.indexOf(old);if(i>=0){if(PEOPLE.includes(n))PEOPLE.splice(i,1);else PEOPLE[i]=n;savePeople()}
+  for(const t of tasks){if(t.who===old){t.who=n;cnt++}for(const x of t.subs||[])if(x.who===old){x.who=n;cnt++}}for(const p of pms)if(p.who===old){p.who=n;cnt++}save();savePm();fillPeople()}
+ PROF={name:n,role:r};try{localStorage.setItem(PFKEY,JSON.stringify(PROF))}catch(_){}profRender();pfdlg.close();render();toast(`Profil disimpan${cnt?` · ${cnt} tugas/PM ikut diganti ke “${n}”`:''}`)});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-delarea]');if(!b)return;const f=b.closest('form'),sel=f.querySelector('select.areas'),a=sel.value;
  if(!a)return toast('Pilih area yang mau dihapus dulu');const nt=tasks.filter(t=>t.area===a).length,np=pms.filter(p=>p.area===a).length;
  if(!await askConfirm('Hapus area?',`Area “${a}” akan dihapus dari daftar.${nt+np?` Dipakai oleh ${nt} tugas dan ${np} jadwal PM; semuanya akan menjadi “Tanpa area”.`:''}`))return;
