@@ -23,7 +23,7 @@ button{cursor:pointer}
 .scroll{overflow-x:auto}
 h1,h2,h3{margin:0;font-weight:500}
 
-.app{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;padding:12px;max-width:1600px;margin:auto}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;padding:8px;max-width:none;margin:0}
 .side{position:sticky;top:12px;height:calc(100vh - 24px);background:var(--card);border-radius:14px;padding:22px 18px;overflow:auto;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh);border:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;letter-spacing:-.5px;padding:0 8px 14px}
 .logo i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px;background:conic-gradient(from 200deg,#6d3fe8,#e5486f,#6d3fe8)}
@@ -486,7 +486,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .r2 .wk{grid-column:1/-1;order:-1}
 }
 @media(max-width:960px){
- .app{grid-template-columns:minmax(0,1fr);padding:10px}
+ .app{grid-template-columns:minmax(0,1fr);padding:6px}
  .side{position:fixed;left:0;top:0;bottom:0;height:100%;width:280px;border-radius:0 16px 16px 0;z-index:60;transform:translateX(-105%);transition:transform .25s}
  body.nav .side{transform:none}
  body.nav .scrim{display:block;position:fixed;inset:0;background:rgba(16,12,32,.45);z-index:55}
