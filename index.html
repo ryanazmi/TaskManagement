@@ -485,7 +485,7 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
  .calwrap{grid-template-columns:minmax(0,1fr)}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .r2 .wk{grid-column:1/-1;order:-1}
+ .r2 .wkc{grid-column:1/-1;order:-1}
 }
 @media(max-width:960px){
  .app{grid-template-columns:minmax(0,1fr);padding:6px}
@@ -612,13 +612,13 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
       <div class="card"><h2>Status tugas</h2><div class="bd">
         <div class="donut"><svg id="donut" viewBox="0 0 200 200"></svg><div class="c">Total<b id="dTotal">0</b></div></div>
         <div class="leg" id="dLeg"></div></div></div>
-      <div class="card wk"><h2>Produktivitas 7 hari <small>dibuat vs selesai</small></h2><div class="bd">
+      <div class="card wkc"><h2>Produktivitas 7 hari <small>dibuat vs selesai</small></h2><div class="bd">
         <svg class="ch" id="week"></svg>
         <div class="ll"><div><span class="dot" style="background:var(--pri)"></span>Dibuat</div><div><span class="dot" style="background:#c6b6fb"></span>Selesai</div></div></div></div>
       <div class="card"><h2>Prioritas aktif</h2><div class="bd"><div class="stk" id="pStk"></div><ul class="plist" id="pList"></ul></div></div>
     </div>
     <div class="r3" style="margin-top:20px">
-      <div class="card"><h2>Tugas selesai per bulan <small>data contoh</small></h2><div class="bd"><svg class="ch" id="month"></svg></div></div>
+      <div class="card"><h2>Tugas selesai per bulan <small>9 bulan terakhir</small></h2><div class="bd"><svg class="ch" id="month"></svg></div></div>
       <div class="card"><h2>Tenggat terdekat <a href="#tugas" class="note" style="color:var(--pri2)">Lihat semua</a></h2><div class="bd scroll" style="padding-top:6px">
         <table class="stack"><thead><tr><th>Tugas</th><th>Penanggung jawab</th><th>Tenggat</th></tr></thead><tbody id="dl"></tbody></table></div></div>
     </div>
@@ -1001,15 +1001,15 @@ function bars(svg,labels,series){
   });
   svg.innerHTML=o;
 }
-const MONTH_SAMPLE=[38,44,51,47,58,62,55,70,66,74,69,81];
 function drawCharts(){
   if(view!=='dashboard')return;
   const days=[...Array(7)].map((_,i)=>day(i-6));
   bars($('#week'),days.map(d=>HARI[parse(d).getDay()]),[
     {n:'Dibuat',c:'#6d3fe8',v:days.map(d=>tasks.filter(t=>t.created===d).length)},
     {n:'Selesai',c:'#c6b6fb',v:days.map(d=>tasks.filter(t=>t.doneAt===d).length)}]);
-  const m=today.getMonth(),ms=[...Array(9)].map((_,i)=>(m-8+i+12)%12);
-  bars($('#month'),ms.map(i=>BLN[i]),[{n:'Selesai',c:'#8b63f0',v:ms.map((_,i)=>MONTH_SAMPLE[i+3])}]);
+  const ms=[...Array(9)].map((_,i)=>{const d=new Date(today.getFullYear(),today.getMonth()-8+i,1);return {k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:BLN[d.getMonth()]}});
+  const all=tasks.flatMap(t=>[t,...(t.subs||[])]);
+  bars($('#month'),ms.map(x=>x.l),[{n:'Selesai',c:'#8b63f0',v:ms.map(x=>all.filter(t=>t.st==='done'&&t.doneAt&&String(t.doneAt).slice(0,7)===x.k).length)}]);
 }
 
 /* ---------- renders ---------- */
