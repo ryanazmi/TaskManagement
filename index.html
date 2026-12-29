@@ -1797,6 +1797,7 @@ const LN=e=>e.t==='conn'||e.t==='line';
 const mEl=id=>G.map?.els.find(e=>e.id===id);
 const ctr=e=>[e.x+e.w/2,e.y+e.h/2];
 const msnap=v=>Math.round(v/5)*5;
+const gRot=e=>e.rot!=null?((+e.rot%360)+360)%360:(e.flip?180:0);
 function lnD(e){if(e.t==='line')return `M${e.x1} ${e.y1}L${e.x2} ${e.y2}`;const a=mEl(e.a),b=mEl(e.b);if(!a||!b)return '';const [ax,ay]=ctr(a),[bx,by]=ctr(b);
  return e.style==='vh'?`M${ax} ${ay}V${by}H${bx}`:e.style==='hv'?`M${ax} ${ay}H${bx}V${by}`:`M${ax} ${ay}L${bx} ${by}`}
 function txSvg(t,cx,cy,fs,col,vert,bold){if(t==null||t==='')return '';const L=String(t).split('\n'),lh=fs*1.15;
@@ -1808,8 +1809,8 @@ function shSvg(e,ed){const [cx,cy]=ctr(e);let s='';
   s=`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="${e.fill}" stroke="#222" stroke-width="1.2"/>`+txSvg(tx,cx,cy,e.fs,col,e.h>e.w*1.4,bold)}
  else if(e.t==='circ')s=`<ellipse cx="${cx}" cy="${cy}" rx="${e.w/2}" ry="${e.h/2}" fill="${e.fill}" stroke="#333" stroke-width="1.2"/>`+txSvg(e.text,cx,cy,e.fs,e.color,false,false);
  else if(e.t==='text')s=(ed?`<rect x="${e.x}" y="${e.y}" width="${e.w}" height="${e.h}" fill="transparent"/>`:'')+txSvg(e.text,cx,cy,e.fs,e.color,false,e.bold);
- else if(e.t==='gnd'){const {x,y,w,h}=e,f=e.flip,Y=r=>f?y+h-h*r:y+h*r;
-  s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><path d="M${cx} ${Y(0)}V${Y(.45)}M${x} ${Y(.45)}H${x+w}M${x+w*.19} ${Y(.72)}H${x+w*.81}M${x+w*.36} ${Y(.98)}H${x+w*.64}" stroke="${e.color}" stroke-width="1.5" fill="none"/>`}
+ else if(e.t==='gnd'){const {x,y,w,h}=e,rot=gRot(e),sq=rot%180===90,W=sq?h:w,H=sq?w:h,X=cx-W/2,Yt=cy-H/2,Y=r=>Yt+H*r;
+  s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><g${rot?` transform="rotate(${rot} ${cx} ${cy})"`:''}><path d="M${cx} ${Y(0)}V${Y(.45)}M${X} ${Y(.45)}H${X+W}M${X+W*.19} ${Y(.72)}H${X+W*.81}M${X+W*.36} ${Y(.98)}H${X+W*.64}" stroke="${e.color}" stroke-width="1.5" fill="none"/></g>`}
  return `<g data-id="${e.id}" class="sh">${s}</g>`}
 function mapSvg(ed){const M=G.map;if(!M)return '';const H=M.h||600;let s='';
  if(ed)s+=`<defs><pattern id="mpg" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#eeecf4" stroke-width="1"/></pattern></defs><rect width="${MW}" height="${H}" fill="url(#mpg)"/>`;
@@ -1859,7 +1860,7 @@ function mProp(){const P=$('#mpProp');if(!P||!isMap())return;const L=[...MS].map
  if(e.t==='conn')h+=`<label>Bentuk connector<select data-mk="style"><option value="straight">Lurus</option><option value="vh">Siku: vertikal lalu horizontal</option><option value="hv">Siku: horizontal lalu vertikal</option></select></label>`;
  if(LN(e))h+=`<label>Warna garis</label>${sw('color',e.color)}<div class="row"><label>Tebal<input data-mk="sw" type="number" min="0.5" max="8" step="0.5" value="${e.sw||1.4}"></label><label>Putus-putus<select data-mk="dash"><option value="">Tidak</option><option value="1"${e.dash?' selected':''}>Ya</option></select></label></div>`;
  if(e.t==='box'||e.t==='circ')h+=`<label>Warna isi</label>${sw('fill',e.fill)}`;
- if(e.t==='gnd')h+=`<label>Warna</label>${sw('color',e.color)}<label>Arah<select data-mk="flip"><option value="">Ke bawah</option><option value="1"${e.flip?' selected':''}>Ke atas</option></select></label>`;
+ if(e.t==='gnd')h+=`<label>Warna</label>${sw('color',e.color)}<label>Arah<select data-mk="rot">${[[0,'Ke bawah ↓'],[45,'Kiri bawah ↙'],[90,'Ke kiri ←'],[135,'Kiri atas ↖'],[180,'Ke atas ↑'],[225,'Kanan atas ↗'],[270,'Ke kanan →'],[315,'Kanan bawah ↘']].map(([v,l])=>`<option value="${v}"${gRot(e)===v?' selected':''}>${l}</option>`).join('')}${[0,45,90,135,180,225,270,315].includes(gRot(e))?'':`<option value="${gRot(e)}" selected>${gRot(e)}°</option>`}</select></label><label>Sudut putar (°)<span style="display:flex;gap:6px"><input type="number" data-mk="rot" min="-360" max="360" step="5" value="${gRot(e)}" style="flex:1"><button type="button" class="btn gh sm" data-gr="-90" title="Putar 90° berlawanan jarum jam">⟲</button><button type="button" class="btn gh sm" data-gr="90" title="Putar 90° searah jarum jam">⟳</button></span></label>`;
  if(['box','circ','text'].includes(e.t))h+=`${p?'':`<label>Warna teks</label>${sw('color',e.color)}`}<div class="row"><label>Ukuran huruf<input data-mk="fs" type="number" min="6" max="60" value="${e.fs}"></label>${e.t==='text'?`<label>Gaya<select data-mk="bold"><option value="">Normal</option><option value="1"${e.bold?' selected':''}>Tebal</option></select></label>`:''}</div>`;
  if(!LN(e))h+=`<div class="row"><label>Lebar<input data-mk="ew" type="number" min="6" value="${Math.round(e.w)}"></label><label>Tinggi<input data-mk="eh" type="number" min="6" value="${Math.round(e.h)}"></label></div>`;
  P.innerHTML=h+acts;const st=P.querySelector('[data-mk=style]');if(st)st.value=e.style||'straight'}
@@ -1942,12 +1943,14 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
    else if(k==='ew'){if(+t.value>=6)el.w=+t.value}else if(k==='eh'){if(+t.value>=6)el.h=+t.value}
    else if(k==='fs'||k==='sw'){if(+t.value>0)el[k]=+t.value}
    else if(k==='dash'||k==='bold'||k==='flip')el[k]=!!t.value;
+   else if(k==='rot'){if(t.value===''||isNaN(+t.value))continue;el.rot=((Math.round(+t.value)%360)+360)%360;delete el.flip;P.querySelectorAll('[data-mk=rot]').forEach(x=>{if(x!==t)x.value=String(el.rot)})}
    else if(k==='fill'&&!('fill' in el)){}else el[k]=t.value}
   mRender();grDocLater();gSave()});
  P.addEventListener('change',e=>{const t=e.target;if(t.dataset.mk!=='no')return;const el=mEl([...MS][0]),p=el?.pid&&ptOf(el.pid);if(!p)return;
   const from=G.pts.indexOf(p),n=Math.max(1,Math.min(G.pts.length,parseInt(t.value)||from+1));if(n-1===from){t.value=from+1;return}
   G.pts.splice(from,1);G.pts.splice(n-1,0,p);mAfter();toast(`${p.loc||'Titik'} sekarang titik nomor ${n}`);mFoc=true;$('#mpProp [data-mk=no]')?.focus()});
- P.addEventListener('click',e=>{const s=e.target.closest('[data-sw]');
+ P.addEventListener('click',e=>{const gb=e.target.closest('[data-gr]');if(gb){const L=[...MS].map(mEl).filter(x=>x&&x.t==='gnd');if(!L.length)return;mSnap();L.forEach(x=>{x.rot=((gRot(x)+ +gb.dataset.gr)%360+360)%360;delete x.flip});mRender();mProp();grDocLater();gSave();return}
+ const s=e.target.closest('[data-sw]');
   if(s){mSnap();for(const el of [...MS].map(mEl).filter(Boolean)){if(s.dataset.sw==='fill'){if('fill' in el)el.fill=s.dataset.c}else el.color=s.dataset.c}mRender();mProp();grDocLater();gSave();return}
   const a=e.target.closest('[data-ma]');if(!a)return;const m=a.dataset.ma;
   if(m==='dup')mDup();else if(m==='del')mDel();else if(m==='front'||m==='back')mOrder(m==='front');
