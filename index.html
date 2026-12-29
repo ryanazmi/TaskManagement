@@ -124,6 +124,7 @@ dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12p
 .gcard label{display:grid;gap:5px;font-size:13px;color:var(--mut)}.gcard input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;color:var(--ink);width:100%;box-sizing:border-box}
 .gpw{position:relative;display:block}.gpw input{padding-right:44px}.gpw button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px}
 .gerr{margin:0;color:#c1121f;font-size:13px}.gcard .btn{height:44px;justify-content:center;font-size:15px;margin-top:4px}.gfoot{margin:4px 0 0;text-align:center;font-size:12px;color:var(--mut)}
+.ocrImg,#ocrMsg,.ocrAlt{grid-column:1/-1}.ocrImg{background:#111;border-radius:10px;overflow:hidden;display:flex;justify-content:center}.ocrImg img{max-width:100%;max-height:220px;object-fit:contain;display:block}.ocrAlt{display:flex;flex-wrap:wrap;gap:6px}.ocrAlt:empty{display:none}.ocrAlt button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}.ocrAlt button:hover{border-color:var(--pri);color:var(--pri)}
 .sbf{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.sbf label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.sbf input{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:14px;width:100%}@media(max-width:700px){.sbf{grid-template-columns:1fr}}
 .pubin{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px;flex:1;min-width:220px}
 .qrs{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -869,6 +870,14 @@ dialog .row{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;marg
   <div class="row"><button type="button" class="btn gh" id="pCancel">Batal</button><button class="btn" type="submit">Simpan</button></div>
 </form></dialog>
 
+<dialog id="ocrDlg"><form id="ocrFrm" method="dialog">
+  <h2 id="ocrT">Baca nilai dari foto</h2>
+  <div class="w ocrImg"><img id="ocrImg" alt="Foto nilai"></div>
+  <p class="w note" id="ocrMsg" style="margin:0"></p>
+  <label class="w">Nilai (Ω)<input id="ocrVal" inputmode="decimal" autocomplete="off" placeholder="Mis. 0.012"></label>
+  <div class="w ocrAlt" id="ocrAlt"></div>
+  <div class="row"><button type="button" class="btn gh" id="ocrCancel">Batal</button><button class="btn" type="submit" id="ocrOk">Pakai nilai</button></div>
+</form></dialog>
 <dialog id="pfdlg"><form id="pffrm" method="dialog">
   <h2>Ubah profil admin</h2>
   <label class="w">Nama<input id="pfName" maxlength="40" required></label>
@@ -1601,6 +1610,36 @@ $('#grPts').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');i
   else if(isMap()){const pre=snapStr();mSnap(pre);G.pts.splice(i,1);MS.clear();grRenderPts();mProp();gSave();toast('Titik dan kotaknya dihapus',()=>restore(pre));return}
   else{if(G.pts.length<2){G.pts[0]={loc:'',type:GTYPES0(),val:'',max:'',note:''}}else{G.pts.splice(i,1);toast('Titik dihapus',()=>{G.pts.splice(i,0,p);grRenderPts();gSave()})}}
   grRenderPts();gSave()});
+/* ---------- OCR nilai ohm dari foto (Tesseract.js, gratis, berjalan di browser) ---------- */
+let TESS=null,OCRW=null,OCRS=null,OCRI=-1,OCRRUN=0;
+function tessLoad(){if(TESS)return TESS;TESS=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>window.Tesseract?res(window.Tesseract):rej(new Error('Modul OCR tidak tersedia'));sc.onerror=()=>{TESS=null;rej(new Error('Gagal memuat modul OCR. Periksa koneksi internet.'))};document.head.appendChild(sc)});return TESS}
+async function ocrWorker(){if(OCRW)return OCRW;const T=await tessLoad();const w=await T.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'0123456789.,',tessedit_pageseg_mode:'11'});OCRW=w;return w}
+/* model khusus layar 7-segmen (LCD alat ukur), dari github.com/Shreeshrii/tessdata_ssd */
+async function ocrSsd(){if(OCRS)return OCRS;const T=await tessLoad();const w=await T.createWorker('ssd',1,{langPath:'https://cdn.jsdelivr.net/gh/Shreeshrii/tessdata_ssd@master',gzip:false});await w.setParameters({tessedit_char_whitelist:'0123456789.',tessedit_pageseg_mode:'7'});OCRS=w;return w}
+function ocrImg(src){return new Promise((ok,no)=>{const u=typeof src==='string'?src:URL.createObjectURL(src),im=new Image();im.onload=()=>{if(typeof src!=='string')URL.revokeObjectURL(u);ok(im)};im.onerror=()=>no(new Error('Gambar tidak bisa dibaca'));im.src=u})}
+function ocrPrep(im,inv,raw){const M=1400,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.max(1,Math.round(im.naturalWidth*k)),H=Math.max(1,Math.round(im.naturalHeight*k)),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);if(raw)return c;
+ const d=x.getImageData(0,0,W,H),a=d.data,hist=new Array(256).fill(0),g=new Uint8Array(W*H);for(let i=0,j=0;i<a.length;i+=4,j++){const v=(a[i]*.299+a[i+1]*.587+a[i+2]*.114)|0;g[j]=v;hist[v]++}
+ let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=128;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=g.length-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)**2;if(b>best){best=b;th=i}}
+ for(let j=0,i=0;j<g.length;j++,i+=4){let v=g[j]>th?255:0;if(inv)v=255-v;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}x.putImageData(d,0,0);return c}
+function ocrPick(words){const C=[];for(const w of words||[]){const t=String(w.text||'').replace(/,/g,'.').replace(/^\.+|\.+$/g,'');const m=t.match(/\d+(?:\.\d+)?/g);if(!m)continue;
+  for(const n of m){const h=(w.bbox?.y1||0)-(w.bbox?.y0||0),dg=n.replace('.','').length;if(!dg)continue;C.push({v:n,s:(w.confidence||0)*Math.max(h,1)*(n.includes('.')?1.3:1)*Math.min(dg,4)})}}
+ C.sort((a,b)=>b.s-a.s);const out=[];for(const c of C)if(!out.includes(c.v))out.push(c.v);return out.slice(0,5)}
+const ocrDlg=$('#ocrDlg');$('#ocrCancel').onclick=()=>ocrDlg.close();ocrDlg.addEventListener('close',()=>{OCRRUN++});
+$('#ocrAlt').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){$('#ocrVal').value=b.dataset.v;$('#ocrVal').focus()}});
+$('#ocrFrm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ocrVal').value.trim().replace(',','.'),p=G.pts[OCRI];if(!p)return ocrDlg.close();if(!v)return $('#ocrVal').focus();
+ if(typeof mSnap==='function')mSnap();p.val=v;mAfter();grRenderDoc&&grRenderDoc();ocrDlg.close();toast(`Nilai titik ${OCRI+1} diisi ${v} Ω`)});
+async function ocrPoint(i,src){const p=G.pts[i];if(!p||!src)return;OCRI=i;const run=++OCRRUN;
+ $('#ocrT').textContent=`Baca nilai titik ${i+1}${p.loc?` · ${p.loc}`:''}`;$('#ocrImg').src=typeof src==='string'?src:p.photo||'';$('#ocrVal').value=p.val&&p.val!=='NA'?p.val:'';$('#ocrAlt').innerHTML='';
+ const msg=$('#ocrMsg'),ok=$('#ocrOk');msg.textContent='Membaca angka dari foto… (pertama kali perlu mengunduh modul OCR ±15 MB, tunggu sebentar)';ok.disabled=true;if(!ocrDlg.open)ocrDlg.showModal();
+ try{const w=await ocrWorker(),im=await ocrImg(src);if(run!==OCRRUN)return;let all=[];
+  for(const inv of [false,true]){const r=await w.recognize(ocrPrep(im,inv));if(run!==OCRRUN)return;all=all.concat(r.data.words||[])}
+  try{msg.textContent='Membaca angka layar LCD…';const z=await ocrSsd();for(const v of [[0,1],[0,0]]){const r=await z.recognize(ocrPrep(im,!!v[0],!!v[1]));if(run!==OCRRUN)return;all=all.concat(r.data.words||[])}}catch(_){}
+  const L=ocrPick(all);if(run!==OCRRUN)return;
+  if(L.length){$('#ocrVal').value=L[0];msg.textContent='Angka terdeteksi. Periksa dulu, perbaiki kalau salah (titik desimal sering terlewat), lalu tekan Pakai nilai.';
+   $('#ocrAlt').innerHTML=L.length>1?'<small style="width:100%;color:var(--mut)">Kemungkinan lain:</small>'+L.slice(1).map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join(''):''}
+  else msg.textContent='Angka tidak terdeteksi. Ketik nilainya manual, atau ambil foto lagi lebih dekat, lurus, dan tidak silau.'}
+ catch(e){if(run===OCRRUN)msg.textContent=(e&&e.message?e.message:'OCR gagal')+' Ketik nilainya manual.'}
+ finally{if(run===OCRRUN){ok.disabled=false;const v=$('#ocrVal');v.focus();v.select()}}}
 let camTarget=null;
 const QP={kecil:{m:800,q:.6},sedang:{m:1280,q:.7},tinggi:{m:1920,q:.82}};let QK='sedang';try{const q=localStorage.getItem('taskly.photoq.v1');if(QP[q])QK=q}catch(e){}
 const dBytes=d=>Math.round((d.length-d.indexOf(',')-1)*.75);
@@ -1624,7 +1663,8 @@ document.querySelector('.recph').addEventListener('click',e=>{
 $('#grCam').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!camTarget)return;
   let b0=0,b1=0;try{for(const f of camTarget.rec?fs:fs.slice(0,1)){const d=await shrink(f);b0+=f.size;b1+=dBytes(d);if(camTarget.rec)G.recPh.push(d);else G.pts[camTarget.i].photo=d}}
   catch(_){return toast('Gambar tidak bisa dibaca')}
-  camTarget.rec?(renderRecPh(),grRenderDoc()):grRenderPts();gSave();phInfo();toast(`Foto dikompres: ${fSize(b0)} → ${fSize(b1)}`)});
+  camTarget.rec?(renderRecPh(),grRenderDoc()):grRenderPts();gSave();phInfo();toast(`Foto dikompres: ${fSize(b0)} → ${fSize(b1)}`);
+  if(!camTarget.rec){const i=camTarget.i;if(typeof mProp==='function')mProp();ocrPoint(i,fs[0])}});
 $('#grAdd').onclick=()=>{const l=G.pts.at(-1);if(isMap())mSnap();G.pts.push({id:mid(),loc:isMap()?`Titik ${G.pts.length+1}`:'',type:l?.type||GTYPES0(),val:'',max:'',note:''});grRenderPts();mProp();gSave();document.querySelector('#grPts .ptr:last-child [data-p=loc]').focus()};
 $('#grAuto').onclick=()=>{const P=G.pts,okL=P.filter(p=>gRes(p)===true),ngL=P.filter(p=>gRes(p)===false),em=P.length-okL.length-ngL.length-P.filter(isNA).length;
   if(!okL.length&&!ngL.length)return toast('Isi nilai grounding terlebih dahulu');
@@ -1855,7 +1895,7 @@ function mProp(){const P=$('#mpProp');if(!P||!isMap())return;const L=[...MS].map
   h+=`<p class="mph"><b>Titik ${i+1}</b> · terhubung ke tabel titik pengukuran</p><label>No. titik<span class="r2"><input data-mk="no" type="number" min="1" max="${G.pts.length}" value="${i+1}" inputmode="numeric" aria-label="Nomor titik"><small class="mph" style="align-self:center;white-space:nowrap">dari ${G.pts.length}</small></span></label><label>Titik pengukuran<input data-mk="loc" value="${esc(p.loc)}" maxlength="80" placeholder="Mis. LC1 atas kiri"></label>
   <label>Keterangan di depan nilai<select data-mk="pre">${PRE.map(o=>`<option value="${o}"${o===(p.pre||'')?' selected':''}>${PRELBL[o]?`${o} — tampil “${PRELBL[o]}”`:preX(o)?`${o} — ikon ✖ merah${o.slice(1)}`:o?`${o} — tampil “${o} : nilai”`:'Tanpa keterangan'}</option>`).join('')}</select></label>
   <label>Nilai (Ω)<span class="r2"><input data-mk="val" value="${esc(p.val)}" inputmode="decimal" maxlength="10" placeholder="0,00"><button class="btn gh sm" data-ma="na" type="button">NA</button></span></label>
-  <div class="ph">${p.photo?`<span class="thb"><img src="${p.photo}" alt="Foto titik ${i+1}" data-ma="ph"></span><small class="mph">Ketuk foto untuk mengganti</small>`:`<button class="cam" type="button" data-ma="ph" aria-label="Ambil foto nilai titik ${i+1}"><i class="ri-camera-line"></i></button><small class="mph">Foto nilai</small>`}</div>`}
+  <div class="ph">${p.photo?`<span class="thb"><img src="${p.photo}" alt="Foto titik ${i+1}" data-ma="ph"></span><small class="mph">Ketuk foto untuk mengganti</small><button type="button" class="btn gh sm" data-ma="ocr" style="margin-top:6px"><i class="ri-scan-2-line"></i> Baca angka dari foto</button>`:`<button class="cam" type="button" data-ma="ph" aria-label="Ambil foto nilai titik ${i+1}"><i class="ri-camera-line"></i></button><small class="mph">Foto nilai</small>`}</div>`}
  else if(!LN(e)&&e.t!=='gnd')h+=`<label>Teks<textarea data-mk="text" rows="2">${esc(e.text||'')}</textarea></label>`;
  if(e.t==='conn')h+=`<label>Bentuk connector<select data-mk="style"><option value="straight">Lurus</option><option value="vh">Siku: vertikal lalu horizontal</option><option value="hv">Siku: horizontal lalu vertikal</option></select></label>`;
  if(LN(e))h+=`<label>Warna garis</label>${sw('color',e.color)}<div class="row"><label>Tebal<input data-mk="sw" type="number" min="0.5" max="8" step="0.5" value="${e.sw||1.4}"></label><label>Putus-putus<select data-mk="dash"><option value="">Tidak</option><option value="1"${e.dash?' selected':''}>Ya</option></select></label></div>`;
@@ -1955,7 +1995,7 @@ const svgP=e=>{const sv=$('#mpSvg'),pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e
   const a=e.target.closest('[data-ma]');if(!a)return;const m=a.dataset.ma;
   if(m==='dup')mDup();else if(m==='del')mDel();else if(m==='front'||m==='back')mOrder(m==='front');
   else{const el=mEl([...MS][0]),p=el?.pid&&ptOf(el.pid);if(!p)return;
-   if(m==='na'){mSnap();p.val='NA';mAfter()}else if(m==='ph'){camTarget={i:G.pts.indexOf(p)};$('#grCam').multiple=false;$('#grCam').click()}}});
+   if(m==='na'){mSnap();p.val='NA';mAfter()}else if(m==='ocr'){if(p.photo)ocrPoint(G.pts.indexOf(p),p.photo)}else if(m==='ph'){camTarget={i:G.pts.indexOf(p)};$('#grCam').multiple=false;$('#grCam').click()}}});
  $('#grPts').addEventListener('focusin',e=>{if(!isMap())return;const r=e.target.closest('.ptr');if(!r)return;const p=G.pts[+r.dataset.i],b=p&&G.map.els.find(x=>x.pid===p.id);if(b&&!(MS.size===1&&MS.has(b.id))){const y0=r.getBoundingClientRect().top;MS=new Set([b.id]);mRender();mProp();const dy=r.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy)}});
 }
 
